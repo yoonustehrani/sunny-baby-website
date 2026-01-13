@@ -15,6 +15,8 @@ abstract class PaymentGateway
     abstract public function isActive(): bool;
     abstract public function getTransactionUrl(): string;
     abstract public function validateTransaction(): bool;
+    abstract public function getCardPan(): ?string;
+    abstract public function getBankReference(): ?string;
 
     public function __construct(public Transaction $transaction)
     {

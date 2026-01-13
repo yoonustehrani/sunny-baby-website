@@ -173,5 +173,12 @@
     "Order items": "آیتم های سفارش",
     "Deleted at": "تاریخ حذف",
     "Invoice": "برچسب",
-    "Amount": "مبلغ"
+    "Amount": "مبلغ",
+    "Code applied": "کد اعمال شد",
+    "Code already applied": "کد قبلا اعمال شده است",
+    "Order total": "مجموع سفارش",
+    "Order discount": "تخفیف سفارش",
+    "Shipping discount": "تخفیف ارسال",
+    "Code can't be used with other discounts": "امکان استفاده از این کد تخفیف همزمان با تخفیف دیگر وجود ندارد",
+    "Payment successful": "پرداخت موفق"
 }

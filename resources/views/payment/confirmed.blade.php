@@ -15,7 +15,7 @@
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-6">
-                    <h5 class="fw-5 mb_20">@lang('Payment confirmation')</h5>
+                    <h5 class="fw-5 mb_20 tw:text-green-900">&check;@lang('Payment successful')</h5>
                     <div class="tf-page-cart-checkout">
                         <div class="d-flex align-items-center justify-content-between mb_15">
                             <div class="fs-18">تاریخ</div>
@@ -25,10 +25,18 @@
                             <div class="fs-18">روش پرداختی</div>
                             <p>{{ $gateway->getName() }}</p>
                         </div>
-                        {{-- <div class="d-flex align-items-center justify-content-between mb_15">
+                        @if ($gateway->getCardPan())
+                        <div class="d-flex align-items-center justify-content-between mb_15">
                             <div class="fs-18">شماره کارت</div>
-                            <p>**** **** **** 9999</p>
-                        </div> --}}
+                            <p>{{ $gateway->getCardPan() }}</p>
+                        </div>
+                        @endif
+                        @if ($gateway->getBankReference())
+                        <div class="d-flex align-items-center justify-content-between mb_15">
+                            <div class="fs-18">شناسه پرداخت شاپرک</div>
+                            <p>{{ $gateway->getBankReference() }}</p>
+                        </div>
+                        @endif
                         <div class="d-flex align-items-center justify-content-between mb_15">
                             <div class="fs-18">شماره تلفن</div>
                             <p>{{ $transaction->user->phone_number }}</p>

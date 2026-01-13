@@ -59,7 +59,17 @@ class Discount extends Model
     #[Scope]
     public function active(Builder $query)
     {
-        $query->where('is_active', true)->where('activates_at', '<=', now());
+        $query->where('is_active', true)->orWhere(function (Builder $q) {
+            $q->whereNull('activates_at')->orWhere('activates_at', '<=', now());
+        });
+    }
+
+    public function getValueLabelAttribute(): string
+    {
+        if ($this->method === DiscountMethod::PERCENTAGE) {
+            return $this->value . '%';
+        }
+        return format_price($this->value);
     }
 
     // #[Scope]

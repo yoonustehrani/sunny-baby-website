@@ -81,14 +81,27 @@
                                 <x-checkout.order-item wire:key="cart-item-{{ $item['product']->id }}" :product="$item['product']" :quantity="$item['quantity']"/>
                             @endforeach
                         </ul>
-                        {{-- <div class="coupon-box">
+                        <div class="coupon-box">
                             <input type="text" wire:model.blur='discount_code' placeholder="@lang('Discount code')">
                             <button wire:click='applyDiscountCode' type="button" class="tf-btn btn-sm radius-3 btn-fill btn-icon animate-hover-btn">@lang('Apply')</button>
-                        </div> --}}
-                        <div class="d-flex justify-content-between line pb_20">
-                            <h6 class="fw-5">@lang('Total')</h6>
-                            <h6 class="total fw-5">{{ format_price($cart_total) }}</h6>
                         </div>
+                        @foreach ($form->discounts as $discount)
+                            <x-checkout.discount-item :$discount/>
+                        @endforeach
+                        <div class="d-flex justify-content-between">
+                            <h6 class="tw:text-base">@lang('Order total')</h6>
+                            <h6 class="tw:font-bold tw:text-base">{{ format_price($cart_total) }}</h6>
+                        </div>
+                        @isset($order_discount)
+                            <div class="d-flex justify-content-between line pb_20">
+                                <h6 class="tw:text-base">@lang('Order discount')</h6>
+                                <h6 class="tw:font-bold tw:text-base">{{ format_price($order_discount) }}</h6>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <h6 class="tw:text-base">@lang('Total')</h6>
+                                <h6 class="tw:font-bold tw:text-base">{{ format_price($cart_total - $order_discount) }}</h6>
+                            </div>
+                        @endisset
                         <div class="tw:font-bold tw:text-lg">انتخاب شیوه ثبت سفارش</div>
                         <x-error name='form.checkout_type'/>
                         <div class="tw:flex tw:flex-col tw:gap-5">
@@ -214,10 +227,22 @@
                                         <h6 class="tw:text-sm">@lang('Subtotal')</h6>
                                         <h6 class="total tw:text-sm">{{ format_price($cart_total) }}</h6>
                                     </div>
+                                    @isset($order_discount)
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="tw:text-sm">@lang('Order discount')</h6>
+                                        <h6 class="total tw:text-sm">{{ format_price($order_discount) }}</h6>
+                                    </div>
+                                    @endisset
                                     <div class="d-flex justify-content-between">
                                         <h6 class="tw:text-sm">@lang('Shipping fare')</h6>
                                         <h6 class="total tw:text-sm">{{ get_carrier($form->carrier_class, $form->getAddressForShipment())->getPriceLabel() }}</h6>
                                     </div>
+                                    @isset($shipping_discount)
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="tw:text-sm">@lang('Shipping discount')</h6>
+                                        <h6 class="total tw:text-sm">{{ format_price($shipping_discount) }}</h6>
+                                    </div>
+                                    @endisset
                                     <div class="d-flex justify-content-between">
                                         <h6 class="fw-5">@lang('To be paid')</h6>
                                         <h6 class="total fw-5">{{ format_price($total) }}</h6>

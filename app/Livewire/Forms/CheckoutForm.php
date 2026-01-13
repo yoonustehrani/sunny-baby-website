@@ -6,6 +6,7 @@ use App\Enums\CheckoutType;
 use App\Models\Address;
 use App\Models\Discount;
 use App\Models\Order;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
@@ -39,7 +40,7 @@ class CheckoutForm extends Form
     public ?string $carrier_class = null;
 
     #[Session]
-    public ?Discount $discount;
+    public ?Collection $discounts;
 
     #[Session]
     public bool $finalize = false;
@@ -60,7 +61,14 @@ class CheckoutForm extends Form
             'note' => 'string|min:3',
             'provinceId' => 'required|exists:provinces,id',
             'cityId' => 'required|exists:cities,id',
-            'carrier_class' => [Rule::requiredIf(fn() => !is_null($this->provinceId) && !is_null($this->cityId) && $this->finalize == true)],
+            'carrier_class' => [
+                Rule::requiredIf(function() {
+                    if ($this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
+                        return $this->finalize == true;
+                    }
+                    return true;
+                })
+            ],
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
             'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
         ];
@@ -83,7 +91,7 @@ class CheckoutForm extends Form
             return null;
         }
         return $address->fill([
-            'zip'=> $this->zip ?: null,
+            'zip'=> $this->zip ?: '1111111111',
             'phone_number'=> $this->phone,
             'fullname'=> $this->fullname,
             'text' => $this->address

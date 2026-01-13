@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 class TransactionController extends Controller
 {
     public function validate(Request $request, Transaction $transaction) {
+        // return $transaction;
         $request->validate([
             'gateway' => 'required|string'
         ]);

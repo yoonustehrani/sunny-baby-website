@@ -3,10 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
+use App\Enums\TransactionStatus;
 use App\Models\Order;
+use App\Models\Transaction;
+use App\Models\User;
 use App\Services\Payment\ZarinpalGateway;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
+
+use function Symfony\Component\Clock\now;
 
 class OrderPaymentController extends Controller
 {
@@ -28,7 +33,16 @@ class OrderPaymentController extends Controller
             abort(403);
         }
         $amount = $order->total - $order->total_paid;
-        $ps = new PaymentService($gateway)->getGateway()::createTransaction($amount, auth()->user(), $order);
+        if ($amount == 0) {
+            $transaction = $order->transactions()->save(new Transaction([
+                'method' => ZarinpalGateway::class,
+                'status' => TransactionStatus::PAID,
+                'amount' => 0,
+                'paid_at' => now()
+            ]));
+            return view('payment.confirmed', compact('transaction'));
+        }
+        $ps = new PaymentService($gateway)->getGateway()::createTransaction($amount, User::find($order->user_id), $order);
         return redirect($ps->getTransactionUrl());
     }
 }

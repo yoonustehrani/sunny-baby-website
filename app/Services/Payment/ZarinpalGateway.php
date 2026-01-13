@@ -120,4 +120,14 @@ class ZarinpalGateway extends PaymentGateway
         $this->transaction->markAsCancelled($reason);
         return false;
     }
+
+    public function getCardPan(): ?string
+    {
+        return $this->transaction?->meta?->trx?->{"Card PAN"};
+    }
+
+    public function getBankReference(): ?string
+    {
+        return (string) $this->transaction?->meta?->trx?->{"Reference ID"};
+    }
 }
