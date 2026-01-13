@@ -233,7 +233,7 @@ class ShowCheckout extends Component
             /**
              * Saving address if necessary
              */
-            if (isset($data['shipping_total'])) {
+            if (isset($data['shipping_total']) && $this->form->isAddressRequired()) {
                 $address = $user->addresses()->save($this->form->getAddress());
                 $order->shipment()->save(new Shipment([
                     'address_id' => $address->id,
@@ -287,6 +287,7 @@ class ShowCheckout extends Component
             $data['suspended_orders'] = $this->getUserSuspendedOrders();
         }
         return view('livewire.show-checkout', $data)
+            ->with('address_required', $this->form->isAddressRequired())
             ->title(__('Check out'));
     }
 

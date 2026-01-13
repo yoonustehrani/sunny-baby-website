@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Traits\HasUniqueTrackingCode;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,10 +14,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Order extends Model
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasUniqueTrackingCode;
 
     protected $fillable = ['subtotal', 'total_discount', 'total', 'shipping_total', 'status', 'mutable_until', 'type'];
     protected $appends = ['is_mutable'];
+
+    public static function booted()
+    {
+        self::deleted(function(Model $order) {
+            $order->transactions()->delete();
+        });
+    }
 
     public function casts(): array
     {

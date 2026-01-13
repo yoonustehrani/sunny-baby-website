@@ -10,6 +10,7 @@ use App\Services\Shipping\Carrier;
 use App\Services\SMSService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -152,7 +153,10 @@ if (! function_exists('dynamic_compare')) {
 if (! function_exists('send_otp')) {
     function send_otp(string $phone_number, string $code)
     {
-        return new SMSService()->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
+        if (config('services.sms.enabled')) {
+            return new SMSService()->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
+        }
+        Log::alert('code: ' . $code);
     }
 }
 

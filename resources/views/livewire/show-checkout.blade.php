@@ -33,29 +33,31 @@
                             <x-error name='form.phone'/>
                         </fieldset>
                     </div>
-                    <div class="box grid-2">
-                        <div>
-                            <livewire:search-model-input required modelClass='\App\Models\Province' :value='$form->provinceId' name='province' :label='__("Province")'/>
-                            <x-error name='form.provinceId'/>
-                        </div>
-                        @if ($form->provinceId)
+                    @if ($address_required)
+                        <div class="box grid-2">
                             <div>
-                                <livewire:search-model-input required where="province_id='{{ $form->provinceId }}'" modelClass='\App\Models\City' :value='$form->cityId' name='city' :label='__("City") . "/" . __("Town")'/>
-                                <x-error name='form.cityId'/>
+                                <livewire:search-model-input required modelClass='\App\Models\Province' :value='$form->provinceId' name='province' :label='__("Province")'/>
+                                <x-error name='form.provinceId'/>
                             </div>
-                        @endif
-                        
-                    </div>
-                    <fieldset class="box fieldset">
-                        <label for="zip">@lang('Zip')</label>
-                        <input type="text" wire:model.live.blur='form.zip' id="zip" placeholder="اگر کد پستی ندارید خالی بگذارید.">
-                        <x-error name='form.zip'/>
-                    </fieldset>
-                    <fieldset class="box fieldset">
-                        <label for="address">@lang('Address')</label>
-                        <textarea required wire:model.live.blur='form.address' id="address"></textarea>
-                        <x-error name='form.address'/>
-                    </fieldset>
+                            @if ($form->provinceId)
+                                <div>
+                                    <livewire:search-model-input required where="province_id='{{ $form->provinceId }}'" modelClass='\App\Models\City' :value='$form->cityId' name='city' :label='__("City") . "/" . __("Town")'/>
+                                    <x-error name='form.cityId'/>
+                                </div>
+                            @endif
+                            
+                        </div>
+                        <fieldset class="box fieldset">
+                            <label for="zip">@lang('Zip')</label>
+                            <input type="text" wire:model.live.blur='form.zip' id="zip" placeholder="اگر کد پستی ندارید خالی بگذارید.">
+                            <x-error name='form.zip'/>
+                        </fieldset>
+                        <fieldset class="box fieldset">
+                            <label for="address">@lang('Address')</label>
+                            <textarea required wire:model.live.blur='form.address' id="address"></textarea>
+                            <x-error name='form.address'/>
+                        </fieldset>
+                    @endif
                     <fieldset class="box fieldset">
                         <label for="note">@lang('Order notes') (@lang('optional'))</label>
                         <textarea wire:model.live.blur='form.note' id="note"></textarea>
@@ -159,27 +161,31 @@
                             @if ($form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER)
                                 <p class="tw:font-bold">انتخاب سبد خرید قبلی</p>
                                 <x-error name='form.mutable_order_id'/>
-                                <ul class="tw:flex tw:flex-col tw:gap-2 tw:bg-white tw:shadow-md tw:rounded-lg tw:p-3">
-                                    @foreach ($suspended_orders as $order)
-                                        <label for="order-p-{{ $order->getKey() }}" class="tw:cursor-pointer tw:flex tw:gap-2 tw:items-center">
-                                            <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                                <input @disabled(! isset($user)) id="order-p-{{ $order->getKey() }}" wire:model.live='form.mutable_order_id' value='{{ $order->getKey() }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                                <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                            </div>
-                                            <span class="tw:font-normal">سفارش به شناسه {{ $order->id }}</span>
+                                @if ($suspended_orders->count() > 0)
+                                    <ul class="tw:flex tw:flex-col tw:gap-2 tw:bg-white tw:shadow-md tw:rounded-lg tw:p-3">
+                                        @foreach ($suspended_orders as $order)
+                                            <label for="order-p-{{ $order->getKey() }}" class="tw:cursor-pointer tw:flex tw:gap-2 tw:items-center">
+                                                <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                                    <input @disabled(! isset($user)) id="order-p-{{ $order->getKey() }}" wire:model.live='form.mutable_order_id' value='{{ $order->getKey() }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                                    <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                                </div>
+                                                <span class="tw:font-normal">سفارش به شناسه {{ $order->id }}</span>
+                                            </label>
+                                            @if (! $loop->last)
+                                                <hr>
+                                            @endif
+                                        @endforeach
+                                    </ul>
+                                    <div class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:p-3">
+                                        <label for="finalize" class="tw:font-normal tw:flex tw:items-center tw:gap-2">
+                                            <input wire:model.live='form.finalize' id="finalize" type="checkbox" class="tf-check">
+                                            نهایی کردن سبد خرید و ارسال مرسولات
                                         </label>
-                                        @if (! $loop->last)
-                                            <hr>
-                                        @endif
-                                    @endforeach
-                                </ul>
-                                <div class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:p-3">
-                                    <label for="finalize" class="tw:font-normal tw:flex tw:items-center tw:gap-2">
-                                        <input wire:model.live='form.finalize' id="finalize" type="checkbox" class="tf-check">
-                                        نهایی کردن سبد خرید و ارسال مرسولات
-                                    </label>
-                                    <p>با انتخاب این گزینه باید شیوه ارسال محصول را انتخاب کنید و ما پس از بررسی، کل محصولات خریداری شده را به آدرس شما ارسال می کنیم.</p>
-                                </div>
+                                        <p>با انتخاب این گزینه باید شیوه ارسال محصول را انتخاب کنید و ما پس از بررسی، کل محصولات خریداری شده را به آدرس شما ارسال می کنیم.</p>
+                                    </div>
+                                @else
+                                    <p class="tw:font-normal tw:bg-red-100 tw:text-red-500 tw:p-2 tw:rounded-md">سبد خرید فعالی ندارید.</p>
+                                @endif
                             @endif
                         </div>
                         <hr class="tw:border-gray-400/80">

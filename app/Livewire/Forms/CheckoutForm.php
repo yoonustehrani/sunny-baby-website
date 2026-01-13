@@ -53,25 +53,26 @@ class CheckoutForm extends Form
 
     protected function rules()
     {
-        return [
+        $basic = [
             'fullname' => 'required|string|min:3',
-            'phone' => 'required|numeric|regex:/09[0-9]{9}/',
-            'address' => 'required|string|min:6',
-            'zip' => 'numeric|digits:10',
-            'note' => 'string|min:3',
-            'provinceId' => 'required|exists:provinces,id',
-            'cityId' => 'required|exists:cities,id',
-            'carrier_class' => [
-                Rule::requiredIf(function() {
-                    if ($this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-                        return $this->finalize == true;
-                    }
-                    return true;
-                })
-            ],
+            'phone' => 'numeric|regex:/09[0-9]{9}/',
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
-            'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
         ];
+        if (! $this->isAddressRequired()) {
+            return $basic;
+        }
+        return array_merge(
+            $basic,
+            [
+                'address' => 'required|string|min:6',
+                'zip' => 'numeric|digits:10',
+                'note' => 'string|min:3',
+                'provinceId' => 'required|exists:provinces,id',
+                'cityId' => 'required|exists:cities,id',
+                'carrier_class' => 'required',
+                'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
+            ]
+        );
     }
 
     public function getAddressForShipment(): ?Address
@@ -96,5 +97,19 @@ class CheckoutForm extends Form
             'fullname'=> $this->fullname,
             'text' => $this->address
         ]);
+    }
+
+    public function isAddressRequired()
+    {
+        switch ($this->checkout_type) {
+            case CheckoutType::MUTABLE_ORDER:
+                return false;
+                break;
+            case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                return $this->finalize;
+            default:
+                return true;
+                break;
+        }
     }
 }

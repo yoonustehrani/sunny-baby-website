@@ -28,7 +28,7 @@ class Login extends Component
             return;
         }
         Auth::login($user);
-        $this->redirectAction(Dashboard::class, navigate: true);
+        $this->redirectIntended(default: route('affiliate.dashboard', absolute: false), navigate: true);
     }
 
     public function render()

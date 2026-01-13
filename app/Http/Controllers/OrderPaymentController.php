@@ -40,6 +40,7 @@ class OrderPaymentController extends Controller
                 'amount' => 0,
                 'paid_at' => now()
             ]));
+            $transaction->load('payable', 'user');
             return view('payment.confirmed', compact('transaction'));
         }
         $ps = new PaymentService($gateway)->getGateway()::createTransaction($amount, User::find($order->user_id), $order);

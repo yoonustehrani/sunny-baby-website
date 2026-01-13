@@ -50,16 +50,13 @@ trait LoginMethods
         $this->reset();
         Auth::login($user);
         $this->dispatch('user-logged-in');
+        $this->redirectIntended(default: route('user-account.dashboard', absolute: false));
     }
 
     protected function getFreshAuthCode(): AuthCode
     {
         $code = generate_otp_code();
-        if (config('services.sms.enabled')) {
-            send_otp($this->phone_number, $code);
-        } else {
-            Log::alert('code: ' . $code);
-        }
+        send_otp($this->phone_number, $code);
         return AuthCode::query()->updateOrCreate(
             ['phone_number' => $this->phone_number],
             ['code' => $code, 'expires_at' => now()->addMinutes(2)]
