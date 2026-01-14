@@ -1,6 +1,6 @@
 <div class="my-account-content account-order">
     <div class="tw:bg-white tw:border-1 tw:border-black/10 tw:shadow-md tw:rounded-md tw:p-4 tw:mb-12 tw:text-base tw:lg:text-lg">
-        <h4 class="tw:text-2xl tw:font-bold tw:mb-6">اطلاعات کلی</h4>
+        <h4 class="tw:text-2xl tw:font-bold tw:mb-6">اطلاعات سفارش</h4>
         <div class="tw:grid tw:gap-y-1 tw:grid-cols-2 tw:lg:grid-cols-4 tw:text-center">
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">شناسه پیگیری</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ $order->tracking_code }}</p>
@@ -26,6 +26,10 @@
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total_discount) }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total) }}</p>
+            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">پرداخت شده</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total_paid) }}</p>
+            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">باقی مانده</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total - $order->total_paid) }}</p>
         </div>
         <hr>
         <h4 class="tw:text-2xl tw:font-bold tw:my-6">آدرس ارسال</h4>
@@ -96,9 +100,6 @@
                     <th class="fw-6">تاریخ ایجاد</th>
                     <th class="fw-6">تاریخ پرداخت</th>
                     <th class="fw-6">روش پرداخت</th>
-                    {{-- <th class="fw-6">@lang('Quantity')</th>
-                    <th class="fw-6">@lang('Total')</th>
-                    <th class="fw-6"></th> --}}
                 </tr>
             </thead>
             <tbody>
@@ -112,13 +113,13 @@
                             {{ $trx->status->getTitleFa() }}
                         </td>
                         <td>
-                            <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ jalali($trx->created_at) }}</span>
-                            <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ $trx->created_at->format('H:i') }}</span>
+                            <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->created_at) }}</span>
+                            <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->created_at->format('H:i') }}</span>
                         </td>
                         <td>
                             @if ($trx->paid_at)
-                                <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ jalali($trx->paid_at) }}</span>
-                                <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ $trx->paid_at->format('H:i') }}</span>
+                                <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->paid_at) }}</span>
+                                <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->paid_at->format('H:i') }}</span>
                             @else
                                 <span class="tw:bg-red-100 tw:text-red-500 tw:px-2 tw:rounded-md">پرداخت نشده</span>
                             @endif

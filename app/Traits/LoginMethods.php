@@ -5,13 +5,12 @@ namespace App\Traits;
 use App\Models\AuthCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
 
 trait LoginMethods
 {
-    #[Session()]
+    #[Session]
     #[Validate('required|digits:11|regex:/09[0-9]{9}/')]
     public string $phone_number = '';
 
@@ -50,7 +49,10 @@ trait LoginMethods
         $this->reset();
         Auth::login($user);
         $this->dispatch('user-logged-in');
-        $this->redirectIntended(default: route('user-account.dashboard', absolute: false));
+        
+        if (isset($this->redirect) && $this->redirect) {
+            $this->redirectIntended(default: route('user-account.dashboard', absolute: false));
+        }
     }
 
     protected function getFreshAuthCode(): AuthCode
