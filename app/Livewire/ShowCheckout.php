@@ -187,7 +187,7 @@ class ShowCheckout extends Component
     public function getOrderTotalWeight(): int
     {
         $weight = Cart::getTotalWeight();
-        if ($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
+        if ($this->form->mutable_order_id && $this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             $previous_order = Order::find($this->form->mutable_order_id);
             $weight += $previous_order->total_weight;
         }

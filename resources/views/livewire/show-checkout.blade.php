@@ -2,7 +2,6 @@
     <div class="container">
         <div class="tf-page-cart-wrap layout-2">
             <div class="tf-page-cart-item">
-                <h5 class="fw-5 mb_20">@lang('Billing details')</h5>
                 @if ($errors->any())                    
                 @php
                     $messages   = $errors->all();
@@ -16,24 +15,109 @@
                 @endphp
                      <p id="error-summary" x-data='{}' x-init='$el.scrollIntoView({block: "end", inline: "nearest"});' class="tw:text-red-500 tw:pb-4 tw:font-bold">{{ $summary }}</p>
                 @endif
-                {{-- @auth
-                    
-                    {{ $user->phone_number }}
-                @endauth --}}
-                <div class="form-checkout">
-                    <div class="box grid-2">
-                        <fieldset class="fieldset">
-                            <label for="fullname">@lang('Fullname')</label>
-                            <input required type="text" wire:model.live.blur='form.fullname' id="fullname">
-                            <x-error name='form.fullname'/>
-                        </fieldset>
-                        <fieldset class="fieldset">
-                            <label for="phone">@lang('Phone Number')</label>
-                            <input required type="text" wire:model.live.blur='form.phone' id="phone">
-                            <x-error name='form.phone'/>
-                        </fieldset>
+                <section class="tw:my-4 tw:bg-white tw:p-6 tw:rounded-md">
+                    <div class="tw:font-bold tw:text-3xl tw:mb-4">انتخاب شیوه ثبت سفارش</div>
+                    <x-error name='form.checkout_type'/>
+                    <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-2">
+                        <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::DEFAULT->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
+                            <div class="tw:flex tw:gap-4 tw:items-center">
+                                <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                    <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::DEFAULT->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::DEFAULT->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                    <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                </div>
+                                <div class="tw:flex tw:flex-col tw:gap-2">
+                                    <h4 class="tw:text-base tw:font-bold">ثبت سفارش عادی</h4>
+                                    <p class="tw:text-xs tw:font-normal">پس از پرداخت در مرحله پردازش قرار خواهد گرفت</p>
+                                </div>
+                            </div>
+                        </label>
+                        <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::MUTABLE_ORDER->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
+                            <div class="tw:flex tw:gap-4 tw:items-center">
+                                <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                    <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::MUTABLE_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::MUTABLE_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                    <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                </div>
+                                <div class="tw:flex tw:flex-col tw:gap-2">
+                                    <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش تشکیل سبد خرید</h4>
+                                    <p class="tw:text-xs tw:font-normal">سفارش شما به مدت یک هفته نزد ما خواهد بود و میتوانید طی این مدت زمان به سفارش خود محصولات دیگری اضافه کنید</p>
+                                </div>
+                            </div>
+                        </label>
+                        @auth
+                            <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" class="tw:col-span-full tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
+                                <div class="tw:flex tw:gap-4 tw:items-center">
+                                    <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                        <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                        <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                    </div>
+                                    <div class="tw:flex tw:flex-col tw:gap-2">
+                                        <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش افزودن به سبد خرید قبلی</h4>
+                                        <p class="tw:text-xs tw:font-normal">تنها اگر قبلا از روش تشکیل سبد خرید استفاده کرده اید می توانید با این گزینه به سفارش قبلی خود سفارش جاری را اضافه کنید.</p>
+                                    </div>
+                                </div>
+                            </label>
+                        @else
+                            <div wire:click='$dispatch("semi-protected-route")' for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" class="tw:col-span-full tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
+                                <div class="tw:flex tw:gap-4 tw:items-center">
+                                    <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                        <input @disabled(! isset($user)) id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                        <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                    </div>
+                                    <div class="tw:flex tw:flex-col tw:gap-2">
+                                        <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش افزودن به سبد خرید قبلی</h4>
+                                        <p class="tw:text-xs tw:font-normal">تنها اگر قبلا از روش تشکیل سبد خرید استفاده کرده اید می توانید با این گزینه به سفارش قبلی خود سفارش جاری را اضافه کنید.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @endauth
                     </div>
-                    @if ($address_required)
+                    <div class="tw:my-5">
+                        @if ($form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER && isset($suspended_orders))
+                            <p class="tw:font-bold tw:mb-3">انتخاب سبد خرید قبلی</p>
+                            <x-error name='form.mutable_order_id'/>
+                            @if ($suspended_orders->count() > 0)
+                                <ul class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:p-3">
+                                    @foreach ($suspended_orders as $order)
+                                        <label for="order-p-{{ $order->getKey() }}" class="tw:cursor-pointer tw:flex tw:gap-2 tw:items-center">
+                                            <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
+                                                <input @disabled(! isset($user)) id="order-p-{{ $order->getKey() }}" wire:model.live='form.mutable_order_id' value='{{ $order->getKey() }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
+                                                <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
+                                            </div>
+                                            <span class="tw:font-normal">سفارش به شناسه {{ $order->tracking_code }}</span>
+                                        </label>
+                                        @if (! $loop->last)
+                                            <hr>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                                <div class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:p-3 tw:mt-3">
+                                    <label for="finalize" class="tw:font-normal tw:flex tw:items-center tw:gap-2">
+                                        <input wire:model.live='form.finalize' id="finalize" type="checkbox" class="tf-check">
+                                        نهایی کردن سبد خرید و ارسال مرسولات
+                                    </label>
+                                    <p class="tw:text-sm">با انتخاب این گزینه باید شیوه ارسال محصول را انتخاب کنید و ما پس از بررسی، کل محصولات خریداری شده را به آدرس شما ارسال می کنیم.</p>
+                                </div>
+                            @else
+                                <p class="tw:font-normal tw:bg-red-100 tw:text-red-500 tw:p-2 tw:rounded-md">سبد خرید فعالی ندارید.</p>
+                            @endif
+                        @endif
+                    </div>
+                </section>
+                @if ($address_required)
+                    <div class="form-checkout">
+                        <h5 class="fw-5 mb_20">@lang('Billing details')</h5>
+                        <div class="box grid-2">
+                            <fieldset class="fieldset">
+                                <label for="fullname">@lang('Fullname')</label>
+                                <input required type="text" wire:model.live.blur='form.fullname' id="fullname">
+                                <x-error name='form.fullname'/>
+                            </fieldset>
+                            <fieldset class="fieldset">
+                                <label for="phone">@lang('Phone Number')</label>
+                                <input required type="text" wire:model.live.blur='form.phone' id="phone">
+                                <x-error name='form.phone'/>
+                            </fieldset>
+                        </div>
                         <div class="box grid-2">
                             <div>
                                 <livewire:search-model-input required modelClass='\App\Models\Province' :value='$form->provinceId' name='province' :label='__("Province")'/>
@@ -57,13 +141,14 @@
                             <textarea required wire:model.live.blur='form.address' id="address"></textarea>
                             <x-error name='form.address'/>
                         </fieldset>
-                    @endif
-                    <fieldset class="box fieldset">
-                        <label for="note">@lang('Order notes') (@lang('optional'))</label>
-                        <textarea wire:model.live.blur='form.note' id="note"></textarea>
-                        <x-error name='form.note'/>
-                    </fieldset>
-                </div>
+                        
+                        <fieldset class="box fieldset">
+                            <label for="note">@lang('Order notes') (@lang('optional'))</label>
+                            <textarea wire:model.live.blur='form.note' id="note"></textarea>
+                            <x-error name='form.note'/>
+                        </fieldset>
+                    </div>
+                @endif
             </div>
             <div class="tf-page-cart-footer">
                 <div class="tf-cart-footer-inner">
@@ -73,7 +158,7 @@
                             <div class="tw:flex tw:gap-3 tw:items-center">
                                 <h5 class="fw-3">@lang('User')</h5>
                                 <div class="tw:border-r tw:border-gray-400 tw:px-4">
-                                    @if($user->name) {{ $user->name }} - @endif {{ $user->phone_number }}
+                                    @if(auth()->user()->name) {{ auth()->user()->name }} - @endif {{ auth()->user()->phone_number }}
                                 </div>
                             </div>
                             <hr class="tw:border-gray-400/80">
@@ -104,90 +189,6 @@
                                 <h6 class="tw:font-bold tw:text-base">{{ format_price($cart_total - $order_discount) }}</h6>
                             </div>
                         @endisset
-                        <div class="tw:font-bold tw:text-lg">انتخاب شیوه ثبت سفارش</div>
-                        <x-error name='form.checkout_type'/>
-                        <div class="tw:flex tw:flex-col tw:gap-5">
-                            <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::DEFAULT->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
-                                <div class="tw:flex tw:gap-4 tw:items-center">
-                                    <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                        <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::DEFAULT->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::DEFAULT->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                        <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                    </div>
-                                    <div class="tw:flex tw:flex-col tw:gap-2">
-                                        <h4 class="tw:text-base tw:font-bold">ثبت سفارش عادی</h4>
-                                        <p class="tw:text-xs tw:font-normal">پس از پرداخت در مرحله پردازش قرار خواهد گرفت</p>
-                                    </div>
-                                </div>
-                            </label>
-                            <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::MUTABLE_ORDER->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
-                                <div class="tw:flex tw:gap-4 tw:items-center">
-                                    <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                        <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::MUTABLE_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::MUTABLE_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                        <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                    </div>
-                                    <div class="tw:flex tw:flex-col tw:gap-2">
-                                        <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش تشکیل سبد خرید</h4>
-                                        <p class="tw:text-xs tw:font-normal">سفارش شما به مدت یک هفته نزد ما خواهد بود و میتوانید طی این مدت زمان به سفارش خود محصولات دیگری اضافه کنید</p>
-                                    </div>
-                                </div>
-                            </label>
-                            @auth
-                                <label for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
-                                    <div class="tw:flex tw:gap-4 tw:items-center">
-                                        <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                            <input id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                            <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                        </div>
-                                        <div class="tw:flex tw:flex-col tw:gap-2">
-                                            <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش افزودن به سبد خرید قبلی</h4>
-                                            <p class="tw:text-xs tw:font-normal">تنها اگر قبلا از روش تشکیل سبد خرید استفاده کرده اید می توانید با این گزینه به سفارش قبلی خود سفارش جاری را اضافه کنید.</p>
-                                        </div>
-                                    </div>
-                                </label>
-                            @else
-                                <div wire:click='$dispatch("semi-protected-route")' for="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
-                                    <div class="tw:flex tw:gap-4 tw:items-center">
-                                        <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                            <input @disabled(! isset($user)) id="{{ str_replace('\\', '-', \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->name) }}" wire:model.live='form.checkout_type' value='{{ \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER->value }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                            <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                        </div>
-                                        <div class="tw:flex tw:flex-col tw:gap-2">
-                                            <h4 class="tw:text-base tw:font-bold">ثبت سفارش به روش افزودن به سبد خرید قبلی</h4>
-                                            <p class="tw:text-xs tw:font-normal">تنها اگر قبلا از روش تشکیل سبد خرید استفاده کرده اید می توانید با این گزینه به سفارش قبلی خود سفارش جاری را اضافه کنید.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endauth
-                            @if ($form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER)
-                                <p class="tw:font-bold">انتخاب سبد خرید قبلی</p>
-                                <x-error name='form.mutable_order_id'/>
-                                @if ($suspended_orders->count() > 0)
-                                    <ul class="tw:flex tw:flex-col tw:gap-2 tw:bg-white tw:shadow-md tw:rounded-lg tw:p-3">
-                                        @foreach ($suspended_orders as $order)
-                                            <label for="order-p-{{ $order->getKey() }}" class="tw:cursor-pointer tw:flex tw:gap-2 tw:items-center">
-                                                <div class="tw:bg-white tw:dark:bg-gray-100 tw:rounded-full tw:w-4 tw:h-4 tw:flex tw:flex-shrink-0 tw:justify-center tw:items-center tw:relative">
-                                                    <input @disabled(! isset($user)) id="order-p-{{ $order->getKey() }}" wire:model.live='form.mutable_order_id' value='{{ $order->getKey() }}' type="radio" class="checkbox tw:appearance-none tw:focus:opacity-100 tw:focus:ring-2 tw:focus:ring-offset-2 tw:focus:ring-indigo-700 tw:focus:outline-none tw:border tw:rounded-full tw:border-gray-400 tw:absolute tw:cursor-pointer tw:w-full tw:h-full tw:checked:border-none" />
-                                                    <div class="check-icon tw:hidden tw:border-4 tw:border-indigo-700 tw:rounded-full tw:w-full tw:h-full tw:z-1"></div>
-                                                </div>
-                                                <span class="tw:font-normal">سفارش به شناسه {{ $order->id }}</span>
-                                            </label>
-                                            @if (! $loop->last)
-                                                <hr>
-                                            @endif
-                                        @endforeach
-                                    </ul>
-                                    <div class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:p-3">
-                                        <label for="finalize" class="tw:font-normal tw:flex tw:items-center tw:gap-2">
-                                            <input wire:model.live='form.finalize' id="finalize" type="checkbox" class="tf-check">
-                                            نهایی کردن سبد خرید و ارسال مرسولات
-                                        </label>
-                                        <p>با انتخاب این گزینه باید شیوه ارسال محصول را انتخاب کنید و ما پس از بررسی، کل محصولات خریداری شده را به آدرس شما ارسال می کنیم.</p>
-                                    </div>
-                                @else
-                                    <p class="tw:font-normal tw:bg-red-100 tw:text-red-500 tw:p-2 tw:rounded-md">سبد خرید فعالی ندارید.</p>
-                                @endif
-                            @endif
-                        </div>
                         <hr class="tw:border-gray-400/80">
                         @if (
                             $form->getAddressForShipment()

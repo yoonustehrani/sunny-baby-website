@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\AuthCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session as FacadesSession;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
 
@@ -48,9 +49,10 @@ trait LoginMethods
         );
         $this->reset();
         Auth::login($user);
+        FacadesSession::regenerate();
         $this->dispatch('user-logged-in');
         
-        if (isset($this->redirect) && $this->redirect) {
+        if ($this->redirect) {
             $this->redirectIntended(default: route('user-account.dashboard', absolute: false));
         }
     }

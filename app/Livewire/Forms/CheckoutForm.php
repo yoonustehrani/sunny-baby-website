@@ -6,6 +6,7 @@ use App\Enums\CheckoutType;
 use App\Models\Address;
 use App\Models\Discount;
 use App\Models\Order;
+use App\Models\Shipment;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
@@ -54,8 +55,6 @@ class CheckoutForm extends Form
     protected function rules()
     {
         $basic = [
-            'fullname' => 'required|string|min:3',
-            'phone' => 'numeric|regex:/09[0-9]{9}/',
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
             'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
         ];
@@ -65,6 +64,8 @@ class CheckoutForm extends Form
         return array_merge(
             $basic,
             [
+                'fullname' => 'required|string|min:3',
+                'phone' => 'numeric|regex:/09[0-9]{9}/',
                 'address' => 'required|string|min:6',
                 'zip' => 'numeric|digits:10',
                 'note' => 'string|min:3',
@@ -90,6 +91,9 @@ class CheckoutForm extends Form
 
     public function getAddressForShipment(): ?Address
     {
+        if (! is_null($this->mutable_order_id)) {
+            return Shipment::whereOrderId($this->mutable_order_id)->first()->address;
+        }
         if ($this->provinceId && $this->cityId) {
             return new Address([
                 'city_id' => $this->cityId

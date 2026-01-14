@@ -7,6 +7,7 @@
         @guest
         <div class="tf-login-form">
             <form accept-charset="utf-8" wire:submit='submit'>
+                @csrf
                 @if ($final)
                     <div class="tw:my-3">{{ $phone_number }}</div>
                     <button wire:click='resendCode' type="button" class="">ارسال مجدد</button>
