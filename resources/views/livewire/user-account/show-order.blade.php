@@ -47,50 +47,55 @@
         </div>
     </div>
     {{-- Order Items --}}
-    <h4 class="tw:text-xl tw:font-bold tw:mb-3">آیتم های سفارش</h4>
-    <div class="wrap-account-order">
-        <table>
-            <thead>
-                <tr>
-                    <th class="fw-6">@lang('Row')</th>
-                    <th class="fw-6">@lang('Title')</th>
-                    <th class="fw-6">@lang('Unit price')</th>
-                    <th class="fw-6">@lang('Unit discount')</th>
-                    <th class="fw-6">@lang('Quantity')</th>
-                    <th class="fw-6">@lang('Total')</th>
-                    <th class="fw-6"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($order->items as $item)
-                    <tr class="tf-order-item">
-                        <th>{{ $loop->index + 1 }}</th>
-                        <td>
-                            <a class="link" href="{{ route('products.show', ['slug' => $item->product->slug ?: $item->product->parent->slug ]) }}">
-                                {{ $item->product->title }}
-                                {{-- TODO: link icon --}}
-                            </a>
-                        </td>
-                        <td>
-                            {{ format_price($item->unit_price) }}
-                        </td>
-                        <td>
-                            {{ format_price($item->unit_discount) }}
-                        </td>
-                        <td>
-                            {{ $item->quantity }}
-                        </td>
-                        <td>
-                            {{ format_price($item->total) }}
-                        </td>
+    <h4 class="tw:text-xl tw:font-bold tw:mb-3">اقلام سفارش</h4>
+    @foreach ($order->items->groupBy('created_at') as $date => $items)
+        <div class="tw:overflow-x-auto tw:mb-4">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="tw:text-center" colspan="7">تاریخ {{ jalali($items->first()->created_at) }} ساعت {{ $items->first()->created_at->format('H:i') }}</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                    <tr>
+                        <th class="fw-6">@lang('Row')</th>
+                        <th class="fw-6">@lang('Title')</th>
+                        <th class="fw-6">@lang('Unit price')</th>
+                        <th class="fw-6">@lang('Unit discount')</th>
+                        <th class="fw-6">@lang('Quantity')</th>
+                        <th class="fw-6">@lang('Total')</th>
+                        <th class="fw-6"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($items as $item)
+                        <tr class="tf-order-item">
+                            <th>{{ $loop->index + 1 }}</th>
+                            <td>
+                                <a class="link" href="{{ route('products.show', ['slug' => $item->product->slug ?: $item->product->parent->slug ]) }}">
+                                    {{ $item->product->title }}
+                                    {{-- TODO: link icon --}}
+                                </a>
+                            </td>
+                            <td>
+                                {{ format_price($item->unit_price) }}
+                            </td>
+                            <td>
+                                {{ format_price($item->unit_discount) }}
+                            </td>
+                            <td>
+                                {{ $item->quantity }}
+                            </td>
+                            <td>
+                                {{ format_price($item->total) }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endforeach
     {{-- Transactions --}}
     <h4 class="tw:text-xl tw:font-bold tw:mt-12 tw:mb-3">تراکنش های سفارش</h4>
-    <div class="wrap-account-order">
+    <div class="tw:overflow-x-auto">
         <table>
             <thead>
                 <tr>
