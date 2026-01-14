@@ -10,15 +10,12 @@ class PishtazCarrier extends Carrier
     {
         $this->name = 'پست پیشتاز';
         $this->description = 'تحویل ۷ الی ۱۰ روز کاری';
-        if (Cart::getTotalWeight() > 2000) {
-            $this->description = 'هزینه ارسال درب منزل دریافت می شود.';
-        }
         $this->logo_url = asset('images/logo/ips-logo.png');
     }
 
     public function calculate(): int
     {
-        $weight = Cart::getTotalWeight();
+        $weight = $this->weight;
         $cost = 0;
 		$weight /= 1000;
 		switch (true) {
@@ -53,6 +50,9 @@ class PishtazCarrier extends Carrier
     
     public function isActive(): bool
     {
+        if ($this->weight > 2000) {
+            $this->description = 'هزینه ارسال درب منزل دریافت می شود.';
+        }
         return true;
     }
 }

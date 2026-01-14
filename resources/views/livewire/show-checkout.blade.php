@@ -200,7 +200,7 @@
                             <x-error name='form.carrier_class'/>
                             @php
                                 $active_carriers = collect(\App\Facades\Shipping::carriers())
-                                    ->map(fn($x) => get_carrier($x, $form->getAddressForShipment()))
+                                    ->map(fn($x) => get_carrier($x, $form->getAddressForShipment(), $total_weight))
                                     ->filter(fn($x) => $x->isActive())
                                     ->keyBy(fn($x) => $x::class);
                             @endphp
@@ -225,7 +225,7 @@
                             {{-- <hr class="tw:border-gray-400/80"> --}}
                             <div class="d-flex justify-content-between line pb_20 tw:mt-3">
                                 <h6 class="tw:text-sm">@lang('Total weight')</h6>
-                                <h6 class="total tw:text-sm">{{ number_format(\App\Facades\Cart::getTotalWeight()) }} گرم</h6>
+                                <h6 class="total tw:text-sm">{{ number_format($total_weight) }} گرم</h6>
                             </div>
                             @if ($form->carrier_class)
                                 <div class="tw:flex tw:flex-col tw:gap-4 line pb_20">
@@ -241,7 +241,7 @@
                                     @endisset
                                     <div class="d-flex justify-content-between">
                                         <h6 class="tw:text-sm">@lang('Shipping fare')</h6>
-                                        <h6 class="total tw:text-sm">{{ get_carrier($form->carrier_class, $form->getAddressForShipment())->getPriceLabel() }}</h6>
+                                        <h6 class="total tw:text-sm">{{ get_carrier($form->carrier_class, $form->getAddressForShipment(), $total_weight)->getPriceLabel() }}</h6>
                                     </div>
                                     @isset($shipping_discount)
                                     <div class="d-flex justify-content-between">

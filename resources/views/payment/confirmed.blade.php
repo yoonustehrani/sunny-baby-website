@@ -8,7 +8,7 @@
     </div>
     <!-- /page-title -->
     @php
-        $gateway = get_payment_gateway($transaction->method, $transaction);
+        $gateway = $transaction->getGateway();
     @endphp
     <!-- page-cart -->
     <section class="flat-spacing-11">

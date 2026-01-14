@@ -49,7 +49,7 @@ class CheckoutForm extends Form
     public CheckoutType $checkout_type = CheckoutType::DEFAULT;
 
     #[Session]
-    public ?int $mutable_order_id;
+    public ?int $mutable_order_id = null;
 
     protected function rules()
     {
@@ -57,6 +57,7 @@ class CheckoutForm extends Form
             'fullname' => 'required|string|min:3',
             'phone' => 'numeric|regex:/09[0-9]{9}/',
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
+            'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
         ];
         if (! $this->isAddressRequired()) {
             return $basic;
@@ -69,8 +70,20 @@ class CheckoutForm extends Form
                 'note' => 'string|min:3',
                 'provinceId' => 'required|exists:provinces,id',
                 'cityId' => 'required|exists:cities,id',
-                'carrier_class' => 'required',
-                'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
+                'carrier_class' => [Rule::requiredIf(function () {
+                    switch ($this->checkout_type) {
+                        case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                            return $this->finalize;
+                            break;
+                        case CheckoutType::MUTABLE_ORDER:
+                            return false;
+                            break;
+                        default:
+                            return true;
+                            break;
+                    }
+                    
+                })]
             ]
         );
     }
@@ -102,11 +115,8 @@ class CheckoutForm extends Form
     public function isAddressRequired()
     {
         switch ($this->checkout_type) {
-            case CheckoutType::MUTABLE_ORDER:
-                return false;
-                break;
             case CheckoutType::ADD_TO_PREVIOUS_ORDER:
-                return $this->finalize;
+                return false;
             default:
                 return true;
                 break;

@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Enums\CheckoutType;
 use App\Enums\DiscountMethod;
-use App\Enums\DiscountRuleType;
 use App\Enums\DiscountTargetType;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
@@ -17,10 +16,12 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\User;
-use Exception;
+use App\Traits\CheckoutFormControllers;
+use App\Traits\LivewireAlerts;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
@@ -29,16 +30,14 @@ use Livewire\Component;
 #[On('cart-updated')]
 class ShowCheckout extends Component
 {
+    use LivewireAlerts, CheckoutFormControllers;
+
     public CheckoutForm $form;
     protected $listeners = [
         'user-logged-in' => '$refresh',
         'user-logged-out' => '$refresh',
         'cart-updated' => '$refresh'
     ];
-
-    #[Session]
-    #[Validate(['required', 'string', 'alpha_dash:ascii', 'min:3'])]
-    public string $discount_code = '';
 
     public function mount()
     {
@@ -53,97 +52,13 @@ class ShowCheckout extends Component
         }
     }
 
-    public function applyDiscountCode()
+    public function updated($property)
     {
-        $this->validateOnly('discount_code');
-        $discount = Discount::whereCode($this->discount_code)->unexpired()->active()->with('rules')->first();
-        if (! $discount) {
-            $this->addError('discount_code.invalid', __('Invalid code'));
-            $this->dispatch('alert', type: 'error', message: __("Invalid code"));
-            return;
+        switch ($property) {
+            case 'form.checkout_type':
+                $this->form->mutable_order_id = null;
+                break;
         }
-
-        if ($this->form->discounts->count() > 0) {
-            if ($this->form->discounts->firstWhere('id', $discount->getKey())) {
-                $this->dispatch('alert', type: 'info', message: __("Code already applied"));
-                return;
-            }
-            if ($discount->is_exclusive) {
-                $this->dispatch('alert', type: 'info', message: __("Code can't be used with other discounts"));
-                return;
-            }
-        }
-        
-        /**
-         * @var \App\Models\DiscountRule $rule
-         */
-        foreach ($discount->rules as $rule) {
-            $value1 = null;
-            $value2 = $rule->value;
-            switch ($rule->type) {
-                case DiscountRuleType::CART_TOTAL:
-                    $value1 = Cart::sums()['total'];
-                    break;
-                case DiscountRuleType::ORDER_ADDRESS_CITY:
-                    $value1 = $this->form->cityId;
-                    break;
-                case DiscountRuleType::ORDER_ADDRESS_STATE:
-                    $value1 = $this->form->provinceId;
-                    break;
-                case DiscountRuleType::SPECIFIC_PRODUCT_IN_CART:
-                    $value1 = Cart::all()->pluck('product.id');
-                    break;
-                // case SUCCESSFUL_PREVIOUS_ORDERS:
-                // case DiscountRuleType::PAYMENT_METHOD:
-                //     break;
-                case DiscountRuleType::SHIPPING_METHOD:
-                    $value1 = $this->form->carrier_class;
-                    break;
-            }
-            if (! dynamic_compare($value1, $value2, $rule->operator)) {
-                return false;
-            }
-        }
-        $this->dispatch('alert', type: 'success', message: __("Code applied"));
-        $this->form->discounts = $this->form->discounts->push($discount);
-        $this->discount_code = '';
-    }
-
-    #[On('select.option.province')]
-    public function provinceSelected(int $id)
-    {
-        $this->form->provinceId = $id;
-    }
-
-    #[On('unselect.option.province')]
-    public function provinceUnselected()
-    {
-        $this->form->provinceId = null;
-        $this->cityUnselected();
-    }
-
-    #[On('select.option.city')]
-    public function citySelected(int $id)
-    {
-        $this->form->cityId = $id;
-        $this->setCarrierClass(null);
-    }
-
-    #[On('unselect.option.city')]
-    public function cityUnselected()
-    {
-        $this->form->cityId = null;
-        $this->setCarrierClass(null);
-    }
-
-    public function setCarrierClass(?string $class = null)
-    {
-        $this->form->carrier_class = $class;
-    }
-
-    public function setMutableOrderId(int $orderId)
-    {
-        $this->form->mutable_order_id = $orderId;
     }
 
     protected function getUserSuspendedOrders(): null|Collection
@@ -159,7 +74,6 @@ class ShowCheckout extends Component
     public function submit()
     {
         $this->form->validate();
-        // dd($this->form);
         if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             $this->alert("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید", 'error');
             return;
@@ -170,8 +84,15 @@ class ShowCheckout extends Component
             $products = Product::whereIn('id', array_keys($cart_items))->lockForUpdate()->get();
             foreach ($products as $product) {
                 if ($product->available_stock < $cart_items[$product->getKey()]) {
-                    Cart::remove($product->getKey());
-                    $this->alert("محصول با شناسه ". $product->id . " موجودی کافی ندارد. از سبد شما حذف شد.", 'error');
+                    $title = $product->title ?: $product->parent->title;
+                    $action = 'کسر';
+                    if ($product->available_stock == 0) {
+                        Cart::remove($product->getKey());
+                        $action = 'حذف';
+                    } else {
+                        Cart::update($product->getKey(), $product->available_stock);
+                    }
+                    $this->alert("محصول ". $title . " موجودی کافی ندارد. از سبد شما $action شد.", 'error');
                     return;
                 }
                 $product->increment('reserved', $cart_items[$product->getKey()]);
@@ -212,6 +133,7 @@ class ShowCheckout extends Component
                     'subtotal' => $data['cart_total'],
                     'total_discount' => $data['total_discount'],
                     'total' => $data['total'],
+                    'total_weight' => $this->getOrderTotalWeight(),
                     'shipping_total' => $data['shipping_total'],
                     'status' => OrderStatus::PENDING,
                     'mutable_until' => $this->form->checkout_type == CheckoutType::MUTABLE_ORDER ? now()->addWeek()->setHour(0)->setMinute(0) : null,
@@ -257,43 +179,19 @@ class ShowCheckout extends Component
 
         } catch (\Throwable $th) {
             DB::rollBack();
-            $this->alert($th->getMessage(), 'error');
+            Log::error($th->getMessage());
+            $this->alert('خطای سرور', 'error');
         }
     }
 
-    public function updated($property)
+    public function getOrderTotalWeight(): int
     {
-        switch ($property) {
-            case 'form.checkout_type':
-                $this->form->mutable_order_id = null;
-                break;
+        $weight = Cart::getTotalWeight();
+        if ($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
+            $previous_order = Order::find($this->form->mutable_order_id);
+            $weight += $previous_order->total_weight;
         }
-    }
-
-    public function render()
-    {
-        if (Cart::count() == 0) {
-            $this->redirect(ShowCart::class);
-        }
-        $data = $this->getCheckoutData();
-        if (Auth::check()) {
-            $data['user'] = Auth::user();
-            if (! $this->form->phone) {
-                $this->form->phone = Auth::user()?->phone_number;
-            }
-            if (! $this->form->fullname && Auth::user()?->name) {
-                $this->form->fullname = Auth::user()->name;
-            }
-            $data['suspended_orders'] = $this->getUserSuspendedOrders();
-        }
-        return view('livewire.show-checkout', $data)
-            ->with('address_required', $this->form->isAddressRequired())
-            ->title(__('Check out'));
-    }
-
-    public function removeDiscount(int $id)
-    {
-        $this->form->discounts = $this->form->discounts->filter(fn(Discount $discount) => $discount->id !== $id);
+        return $weight;
     }
 
     public function getCheckoutData(): array
@@ -306,7 +204,7 @@ class ShowCheckout extends Component
         ];
         if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
             if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
-                $data['shipping_total'] = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment())->calculate();
+                $data['shipping_total'] = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate();
             }
         }
         
@@ -338,7 +236,7 @@ class ShowCheckout extends Component
                 if (!is_null($discount->max_discount_amount) && $discount->max_discount_amount < $amount) {
                     $amount = $discount->max_discount_amount;
                 }
-                // dd($discount->max_discount_amount);
+
                 $discount->applied_amount = $amount;
                 $data[$key] += $amount;
             });
@@ -363,8 +261,25 @@ class ShowCheckout extends Component
         return $data;
     }
 
-    public function alert(string $message, string $type = 'success')
+    public function render()
     {
-        $this->dispatch('alert', type: $type, message: $message);
+        if (Cart::count() == 0) {
+            $this->redirect(ShowCart::class);
+        }
+        $data = $this->getCheckoutData();
+        if (Auth::check()) {
+            $data['user'] = Auth::user();
+            if (! $this->form->phone) {
+                $this->form->phone = Auth::user()?->phone_number;
+            }
+            if (! $this->form->fullname && Auth::user()?->name) {
+                $this->form->fullname = Auth::user()->name;
+            }
+            $data['suspended_orders'] = $this->getUserSuspendedOrders();
+        }
+        return view('livewire.show-checkout', $data)
+            ->with('address_required', $this->form->isAddressRequired())
+            ->with('total_weight', $this->getOrderTotalWeight())
+            ->title(__('Check out'));
     }
 }

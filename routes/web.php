@@ -42,6 +42,7 @@ Route::get('/login', ShowLogin::class)->name('login')->middleware('guest');
 Route::middleware(['auth'])->name('user-account.')->prefix('/my-account')->group(function() {
     Route::get('/', UserAccount\Dashboard::class)->name('dashboard');
     Route::get('/orders', UserAccount\Orders::class)->name('orders');
+    Route::get('/orders/{orderId}', UserAccount\ShowOrder::class)->name('orders.show');
     Route::get('/addresses', UserAccount\Addresses::class)->name('addresses');
 });
 

@@ -99,9 +99,9 @@ if (! function_exists('buildCategoryTree')) {
 }
 
 if (! function_exists('get_carrier')) {
-    function get_carrier(string $class, Address $address): Carrier
+    function get_carrier(string $class, Address $address, int $weight): Carrier
     {
-        return Shipping::carrier($class)->setAddress($address);
+        return Shipping::carrier($class)->setAddress($address)->setWeight($weight);
     }
 }
 

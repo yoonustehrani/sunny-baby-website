@@ -37,7 +37,7 @@
                                 <br>
                                 <br>
                             @endif
-                            <a href="#view"
+                            <a href="{{ route('user-account.orders.show', ['orderId' => $order->getKey()]) }}"
                                 class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
                                 <span>@lang('View')</span>
                             </a>

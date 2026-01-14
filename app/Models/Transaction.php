@@ -64,4 +64,9 @@ class Transaction extends Model
         $this->status = TransactionStatus::ERROR;
         $this->save();
     }
+
+    public function getGateWay()
+    {
+        return get_payment_gateway($this->method, $this);
+    }
 }

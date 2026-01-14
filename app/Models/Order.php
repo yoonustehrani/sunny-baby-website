@@ -16,7 +16,7 @@ class Order extends Model
     /** @use HasFactory<\Database\Factories\OrderFactory> */
     use HasFactory, SoftDeletes, HasUniqueTrackingCode;
 
-    protected $fillable = ['subtotal', 'total_discount', 'total', 'shipping_total', 'status', 'mutable_until', 'type'];
+    protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type'];
     protected $appends = ['is_mutable'];
 
     public static function booted()
