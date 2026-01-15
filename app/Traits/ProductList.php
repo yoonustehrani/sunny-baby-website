@@ -44,26 +44,6 @@ trait ProductList
 
     // public function perPage
 
-    // public function updatedFilters(): void
-    // {
-    //     $this->resetPage();
-    // }
-
-    // public function updatedBrand(): void
-    // {
-    //     $this->resetPage();
-    // }
-
-    // public function updatedOrderBy(): void
-    // {
-    //     $this->resetPage();
-    // }
-
-    // public function updatedOnlyInStock(): void
-    // {
-    //     $this->resetPage();
-    // }
-
     public function setOrderBy(string $key): void
     {
         $this->orderBy = $key;

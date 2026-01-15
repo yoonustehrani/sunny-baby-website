@@ -60,11 +60,14 @@
                             <span class="total-value">{{ format_price($transaction->amount) }}</span>
                         </div>
                         <div class="d-flex gap-10">
-                            <a href="{{ route('pages.shop') }}"
+                            @php
+                                $is_affiliate = auth()->user() && auth()->user()->isAffiliate();
+                            @endphp
+                            <a href="{{ route($is_affiliate ? 'affiliate.orders.create' : 'pages.shop') }}"
                                 class="tf-btn w-100 btn-outline animate-hover-btn rounded-0 justify-content-center">
                                 <span>برو به فروشگاه</span>
                             </a>
-                            <a href="{{ route('user-account.orders') }}"
+                            <a href="{{ route($is_affiliate ? 'affiliate.orders.index' : 'user-account.orders') }}"
                                 class="tf-btn w-100 btn-fill animate-hover-btn radius-3 justify-content-center">
                                 <span>سفارش های من</span>
                             </a>

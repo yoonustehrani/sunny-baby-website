@@ -225,7 +225,7 @@
                         </option>
                         @php
                             $active_carriers = collect(\App\Facades\Shipping::carriers())
-                                ->map(fn($x) => get_carrier($x, $form->getAddressForShipment()))
+                                ->map(fn($x) => get_carrier($x, $form->getAddressForShipment(), $total_weight))
                                 ->filter(fn($x) => $x->isActive())
                                 ->keyBy(fn($x) => $x::class);
                         @endphp
@@ -369,7 +369,7 @@
                 </div>
                 @if ($form->carrier_class)
                     <div>
-                        <p class="font-bold text-xl">هزینه ارسال: {{ get_carrier($form->carrier_class, $form->getAddressForShipment())->getPriceLabel() }}</p>
+                        <p class="font-bold text-xl">هزینه ارسال: {{ get_carrier($form->carrier_class, $form->getAddressForShipment(), $total_weight)->getPriceLabel() }}</p>
                     </div>
                 @endif
                 <div>

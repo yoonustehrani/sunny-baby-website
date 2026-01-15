@@ -136,67 +136,67 @@
             <div
                 class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
-                        <!-- table header start -->
-                        <thead>
-                            <tr class="border-b border-gray-100 bg-gray-200 dark:border-gray-800 dark:bg-gray-900">
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('Row')
-                                        </p>
-                                    </div>
-                                </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('SKU')
-                                        </p>
-                                    </div>
-                                </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('Product')
-                                        </p>
-                                    </div>
-                                </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('Price')
-                                        </p>
-                                    </div>
-                                </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('Stock')
-                                        </p>
-                                    </div>
-                                </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            @lang('Actions')
-                                        </p>
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <!-- table header end -->
-                        <!-- table body start -->
-                        <tbody x-data='{displayVariable: null}' class="divide-y divide-gray-100 dark:divide-gray-800">
+                    <section class="min-w-full">
+                        <div class="grid grid-cols-7 border-b border-gray-100 bg-gray-200 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="px-5 py-3 sm:px-6">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('Row')
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="px-5 py-3 sm:px-6">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('SKU')
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="px-5 py-3 sm:px-6 col-span-2">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('Product')
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="px-5 py-3 sm:px-6">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('Price')
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="px-5 py-3 sm:px-6">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('Stock')
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="px-5 py-3 sm:px-6">
+                                <div class="flex items-center">
+                                    <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                                        @lang('Actions')
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div x-data='{displayVariable: null}' class="divide-y divide-gray-100 dark:divide-gray-800">
                             @foreach ($products as $product)
-                                <livewire:affiliate.product-row :index='$loop->index' :$product key='product-{{ $product->getKey() }}'/>
-                                @if ($product->isVariable())
-                                    @foreach ($product->variants as $variant)
-                                        <livewire:affiliate.product-row :index='$loop->index' :product='$variant' key='product-sub-{{ $product->getKey() }}'/>
-                                    @endforeach
-                                @endif
+                                <div wire:key='product-{{ $product->id }}'>
+                                    <livewire:affiliate.product-row :key='$product->id' index='{{ $loop->index + 1 }}' :$product />
+                                    @if ($product->isVariable())
+                                        @php
+                                            $i = $loop->index + 1;
+                                        @endphp
+                                        @foreach ($product->variants as $v)
+                                            <livewire:affiliate.product-row :key='$v->id' index='{{ $i }}-{{ $loop->index + 1 }}' :product='$v' />
+                                        @endforeach
+                                    @endif
+                                </div>
                             @endforeach
-                        </tbody>
-                    </table>
+                        </div>
+                    </section>
                     {{ $products->links('affiliate.pagination') }}
                 </div>
             </div>

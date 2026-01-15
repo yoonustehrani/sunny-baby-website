@@ -125,7 +125,7 @@
                                         <span>{{ $loop->index + 1 }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
-                                        <span>#{{ $order->id }}</span>
+                                        <span>#{{ $order->tracking_code }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <span>{{ $order->status->getTitleFa() }}</span>

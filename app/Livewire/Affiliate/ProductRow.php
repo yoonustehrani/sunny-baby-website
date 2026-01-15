@@ -13,7 +13,7 @@ class ProductRow extends Component
     
     public Product $product;
 
-    public int $index;
+    public string $index;
 
     public function render()
     {

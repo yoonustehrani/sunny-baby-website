@@ -78,8 +78,9 @@ class Checkout extends Component
             }
             
             $sums = $cart->sums();
-            $shipping_total = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment())->calculate();
-            $sums['total'] += $shipping_total;
+            $sums['total_weight'] = $cart->getTotalWeight();
+            $sums['shipping_total'] = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $sums['total_weight'])->calculate();
+            $sums['total'] += $sums['shipping_total'];
             /**
              * @var \App\Models\User $user
              */
@@ -99,12 +100,12 @@ class Checkout extends Component
                 'unit_discount' => 0
             ]));
             $order->items()->saveMany($order_items);
-            if (isset($shipping_total)) {
+            if (isset($sums['shipping_total'])) {
                 $address = $this->form->selectedAddress ?: $user->addresses()->save($this->form->getAddress());
                 $order->shipment()->save(new Shipment([
                     'address_id' => $address->id,
                     'carrier_class' => $this->form->carrier_class,
-                    'cost' => $shipping_total
+                    'cost' => $sums['shipping_total']
                 ]));
             }
             DB::commit();
@@ -125,9 +126,13 @@ class Checkout extends Component
     {
         $user = Auth::user();
         $addresses = $user->addresses()->with('city.province')->paginate(10);
+        $cart = affiliate_cart();
         $data = [
-            'cart_total' => affiliate_cart()->sums()['total'],
-            'shipping_total' => $this->form->carrier_class && $this->form->getAddressForShipment() ? get_carrier($this->form->carrier_class, $this->form->getAddressForShipment())->calculate() : 0
+            'cart_total' => $cart->sums()['total'],
+            'shipping_total' => $this->form->carrier_class && $this->form->getAddressForShipment()
+                ? get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $cart->getTotalWeight())->calculate()
+                : 0,
+            'total_weight' => $cart->getTotalWeight()
         ];
         $data['total'] = array_sum($data);
         return view('livewire.affiliate.checkout', array_merge(compact('addresses'), $data))->title(__('Checkout'));

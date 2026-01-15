@@ -16,7 +16,7 @@ class ListOrders extends Component
 
     public function render()
     {
-        $orders = Auth::user()->orders()->paginate($this->perPage);
+        $orders = Auth::user()->orders()->latest()->paginate($this->perPage);
         return view('livewire.affiliate.list-orders', compact('orders'));
     }
 }

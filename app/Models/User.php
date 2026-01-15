@@ -93,6 +93,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->role_type == UserRoleType::ADMIN;
     }
 
+    public function isAffiliate(): bool
+    {
+        return $this->role_type == UserRoleType::AFFILIATE;
+    }
+
     public function changeCredit(int $amount, ?Transaction $transaction = null): void
     {
         DB::transaction(function() use($amount, $transaction) {
