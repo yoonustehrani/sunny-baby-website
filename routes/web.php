@@ -13,13 +13,14 @@ use App\Http\Controllers\{
 };
 use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboardIfAuthenticated};
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
-use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin};
+use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
 
 Route::get('/', ShowHomeController::class)->name('home');
 
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
 
+Route::get('/orders/tracking', TrackingOrder::class)->name('orders.tracking');
 
 Route::get('/orders/{order}/print-label', [PrintLabelController::class, 'single'])->name('label.single');
 Route::get('/orders/print-label', [PrintLabelController::class, 'bulk'])->name('label.bulk');

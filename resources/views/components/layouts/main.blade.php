@@ -56,14 +56,14 @@
                 <div class="toolbar-label">@lang('Categories')</div>
             </a>
         </div>
-        {{-- <div class="toolbar-item">
-            <a href="index.html#canvasSearch" data-bs-toggle="offcanvas" aria-controls="offcanvasLeft">
+        <div class="toolbar-item">
+            <a href="{{ route('orders.tracking') }}">
                 <div class="toolbar-icon">
                     <i class="icon-search"></i>
                 </div>
-                <div class="toolbar-label">@lang('Search')</div>
+                <div class="toolbar-label tw:text-center">پیگیری سفارش</div>
             </a>
-        </div> --}}
+        </div>
         <x-toolbar-item route="user-account.dashboard">
             <div x-data="{ loggedIn: @json(auth()->check()) }"
             x-on:user-logged-in.window="loggedIn = true;"

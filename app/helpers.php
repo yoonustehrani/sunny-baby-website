@@ -26,6 +26,15 @@ if (! function_exists('farsi_numbers')) {
     }
 }
 
+if (! function_exists('english_numbers')) {
+    function english_numbers(int|string $number) {
+        $englishNumbers = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        $persianNumbers = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹');
+        
+        return str_replace($persianNumbers, $englishNumbers, $number);
+    }
+}
+
 if (! function_exists('format_price')) {
     function format_price(int $price) {
         return sprintf("%s تومان", number_format($price));
