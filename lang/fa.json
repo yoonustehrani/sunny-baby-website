@@ -153,7 +153,7 @@
     "Row": "ردیف",
     "Checkout": "تسویه حساب",
     "New Address": "آدرس جدید",
-    "Total Paid": "پرداخت شده",
+    "Total Paid": "مجموع پرداخت شده",
     "SKU": "کد محصول",
     "Profile": "پروفایل",
     "Edit": "ویرایش",
@@ -182,5 +182,8 @@
     "Shipping discount": "تخفیف ارسال",
     "Code can't be used with other discounts": "امکان استفاده از این کد تخفیف همزمان با تخفیف دیگر وجود ندارد",
     "Payment successful": "پرداخت موفق",
-    "Tracking code": "کد پیگیری"
+    "Tracking code": "کد پیگیری",
+    "Type": "نوع",
+    "Discounted price": "قیمت با تخفیف",
+    "Weight": "وزن"
 }

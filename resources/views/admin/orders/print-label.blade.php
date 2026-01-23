@@ -39,7 +39,7 @@
                 <div class="factor-dates">
 
                     <span class="factor-number">
-                        شماره سفارش : <span>{{ $order->getKey() }}</span>
+                        شماره سفارش : <span>{{ $order->tracking_code ?: $order->getKey() }}</span>
                     </span>
                     <span class="factor-date_times">
                         تاریخ سفارش : <i>{{ jalali($order->updated_at) }}</i>
@@ -78,7 +78,7 @@
                                             <span><i>کد پستی:</i> {{ $address->zip }}</span>
                                             <span><i>شماره تماس:</i> {{ $address->phone_number }}</span>
                                             <!-- <span><i>ایمیل:</i> </span> -->
-                                            <span class="bloked"><i>نشانی:</i> تهرانپارس خ نقدی پلاک۱۶</span>
+                                            <span class="bloked"><i>نشانی:</i> {{ $address->text }}</span>
                                         @endif
                                     @endif
                                 </th>
@@ -87,12 +87,12 @@
                                     @if ($order->type == \App\Enums\OrderType::AFFILIATE_ORDER)
                                         @if ($order?->user?->business && $order?->user?->business?->logo)
                                             <span class="mleft"><i>نام:</i> {{ $order->user->business->brand_name }}</span>
-                                            <span><i>استان:</i> خراسان رضوی</span>
-                                            <span><i>شهر:</i> مشهد</span>
-                                            <span><i>کد پستی:</i>9167911939</span>
                                             <span><i>تلفن:</i> {{ $order->user->business->support_phone_number }}</span>
-                                            <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span>
                                         @endif
+                                        <span><i>استان:</i> خراسان رضوی</span>
+                                        <span><i>شهر:</i> مشهد</span>
+                                        <span><i>کد پستی:</i>9167911939</span>
+                                        <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span>
                                     @else
                                         <span class="mleft"><i>نام:</i> فروشگاه سانی بی بی</span>
                                         <span><i>استان:</i> خراسان رضوی</span>

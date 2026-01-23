@@ -49,7 +49,7 @@ class Product extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->whereType(ProductType::VARIABLE);
     }
 
     public function brand()

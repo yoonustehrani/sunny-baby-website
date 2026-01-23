@@ -90,12 +90,17 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role_type == UserRoleType::ADMIN;
+        return $this->isAdmin();
     }
 
     public function isAffiliate(): bool
     {
         return $this->role_type == UserRoleType::AFFILIATE;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role_type == UserRoleType::ADMIN;
     }
 
     public function changeCredit(int $amount, ?Transaction $transaction = null): void
