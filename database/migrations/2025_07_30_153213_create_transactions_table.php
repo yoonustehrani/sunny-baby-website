@@ -15,6 +15,7 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
+            $table->string('tracking_code')->nullable()->unique();
             $table->string('method');
             $table->bigInteger('amount')->unsigned();
             $table->morphs('payable');

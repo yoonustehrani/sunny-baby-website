@@ -37,7 +37,12 @@ class OrdersTable
                     ->label('شناسه پیگیری')
                     ->searchable(),
                 TextColumn::make('user.phone_number')
-                    ->translateLabel(),
+                    ->translateLabel()
+                    ->url(fn ($record) => route(
+                        'filament.admin.resources.users.view',
+                        $record->user
+                    ))
+                    ->openUrlInNewTab(),
                 TextColumn::make('status')
                     ->translateLabel()
                     ->badge()

@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
 use App\Models\Product;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
@@ -62,7 +64,7 @@ class ProductForm
                 TextInput::make('discounted_price')
                     ->translateLabel()
                     ->integer()
-                    ->prefix('تومان'),
+                    ->suffix('تومان'),
                 TextInput::make('stock')
                     ->translateLabel()
                     ->required()
@@ -71,19 +73,48 @@ class ProductForm
                 TextInput::make('weight')
                     ->translateLabel()
                     ->integer()
-                    ->default(0),
-                Toggle::make('is_active')
-                    ->required(),
+                    ->default(0)
+                    ->suffix('گرم'),
                 TextInput::make('affiliate_price')
+                    ->label('قیمت همکار')
                     ->numeric()
-                    ->prefix('$'),
+                    ->suffix('تومان'),
                 TextInput::make('low_stock_count')
                     ->required()
                     ->numeric()
                     ->default(1),
                 Toggle::make('reviews_allowed')
+                    ->label('کامنت مجاز است؟')
+                    ->default(true)
                     ->required(),
-                TextInput::make('imported_id'),
-            ]);
+                Toggle::make('is_active')
+                    ->label('فعال است؟')
+                    ->default(true)
+                    ->required(),
+                // TextInput::make('imported_id'),
+            
+                Section::make('ویژگی‌ها')
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('type') === ProductType::VARIABLE)
+                    ->schema(function () {
+                        return \App\Models\Attribute::with('options')
+                            ->get()
+                            ->map(function ($attribute) {
+
+                                return CheckboxList::make("attribute_options.{$attribute->id}")
+                                    ->label($attribute->label)
+                                    ->options(
+                                        $attribute->options
+                                            ->pluck('label', 'id')
+                                            ->toArray()
+                                    )
+                                    ->columns(4)
+                                    ->bulkToggleable()
+                                    ->visible($attribute->options->count() > 0)
+                                    ->searchable();
+                            })
+                            ->toArray();
+                    }),
+                ]);
     }
 }

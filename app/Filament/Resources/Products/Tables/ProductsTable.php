@@ -40,13 +40,11 @@ class ProductsTable
                 TextColumn::make('price')
                     ->translateLabel()
                     ->numeric()
-                    ->suffix(' تومان')
-                    ->sortable(),
+                    ->suffix(' تومان'),
                 TextColumn::make('discounted_price')
                     ->translateLabel()
                     ->numeric()
-                    ->suffix(' تومان')
-                    ->sortable(),
+                    ->suffix(' تومان'),
                 TextColumn::make('stock')
                     ->translateLabel()
                     ->numeric()

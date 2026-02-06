@@ -53,9 +53,9 @@ class ProductResource extends Resource
     {
         return [
             'index' => ListProducts::route('/'),
-            'view' => ViewProduct::route('/{record}'),
             'create' => CreateProduct::route('/create'),
             'edit' => EditProduct::route('/{record}/edit'),
+            'view' => ViewProduct::route('/{record}'),
         ];
     }
 }

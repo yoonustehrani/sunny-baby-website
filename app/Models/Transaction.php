@@ -6,12 +6,13 @@ use App\Enums\TransactionStatus;
 use App\Services\Payment\PaymentGateway;
 use App\Services\PaymentService;
 use App\Traits\HasMetaProperty;
+use App\Traits\HasUniqueTrackingCode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class Transaction extends Model
 {
-    use HasMetaProperty;
+    use HasMetaProperty, HasUniqueTrackingCode;
 
     protected $fillable = ['method', 'payable', 'status', 'amount', 'paid_at'];
 
