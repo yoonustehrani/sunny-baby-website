@@ -13,7 +13,7 @@ use Intervention\Image\ImageManager;
 
 class EditBrand extends EditRecord
 {
-    use HandleImageIdInFilament;
+    // use HandleImageIdInFilament;
     
     protected static string $resource = BrandResource::class;
 

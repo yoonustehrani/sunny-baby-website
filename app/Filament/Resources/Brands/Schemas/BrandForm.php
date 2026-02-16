@@ -2,11 +2,21 @@
 
 namespace App\Filament\Resources\Brands\Schemas;
 
+use App\Filament\Forms\Components\MediaLibrary;
+use App\Filament\Forms\Components\MediaPicker;
+use App\Services\MediaUploader;
+use Filament\Actions\Action;
+use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class BrandForm
 {
@@ -20,22 +30,62 @@ class BrandForm
                 TextInput::make('slug')
                     ->translateLabel()
                     ->required(),
-                // 1) show the currently related image (if any)
-                TextEntry::make('current_image')
-                    ->label(__('Current :object', ['object' => __('Logo')]))
-                    ->html(true)
-                    ->getStateUsing(fn ($record) => $record && $record->image
-                        ? '<img src="' . e(asset($record->image->url)) . '" style="max-width:200px; max-height:200px; object-fit:contain;" />'
-                        : 'No image')
-                    ->hidden(fn (Get $get): bool => $get('image_id') == null),
-                // 2) upload a new image (temporary form state, not a DB column)
-                FileUpload::make('uploaded_image')
-                    ->disk('public')
-                    ->label('Replace Image')
-                    ->image()
-                    ->directory('images/brands')
-                    ->visibility('public')
-                    ->preserveFilenames(),  
+                Action::make('addMedia')
+                    ->label('انتخاب لوگو برند')
+                    ->translateLabel()
+                    ->modalHeading('گالری')
+                    ->modalDescription('یک تصویر انتخاب کنید.') 
+                    ->modalWidth(Width::SevenExtraLarge)
+                    ->color('info')
+                    // ->modalButton('Save')
+                    ->schema([
+                        Action::make('uploadMedia')
+                            ->label('آپلود فایل جدید')
+                            ->schema([
+                                FileUpload::make('files')
+                                    ->saveUploadedFileUsing(function ($file) {
+                                        return new MediaUploader()->upload($file);
+                                    })
+                            ])->action(function(array $data, $livewire) {
+                                Notification::make()
+                                ->title('با موفقیت آپلود شد.')
+                                ->success()
+                                ->send();
+                            }),
+                        MediaPicker::make('media_id')
+                            ->hiddenLabel()
+                            ->live()
+                    ])
+                    ->action(function (array $data, $record) {
+                        // $record is the current user being edited
+                        // $record->update([
+                        //     'first_name' => $data['first_name'],
+                        //     'last_name' => $data['last_name'],
+                        // ]);
+                    }),
+                // Section::make('تصاویر')
+                //     ->collapsible()
+                //     ->schema([
+                //         TextInput::make('first_name')->required(),
+                //         TextInput::make('last_name')->required(),
+                //     ]),
+                // SpatieMediaLibraryFileUpload::make('image')
+                // // 1) show the currently related image (if any)
+                // TextEntry::make('current_image')
+                //     ->label(__('Current :object', ['object' => __('Logo')]))
+                //     ->html(true)
+                //     ->getStateUsing(fn ($record) => $record && $record->image
+                //         ? '<img src="' . e(asset($record->image->url)) . '" style="max-width:200px; max-height:200px; object-fit:contain;" />'
+                //         : 'No image')
+                //     ->hidden(fn (Get $get): bool => $get('image_id') == null),
+                // // 2) upload a new image (temporary form state, not a DB column)
+                // FileUpload::make('uploaded_image')
+                //     ->disk('public')
+                //     ->label('Replace Image')
+                //     ->image()
+                //     ->directory('images/brands')
+                //     ->visibility('public')
+                //     ->preserveFilenames(),  
             ]);
     }
 }

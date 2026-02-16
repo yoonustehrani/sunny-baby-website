@@ -8,7 +8,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateBrand extends CreateRecord
 {
-    use HandleImageIdInFilament;
+    // use HandleImageIdInFilament;
     
     protected static string $resource = BrandResource::class;
 }

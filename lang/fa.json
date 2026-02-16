@@ -160,6 +160,10 @@
     "Edit Address": "ویرایش آدرس",
     "Close": "خروج",
     "Save Changes": "ذخیره تغییرات",
+    "Add Media": "افزودن فایل",
+    "Pick image": "انتخاب تصویر",
+    "Pick images": "انتخاب تصاویر",
+    "Save": "ذخیره",
     "Brand Details": "اطلاعات برند",
     "Logo": "لوگو",
     "Brand Name": "نام برند",
@@ -185,5 +189,8 @@
     "Tracking code": "کد پیگیری",
     "Type": "نوع",
     "Discounted price": "قیمت با تخفیف",
-    "Weight": "وزن"
+    "Weight": "وزن",
+    "Choose": "گزینش",
+    "Select": "انتخاب",
+    "File": "فایل"
 }
