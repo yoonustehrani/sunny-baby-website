@@ -14,9 +14,9 @@ class ProvinceSeeder extends Seeder
      */
     public function run(): void
     {
-        $data = new CSVReader(database_path('seeders/data/provinces.csv'), [
+        $data = (new CSVReader(database_path('seeders/data/provinces.csv'), [
             'int', 'str', 'str', 'str'
-        ])->read()->getData();
+        ]))->read()->getData();
 
         $provinces = collect($data)->map(fn($p) => ['name' => $p['name']]);
 

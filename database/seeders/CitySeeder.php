@@ -15,9 +15,9 @@ class CitySeeder extends Seeder
     public function run(): void
     {
         $this->call(ProvinceSeeder::class);
-        $data = new CSVReader(database_path('seeders/data/cities.csv'), [
+        $data = (new CSVReader(database_path('seeders/data/cities.csv'), [
             'int', 'str', 'str', 'int', 'str'
-        ])->read()->getData();
+        ]))->read()->getData();
 
         $cities = collect($data)->filter(fn($c) => !preg_match('/[0-9]/', $c['name']));
         $cities = $cities->map(fn($p) => ['name' => $p['name'], 'province_id' => $p['province_id'] - 99]);

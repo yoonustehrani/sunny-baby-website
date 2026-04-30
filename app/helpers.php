@@ -163,7 +163,7 @@ if (! function_exists('send_otp')) {
     function send_otp(string $phone_number, string $code)
     {
         if (config('services.sms.enabled')) {
-            return new SMSService()->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
+            return (new SMSService())->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
         }
         Log::alert('code: ' . $code);
     }

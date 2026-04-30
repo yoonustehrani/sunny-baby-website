@@ -36,9 +36,9 @@ class CategorySeeder extends Seeder
      */
     public function run()
     {
-        $data = new CSVReader(database_path('seeders/data/categories.csv'), [
+        $data = (new CSVReader(database_path('seeders/data/categories.csv'), [
             'int', 'q', 'q', 'str', 'int', 'q'
-        ])->read()->getData();
+        ]))->read()->getData();
 
         $categories = buildCategoryTree($data, parent_key: 'parent', id_key: 'term_id');
         

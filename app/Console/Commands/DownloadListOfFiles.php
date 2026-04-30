@@ -29,7 +29,7 @@ class DownloadListOfFiles extends Command
      */
     public function handle()
     {
-        $csv = new CSVReader(database_path('seeders/data/images.csv'), [])
+        $csv = (new CSVReader(database_path('seeders/data/images.csv'), []))
             ->read();
         $urls = array_map(fn($r) => $r['url'], $csv->getData());
         $this->output->write("Processing " . count($urls) . " urls", true);
@@ -50,10 +50,10 @@ class DownloadListOfFiles extends Command
                     $this->remove_upper_line(); 
                 } else {
                     $this->output->write('inserting to DB ...', true);
-                    new Image([
+                    (new Image([
                         'url' => 'storage/imported/' . $filename,
                         'thumbnail_url' => 'storage/imported/' . preg_replace('/(\.[^.]+)$/', '_thumb.webp', $filename)
-                    ])->save();
+                    ]))->save();
                     usleep(300);
                     $this->remove_upper_line(); 
                 }

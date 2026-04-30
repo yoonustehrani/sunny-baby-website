@@ -24,7 +24,7 @@ class WordpressImportController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $csv = new CSVReader(database_path('seeders/data/wc-product-export.csv'), [])
+        $csv = (new CSVReader(database_path('seeders/data/wc-product-export.csv'), []))
             ->read();
         $data = $csv->getData();
         $keys = $this->getKeys();
