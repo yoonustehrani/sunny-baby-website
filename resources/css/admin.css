@@ -1,3 +1,23 @@
 @import "tailwindcss";
 
 @source '../views/filament/**/*.blade.php';
+
+/* 1. Target when Filament applies its dark mode class to the document */
+.dark .dark-mode-filepond .filepond--panel-root {
+    @apply bg-gray-800 border-gray-600;
+    border-style: dashed;
+}
+.dark .dark-mode-filepond .filepond--drop-label {
+    @apply text-gray-400;
+}
+
+/* 2. Optional: Fallback for system preferences if class switching hasn't booted yet */
+@media (prefers-color-scheme: dark) {
+    .dark-mode-filepond .filepond--panel-root {
+        @apply bg-gray-800 border-gray-600;
+        border-style: dashed;
+    }
+    .dark-mode-filepond .filepond--drop-label {
+        @apply text-gray-400;
+    }
+}

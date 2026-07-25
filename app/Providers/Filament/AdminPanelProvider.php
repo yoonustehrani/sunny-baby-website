@@ -12,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Js;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -42,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Amber,
             ])
             ->assets([
+                Js::make('photo-picker-script', Vite::asset('resources/js/photo-picker.js'))->module(),
                 Css::make('admin-css', Vite::asset('resources/css/admin.css')),
             ])
             ->font(

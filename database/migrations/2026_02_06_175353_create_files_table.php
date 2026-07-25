@@ -8,8 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('media', function (Blueprint $table) {
+        Schema::create('files', function (Blueprint $table) {
             $table->id();
+
+            $table->string('type', 10);
 
             $table->string('directory')->nullable();
             $table->string('filename');
@@ -22,6 +24,8 @@ return new class extends Migration
             $table->unsignedInteger('width')->nullable();
             $table->unsignedInteger('height')->nullable();
 
+            $table->string('ext', 4);
+
             $table->timestamps();
         });
     }
@@ -31,6 +35,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('media');
+        Schema::dropIfExists('files');
     }
 };

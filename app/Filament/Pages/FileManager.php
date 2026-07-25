@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Traits\FilamentPageTranslationMethods;
+use BackedEnum;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+
+class FileManager extends Page
+{
+    use FilamentPageTranslationMethods;
+
+    protected string $view = 'filament.pages.file-manager';
+
+    protected static string|null|BackedEnum $navigationIcon = Heroicon::OutlinedDocument;
+
+    public static function canAccess(): bool
+    {
+        return true;
+    }
+}

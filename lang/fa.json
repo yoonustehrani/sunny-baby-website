@@ -1,4 +1,5 @@
 {
+    "File Manager": "مدیریت فایل ها",
     "View": "مشاهده",
     "Shopping cart": "سبد خرید",
     "Free Shipping": "ارسال رایگان",
@@ -192,5 +193,9 @@
     "Weight": "وزن",
     "Choose": "گزینش",
     "Select": "انتخاب",
-    "File": "فایل"
+    "File": "فایل",
+    "Alt text": "متن جایگزین",
+    "Title attribute": "مشخصه عنوان",
+    "Describe the visual content": "محتوای داخل تصویر را برای موتورهای جستجو توصیف کنید.",
+    "Hover descriptive tooltip text": "این متن وقتی که روی تصویر هاور بشود نمایش داده می شود."
 }

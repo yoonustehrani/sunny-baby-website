@@ -14,8 +14,11 @@ return new class extends Migration
         Schema::create('mediables', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('media_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('file_id')->constrained()->cascadeOnDelete();
             $table->morphs('mediable');
+
+            $table->string('title')->nullable();
+            $table->text('alt')->nullable();
 
             $table->string('collection')->nullable(); // e.g. avatar, gallery, cover
             $table->unsignedInteger('order')->default(0);
