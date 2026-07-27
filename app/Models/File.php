@@ -79,6 +79,6 @@ class File extends Model
         $thumbnailPath = preg_replace('/(\.[^.]+)$/', '_thumb.webp', $this->getPath());
         $img->save($disk->path($thumbnailPath));
 
-        return str($thumbnailPath)->chopStart($this->getDirectory());
+        return str($thumbnailPath)->chopStart($this->getDirectory())->chopStart('/');
     }
 }

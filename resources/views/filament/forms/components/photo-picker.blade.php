@@ -21,11 +21,11 @@
         <!-- Main Media Browser Modal -->
         <div x-show="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" x-cloak x-on:click.self="isOpen = false">
             {{-- x-on:click.away.stop="isOpen = false" --}}
-            <div class="fi-modal-window bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 rounded-xl max-w-4xl w-full h-[80vh] flex flex-col overflow-hidden shadow-xl p-6">
+            <div class="fi-modal-window bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 rounded-xl max-w-4xl w-full h-fit min-h-[50vh] max-h-[80vh] flex flex-col overflow-hidden shadow-xl p-6">
                 
                 <!-- FilePond Field Layout -->
                 <div class="mb-4 dark-mode-filepond" x-init="initFilePond($el)" wire:ignore>
-                    <input type="file" x-ref="pondInput" multiple />
+                    <input name="file" type="file" x-ref="pondInput" multiple />
                 </div>
 
                 <!-- Toolbar controls -->
@@ -89,10 +89,15 @@
                             </div>
                         </div>
                     </template>
+                    <template x-if='photos.length < 1'>
+                        <div class="col-span-full">
+                            <p class="w-full p-2 text-2xl text-center">@lang('No file found. Try Uploading a new file to begin with.')</p>
+                        </div>
+                    </template>
                 </div>
 
-                <div class="mt-4 flex justify-end">
-                    <x-filament::button type="button" x-on:click="isOpen = false">Close</x-filament::button>
+                <div class="mt-4 flex-1 flex items-end justify-end">
+                    <x-filament::button class="h-fit" type="button" x-on:click="isOpen = false">Close</x-filament::button>
                 </div>
             </div>
         </div>
