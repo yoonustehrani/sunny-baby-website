@@ -236,3 +236,10 @@ if (! function_exists('get_url_path')) {
         return preg_replace('#^https?://[^/]+#', '', $url);
     }
 }
+
+if (! function_exists('throwRelationshipTypeError')) {
+    function throwRelationshipTypeError(string $relationName, string $recordClassName): never
+    {
+        throw new Exception($relationName . " on class " . $recordClassName . " must be either of type MorphOne or Morphmany");
+    }
+}

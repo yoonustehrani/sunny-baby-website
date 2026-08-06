@@ -2,24 +2,9 @@
 
 namespace App\Filament\Resources\Brands\Schemas;
 
-use App\Filament\Forms\Components\MediaLibrary;
-use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Forms\Components\PhotoPicker;
-use App\Models\Media;
-use App\Services\MediaUploader;
-use Filament\Actions\Action;
-use Filament\Forms\Components\BaseFileUpload;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\TextEntry;
-use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\Width;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class BrandForm
 {
@@ -30,11 +15,13 @@ class BrandForm
                 TextInput::make('name')
                     ->translateLabel()
                     ->required(),
-                TextInput::make('slug')
-                    ->translateLabel()
-                    ->required(),
-                PhotoPicker::make('featured_image_id')
-                    ->label('Featured Product Image'),
+                // TextInput::make('slug')
+                //     ->translateLabel()
+                //     ->required(),
+                PhotoPicker::make('logo')
+                    ->label('لوگو')
+                    ->required()
+                    ->columnSpanFull(),
                 // Calling your custom Multi Photo Picker
                 // PhotoPicker::make('gallery_image_ids')
                 //     ->label('Product Gallery Images')

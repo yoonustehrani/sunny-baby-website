@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\File;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,7 +15,7 @@ return new class extends Migration
         Schema::create('mediables', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('file_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(File::class)->constrained()->cascadeOnDelete();
             $table->morphs('mediable');
 
             $table->string('title')->nullable();

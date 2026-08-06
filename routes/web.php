@@ -14,6 +14,7 @@ use App\Http\Controllers\{
 use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboardIfAuthenticated};
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
 use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
+use Illuminate\Support\Facades\App;
 
 Route::get('/', ShowHomeController::class)->name('home');
 
@@ -62,4 +63,9 @@ Route::prefix('affiliate')->name('affiliate.')->group(function() {
         Route::get('orders/{order}', Affiliate\ShowOrder::class)->name('orders.show');
         Route::get('financials', Affiliate\Financials::class)->name('financials');
     });
+});
+
+Route::get('/test', function() {
+    $brand = \App\Models\Brand::orderBy('id', 'desc')->with('logo')->first();
+    dd($brand->toArray());
 });

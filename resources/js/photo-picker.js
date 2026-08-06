@@ -4,7 +4,7 @@ import 'filepond/dist/filepond.min.css';
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('photoPicker', ({ statePath, isMultiple }) => ({
-        state: isMultiple ? [] : null,
+        state: statePath,
         isOpen: false,
         photos: [],
         search: '',
@@ -19,7 +19,9 @@ document.addEventListener('alpine:init', () => {
         metaTitle: '',
 
         init() {
-            this.state = this.$wire.$entangle(statePath);
+            if (!this.state) {
+                this.state = isMultiple ? [] : null;
+            }
             this.fetchPhotos();
         },
 
@@ -33,13 +35,22 @@ document.addEventListener('alpine:init', () => {
                 existing = this.state.find(item => item.image?.id === photo.id);
             } else if (this.state && this.state.image?.id === photo.id) {
                 existing = this.state;
-            }
+            }  
 
             this.metaAlt = existing ? existing.alt : (photo.alt || '');
             this.metaTitle = existing ? existing.title : (photo.title || '');
             
             // Open the secondary text inputs modal overlay
             this.isMetaOpen = true;
+        },
+
+        removeState(fileId) {
+            if (Array.isArray(this.state)) {
+                this.state = this.state.filter(s => s.image.id !== fileId)
+            } else if (this.state && this.state.image?.id === fileId) {
+                this.state = null
+            }
+            this.isMetaOpen = false
         },
 
         // Saves the compiled inputs record directly into the field state pipeline
@@ -151,79 +162,3 @@ document.addEventListener('alpine:init', () => {
         }
     }));
 });
-
-
-
-// document.addEventListener('alpine:init', () => {
-//     Alpine.data('photoPicker', ({ statePath, isMultiple }) => ({
-//         state: null,
-//         isOpen: false,
-//         photos: [],
-//         search: '',
-//         pondInstance: null,
-//         sortBy: 'created_at',
-//         sortOrder: 'desc',
-
-//         toggleSortOrder() {
-//             this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-//             this.fetchPhotos();
-//         },
-
-//         init() {
-//             this.state = this.$wire.$entangle(statePath);
-//             this.fetchPhotos();
-//         },
-
-        // async fetchPhotos() {
-        //     try {
-        //         let response = await axios.get(window.location.origin + '/api/files', {
-        //             params: { 
-        //                 search: this.search,
-        //                 sort_by: this.sortBy,
-        //                 sort: this.sortOrder
-        //             }
-        //         });
-        //         // `/api/photos?search=${encodeURIComponent(this.search)}`
-        //         // let response = await fetch();
-        //         let {data} = response.data;
-        //         // console.log(data);
-                
-        //         this.photos = data;
-        //     } catch (error) {
-        //         console.error("Failed fetching photos:", error);
-        //     }
-        // },
-
-//         isSelected(id) {
-//             return Array.isArray(this.state) ? this.state.includes(id) : this.state == id
-//         },
-
-//         selectPhoto(id) {
-//             if (isMultiple) {
-//                 this.state = this.state || [];
-//                 if (this.state.includes(id)) {
-//                     this.state = this.state.filter(i => i !== id);
-//                 } else {
-//                     this.state.push(id);
-//                 }
-//             } else {
-//                 this.state = this.isSelected(id) ? null : id;
-//                 this.isOpen = false;
-//             }
-//         },
-
-//         initFilePond(element) {
-//             const inputElement = element.querySelector('input');
-            
-//             this.pondInstance = FilePond.create(inputElement, {
-//                 allowMultiple: true,
-//                 maxFiles: 10,
-//                 credits: false,
-//                 server: {
-//                     process: processUpload
-//                 }
-//             });
-//         },
-
-//     }));
-// });

@@ -1,7 +1,7 @@
 <x-dynamic-component :component="$getFieldWrapperView()" :field="$field">
     <div 
         x-data="photoPicker({ 
-            statePath: '{{ $getStatePath() }}', 
+            statePath: $wire.$entangle('{{ $getStatePath() }}'), 
             isMultiple: {{ $field->isMultiple() ? 'true' : 'false' }} 
         })"
     >
@@ -9,12 +9,18 @@
         <div class="flex flex-wrap gap-2 items-center">
             <template x-if="state">
                 <div class="text-sm text-gray-500">
-                    Selected ID(s): <span x-text="JSON.stringify(state)"></span>
+                    <template x-if="Array.isArray(state)">
+                        <template x-for="photo in state" :key="photo.image.id">
+                            @include('filament.forms.components.photo')
+                        </template>
+                    </template>
+                    <template x-if="!Array.isArray(state)" x-init="photo = state">
+                        @include('filament.forms.components.photo')
+                    </template>
                 </div>
             </template>
-            
             <x-filament::button type="button" color="gray" x-on:click="isOpen = true">
-                Choose Photo
+                @lang('Choose Photo')
             </x-filament::button>
         </div>
 
@@ -135,6 +141,11 @@
 
                 <!-- Actions Controls Form Footer -->
                 <div class="mt-6 flex justify-end gap-3">
+                    <template x-if="activePhoto && isSelected(activePhoto.id)">
+                        <x-filament::button type="button" color="danger" x-on:click="removeState(activePhoto.id)">
+                            Delete
+                        </x-filament::button>  
+                    </template>
                     <x-filament::button type="button" color="gray" x-on:click="isMetaOpen = false">
                         Cancel
                     </x-filament::button>

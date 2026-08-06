@@ -21,8 +21,8 @@ class BrandsTable
                     ->searchable(),
                 // TextColumn::make('slug')
                 //     ->searchable(),
-                ImageColumn::make('image.thumbnail_url')
-                    ->getStateUsing(fn ($record) => asset($record->image?->thumbnail_url))
+                ImageColumn::make('logo.file.thumbnail_url')
+                    ->getStateUsing(fn ($record) => asset($record->logo?->file->thumbnail_url))
                     ->label(__('Logo')),
             ])
             ->filters([

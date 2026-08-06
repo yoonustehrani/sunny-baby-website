@@ -7,14 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 class Mediable extends Model
 {
     protected $fillable = [
-        'media_id',
+        'file_id',
         'collection',
         'order',
+        'title',
+        'alt'
     ];
 
-    public function media()
+    public function file()
     {
-        return $this->belongsTo(Media::class);
+        return $this->belongsTo(File::class);
     }
 
     public function mediable()
