@@ -65,7 +65,7 @@
                     </div>
                     <span class="icon-close icon-close-popup" x-on:click='open = false'></span>
                 </div>
-                @if (isset($showCategoryFilters) && $showCategoryFilters)
+                @if (isset($showCategoryFilters) && $showCategoryFilters && $categories->count() > 0)
                     <div class="widget-facet wd-categories">
                         <div class="facet-title" data-bs-target="#categories" data-bs-toggle="collapse" aria-expanded="true"
                             aria-controls="categories">
@@ -101,26 +101,28 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="widget-facet">
-                        <div class="facet-title" data-bs-target="#brand" data-bs-toggle="collapse" aria-expanded="true"
-                            aria-controls="brand">
-                            <span>@lang('Brand')</span>
-                            <span class="icon icon-arrow-up"></span>
+                    @if ($brands->count() > 0)
+                        <div class="widget-facet">
+                            <div class="facet-title" data-bs-target="#brand" data-bs-toggle="collapse" aria-expanded="true"
+                                aria-controls="brand">
+                                <span>@lang('Brand')</span>
+                                <span class="icon icon-arrow-up"></span>
+                            </div>
+                            <div id="brand" class="collapse show">
+                                <ul class="tf-filter-group current-scrollbar mb_36">
+                                    @foreach ($brands as $item)
+                                        <li class="list-item d-flex gap-12 align-items-center">
+                                            <input type="radio" name="brand" wire:model.live='brand' value="{{ $item->getKey() }}" class="tf-check" id="brand-{{ $item->getKey() }}">
+                                            @if ($item->image)
+                                                <img src="{{ asset($item->image->thumbnail_url) }}" height="30px" class="tw:w-auto tw:h-4">
+                                            @endif
+                                            <label @if($brand == $item->id) wire:click='unsetBrand' @endif for="brand-{{ $item->getKey() }}" class="label"><span>{{ $item->name }}</span>&nbsp;<span>({{ $item->results_count }})</span></label>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
-                        <div id="brand" class="collapse show">
-                            <ul class="tf-filter-group current-scrollbar mb_36">
-                                @foreach ($brands as $item)
-                                    <li class="list-item d-flex gap-12 align-items-center">
-                                        <input type="radio" name="brand" wire:model.live='brand' value="{{ $item->getKey() }}" class="tf-check" id="brand-{{ $item->getKey() }}">
-                                        @if ($item->image)
-                                            <img src="{{ asset($item->image->thumbnail_url) }}" height="30px" class="tw:w-auto tw:h-4">
-                                        @endif
-                                        <label @if($brand == $item->id) wire:click='unsetBrand' @endif for="brand-{{ $item->getKey() }}" class="label"><span>{{ $item->name }}</span>&nbsp;<span>({{ $item->results_count }})</span></label>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
+                    @endif
                     @foreach ($attributes as $attribute)
                         <x-shop.attribute-filters :$attribute :counts='$optionCounts'/>
                     @endforeach

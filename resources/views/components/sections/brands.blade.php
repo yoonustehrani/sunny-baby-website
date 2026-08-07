@@ -13,14 +13,16 @@
                 data-mobile="2" data-space-lg="0" data-space-md="0">
                 <div class="swiper-wrapper">
                     @foreach ($brands as $brand)
-                        <div class="swiper-slide tw:aspect-square">
+                        <div class="swiper-slide">
+                            {{-- tw:aspect-square --}}
                             <div class="brand-item tw:border-orange-900/10 tw:h-full">
-                                <a class="tw:flex tw:flex-col tw:items-center tw:justify-between tw:h-full tw:duration-300 tw:hover:text-primary" href="{{ route('pages.shop', ['brand' => $brand->id]) }}">
-                                    @if ($brand->image)
-                                        <img class="lazyload" data-src="{{ asset($brand->image->url) }}" src="{{ asset($brand->image->thumbnail_url) }}"
+                                <a class="tw:flex tw:flex-col tw:items-center tw:gap-4 tw:h-full tw:duration-300 tw:hover:text-primary" href="{{ route('pages.shop', ['brand' => $brand->id]) }}">
+                                    {{-- tw:justify-between --}}
+                                    @if ($brand->logo?->file)
+                                        <img class="lazyload tw:max-h-[8rem] tw:w-auto" data-src="{{ asset($brand->logo->file->url) }}" src="{{ asset($brand->logo->file->thumbnail_url) }}"
                                         alt="image-brand">
                                     @endif
-                                    <span class="tw:text-lg tw:font-bold">{{ $brand->name }}</span>
+                                    <span class="tw:text-lg tw:font-bold tw:text-center">{{ $brand->name }}</span>
                                 </a>
                             </div>
                         </div>

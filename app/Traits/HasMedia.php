@@ -11,30 +11,35 @@ trait HasMedia
     {
         static::deleted(function(Model $model) {
             $model->media()->delete();
-            // Mediable::whereIn('id', $ids->pluck('id'))->delete();
         });
     }
+
+    public function medium()
+    {
+        return $this->morphOne(Mediable::class, 'mediable');
+    }
+
     public function media()
     {
         return $this->morphMany(Mediable::class, 'mediable');
     }
 
-    public function mediaCollection(string $collection)
+    protected function mediaRelationCollection(string $relationName, string|array $collection)
     {
-        return $this->media()->where('collection', $collection);
+        $query = $this->{$relationName}();
+        if (is_array($collection)) {
+            return $query->whereIn('collection', $collection);
+        }
+        return $query->where('collection', $collection);
     }
 
-    // public function deleteMedia(Media $media): void
-    // {
-    //     if ($media->mediables()->exists()) {
-    //         return;
-    //     }
+    public function mediumCollection(string $collection)
+    {
+        return $this->mediaRelationCollection('medium', $collection);
+    }
 
-    //     Storage::disk('public')->delete([
-    //         $media->getPath(),
-    //         $media->getThumbnailPath(),
-    //     ]);
-
-    //     $media->delete();
-    // }
+    public function mediaCollection(string|array $collection)
+    {
+        return $this->mediaRelationCollection('media', $collection);
+    }
 }

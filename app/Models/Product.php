@@ -126,6 +126,12 @@ class Product extends Model
         $query->where('type', '<>', ProductType::VARIANT);
     }
 
+    #[Scope]
+    public function scopeOfBrand($query, $brandId)
+    {
+        return $query->where($this->qualifyColumn('brand_id'), $brandId);
+    }
+
     public function isVariable(): bool
     {
         return $this->type == ProductType::VARIABLE;

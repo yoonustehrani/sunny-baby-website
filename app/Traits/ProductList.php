@@ -143,7 +143,7 @@ trait ProductList
 
         if (isset($this->brand)) {
             $query->when($this->brand != '', function($query) {
-                $query->where('brand_id', $this->brand);
+                $query->ofBrand($this->brand);
             });
         }
         return $query;

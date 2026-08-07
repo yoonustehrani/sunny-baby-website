@@ -30,6 +30,6 @@ class Brand extends Model
 
     public function logo()
     {
-        return $this->morphOne(Mediable::class, 'mediable');
+        return $this->mediumCollection('logo');
     }
 }

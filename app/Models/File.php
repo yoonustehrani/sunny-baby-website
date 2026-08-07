@@ -40,7 +40,7 @@ class File extends Model
 
     protected function getDirectory(): string
     {
-        return 'uploads/' . $this->directory;
+        return $this->directory;
     }
 
     public function getPath(): string
@@ -55,12 +55,12 @@ class File extends Model
 
     public function getUrlAttribute(): string
     {
-        return asset('storage/' . $this->getPath());
+        return asset($this->getPath());
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        return asset('storage/' . $this->getThumbnailPath());
+        return asset($this->getThumbnailPath());
     }
 
     public function generateThumbnail(): string
