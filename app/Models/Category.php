@@ -38,4 +38,20 @@ class Category extends Model
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
+
+    /**
+     * Get IDs of all parent categories up to the root.
+     */
+    public function getAncestorIds(): array
+    {
+        $ancestors = [];
+        $current = $this->parent;
+
+        while ($current) {
+            $ancestors[] = $current->id;
+            $current = $current->parent;
+        }
+
+        return $ancestors;
+    }
 }

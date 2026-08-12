@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Enums\ProductType;
 use App\Models\Product;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -9,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ProductsTable
@@ -85,7 +87,9 @@ class ProductsTable
                 //     ->searchable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('type')
+                    ->translateLabel()
+                    ->options(ProductType::class)
             ])
             ->recordActions([
                 ViewAction::make(),
