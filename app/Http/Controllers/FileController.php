@@ -60,7 +60,7 @@ class FileController extends Controller
         $newFile = new File([
             'filename' => $filename,
             'original_name' => $file->getClientOriginalName(),
-            'directory' => $dirname,
+            'directory' => 'storage/uploads/' . $dirname,
             'type' => $fileType,
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize()

@@ -69,16 +69,19 @@ class File extends Model
             return $this->getThumbnailPath();
         }
         $disk = Storage::disk('public');
-        $originalFullPath = $disk->path($this->getPath());
+        $usedPath = str($this->getPath())->chopStart('storage/');
+        $originalFullPath = $disk->path($usedPath);
 
         $img = ImageManager::gd()->read($originalFullPath);
 
         $img = $img->scale(height: 200)
             ->encode(new WebpEncoder(quality: 80));
 
-        $thumbnailPath = preg_replace('/(\.[^.]+)$/', '_thumb.webp', $this->getPath());
+        $thumbnailPath = preg_replace('/(\.[^.]+)$/', '_thumb.webp', $usedPath);
         $img->save($disk->path($thumbnailPath));
 
-        return str($thumbnailPath)->chopStart($this->getDirectory())->chopStart('/');
+        $usedDir = implode('/', array_slice(explode('/', $usedPath), 0, -1));
+        
+        return str($thumbnailPath)->chopStart($usedDir)->chopStart('/')->value();
     }
 }
