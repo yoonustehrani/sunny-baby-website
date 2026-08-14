@@ -8,6 +8,7 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\EditProductVariant;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Pages\ViewProduct;
+use App\Filament\Resources\Products\RelationManagers\FeaturesRelationManager;
 use App\Filament\Resources\Products\RelationManagers\SubProductsRelationManager;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Schemas\ProductInfolist;
@@ -48,7 +49,7 @@ class ProductResource extends Resource
     public static function getRelations(): array
     {
         return [
-            'variants' => SubProductsRelationManager::class
+            'variants' => SubProductsRelationManager::class,
         ];
     }
 

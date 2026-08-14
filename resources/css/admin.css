@@ -11,6 +11,16 @@
     @apply text-gray-400;
 }
 
+.circle-color {
+    @apply flex gap-2;
+}
+
+.circle-color > div {
+    height:20px;
+    width:20px;
+    @apply rounded-full;
+}
+
 /* 2. Optional: Fallback for system preferences if class switching hasn't booted yet */
 @media (prefers-color-scheme: dark) {
     .dark-mode-filepond .filepond--panel-root {

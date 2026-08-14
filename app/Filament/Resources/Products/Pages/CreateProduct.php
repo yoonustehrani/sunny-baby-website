@@ -4,9 +4,11 @@ namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Products\Schemas\CreateProductWizardForm;
+use App\Models\ProductFeature;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 class CreateProduct extends CreateRecord
@@ -18,23 +20,30 @@ class CreateProduct extends CreateRecord
      */
     protected function afterCreate(): void
     {
-        $rawOptions = $this->data['attribute_options'] ?? [];
-
-        $options = [];
-
-        foreach ($rawOptions as $key => $value) {
-            if ($value) {
-                if (is_array($value)) {
-                    foreach ($value as $v) {
-                        $options[$v] = ['attribute_id' => $key];
-                    }
-                } else {
-                    $options[$value] = ['attribute_id' => $key];
+        $rawFeatures = $this->data['features'] ?? [];
+        /**
+         * @var \App\Models\Product $product
+         */
+        $product = $this->record;
+        try {
+            DB::beginTransaction();
+            foreach ($rawFeatures as $state) {
+                $feature = $product->features()->save(
+                    new ProductFeature([
+                        'feature_id' => $state['feature'],
+                        'use_for_variants' => $state['use_for_variants']
+                    ])
+                );
+                if ($feature) {
+                    $ids = $state['use_for_variants'] ? $state['variables'] : [$state['variable']];
+                    $feature->variables()->sync($ids);
                 }
             }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
         }
-
-        $this->record->attribute_options()->sync($options);
     }
 
     #[Override]

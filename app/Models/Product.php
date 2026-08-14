@@ -18,6 +18,27 @@ class Product extends Model
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory, DiscountMethods, Searchable, HasUniqueSlug;
 
+
+
+    public function features()
+    {
+        return $this->hasMany(ProductFeature::class);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // public $appends = ['price_label'];
 
     protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];

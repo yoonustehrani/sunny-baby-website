@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Brand;
+use App\Models\Feature;
+use App\Models\FeatureVariable;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -11,5 +13,7 @@ return [
     User::class => 'کاربر|کاربران',
     Order::class => 'سفارش|سفارش‌ها',
     Product::class => 'محصول|محصولات',
-    Transaction::class => 'تراکنش|تراکنش ها'
+    Transaction::class => 'تراکنش|تراکنش ها',
+    Feature::class => 'ویژگی|ویژگی‌ها',
+    FeatureVariable::class => 'متغیر|متغیرها'
 ];

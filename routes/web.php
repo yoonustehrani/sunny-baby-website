@@ -14,9 +14,17 @@ use App\Http\Controllers\{
 use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboardIfAuthenticated};
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
 use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
+use App\Models\Product;
 use Illuminate\Support\Facades\App;
 
 Route::get('/', ShowHomeController::class)->name('home');
+
+Route::get('test', function() {
+    $product = Product::latest()->first();
+    $product->load(['features' => fn($q) => $q->with('feature', 'variables')]);
+    return $product;
+});
+
 
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
