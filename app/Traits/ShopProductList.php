@@ -55,7 +55,7 @@ trait ShopProductList
 
     public function getBrands()
     {
-        return Brand::with('image')->select('brands.*', DB::raw('COUNT(p.id) as results_count'))
+        return Brand::with('logo.file')->select('brands.*', DB::raw('COUNT(p.id) as results_count'))
             ->joinSub($this->baseProductQuery(), 'p', function($join) {
                 $join->on('brands.id', '=', 'p.brand_id');
             })

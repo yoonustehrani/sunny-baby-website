@@ -16,4 +16,31 @@ class EditProduct extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    /**
+     * Runs immediately after the main record has been saved
+     */
+    protected function afterSave(): void
+    {
+        $rawOptions = $this->data['attribute_options'] ?? [];
+
+        $options = [];
+
+        foreach ($rawOptions as $key => $value) {
+            if ($value) {
+                if (is_array($value)) {
+                    foreach ($value as $v) {
+                        $options[$v] = ['attribute_id' => $key];
+                    }
+                } else {
+                    $options[$value] = ['attribute_id' => $key];
+                }
+            }
+        }
+
+        $this->record->attribute_options()->sync($options);
+        
+        // Example: Fire custom events or update cache
+        // event(new AttributeOptionsUpdated($this->record));
+    }
 }

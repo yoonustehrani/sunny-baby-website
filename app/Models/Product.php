@@ -20,13 +20,21 @@ class Product extends Model
 
     // public $appends = ['price_label'];
 
-    protected $fillable = ['title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
+    protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
 
     public function casts(): array
     {
         return [
             'type' => ProductType::class
         ];
+    }
+
+    public function getTitleAttribute()
+    {
+        if ($this->type == ProductType::VARIANT) {
+            return $this->attributes['title'] ?: $this->parent->title  . ' - ' . $this->getVariantTitleAttribute();
+        }
+        return $this->attributes['title'];
     }
 
     public function getRealPriceAttribute(): int
@@ -49,7 +57,12 @@ class Product extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Product::class)->whereType(ProductType::VARIABLE);
+        return $this->belongsTo(Product::class, 'parent_id')->whereType(ProductType::VARIABLE);
+    }
+
+    public function sub_products()
+    {
+        return $this->hasMany(Product::class, 'parent_id')->whereType(ProductType::VARIANT);
     }
 
     public function brand()
@@ -144,7 +157,7 @@ class Product extends Model
 
     public function getVariantTitleAttribute(): string
     {
-        return $this->title ?: $this->attribute_options->map(fn(AttributeOption $ap) => $ap->label)->implode(' / ');
+        return $this->attributes['title'] ?: $this->attribute_options->map(fn(AttributeOption $ap) => $ap->label)->implode(' / ');
     }
 
     public function getAvailableStockAttribute(): int

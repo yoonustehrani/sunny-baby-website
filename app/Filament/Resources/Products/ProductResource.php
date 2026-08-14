@@ -3,9 +3,12 @@
 namespace App\Filament\Resources\Products;
 
 use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\CreateProductVariant;
 use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\Pages\EditProductVariant;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Pages\ViewProduct;
+use App\Filament\Resources\Products\RelationManagers\SubProductsRelationManager;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Schemas\ProductInfolist;
 use App\Filament\Resources\Products\Tables\ProductsTable;
@@ -45,7 +48,7 @@ class ProductResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            'variants' => SubProductsRelationManager::class
         ];
     }
 
@@ -56,6 +59,9 @@ class ProductResource extends Resource
             'create' => CreateProduct::route('/create'),
             'edit' => EditProduct::route('/{record}/edit'),
             'view' => ViewProduct::route('/{record}'),
+
+            // 'create-variant' => CreateProductVariant::route('/{record}/variants/create'),
+            // 'edit-variant' => EditProductVariant::route('/{parent}/variants/{record}/edit'),
         ];
     }
 }
