@@ -18,30 +18,33 @@ class Product extends Model
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory, DiscountMethods, Searchable, HasUniqueSlug;
 
+    protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
 
+    public static function booted()
+    {
+        static::saving(function(Product $product) {
+            if ($product->type !== ProductType::VARIANT) {
+                $product->slug = str_replace(' ', '-', $product->title);
+            } else {
+                $product->slug = null;
+            }
+        });
+    }
 
     public function features()
     {
         return $this->hasMany(ProductFeature::class);
     }
 
+    public function variant_features()
+    {
+        return $this->features()->forVariants();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // public $appends = ['price_label'];
-
-    protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
+    public function variables()
+    {
+        return $this->belongsToMany(FeatureVariable::class, 'product_variables', 'product_id', 'feature_variable_id');
+    }
 
     public function casts(): array
     {
@@ -50,13 +53,13 @@ class Product extends Model
         ];
     }
 
-    public function getTitleAttribute()
-    {
-        if ($this->type == ProductType::VARIANT) {
-            return $this->attributes['title'] ?: $this->parent->title  . ' - ' . $this->getVariantTitleAttribute();
-        }
-        return $this->attributes['title'];
-    }
+    // public function getTitleAttribute()
+    // {
+    //     if ($this->type == ProductType::VARIANT) {
+    //         return $this->attributes['title'] ?: $this->parent->title  . ' - ' . $this->getVariantTitleAttribute();
+    //     }
+    //     return $this->attributes['title'];
+    // }
 
     public function getRealPriceAttribute(): int
     {
@@ -72,6 +75,9 @@ class Product extends Model
                 return number_format($prices->first()) . " - " . format_price($prices->last());
             }
             $price = $prices->first();
+        }
+        if (! $price) {
+            return '';
         }
         return format_price($price);
     }
@@ -129,13 +135,6 @@ class Product extends Model
     //     return $this->belongsToMany(Variable::class, 'product_variant_attribute')->withPivot(['variable_value_id']);
     // }
 
-    public function attribute_options()
-    {
-        return $this->belongsToMany(AttributeOption::class)
-            ->using(AttributeOptionProduct::class)
-            ->withPivot(['product_id', 'attribute_id', 'attribute_option_id']);
-    }
-
     public function featured_products()
     {
         return $this->belongsToMany(Product::class, 'featured_products', 'product_id', 'featured_id');
@@ -155,9 +154,14 @@ class Product extends Model
     }
 
     #[Scope]
-    protected function notVariants(Builder $query): void
+    protected function scopeNotVariants(Builder $query): void
     {
-        $query->where('type', '<>', ProductType::VARIANT);
+        $query->where(function (Builder $q) {
+            $type = $q->qualifyColumn('type');
+            $q->where($type, ProductType::SIMPLE)->orWhere(function (Builder $q2) use($type) {
+                $q2->where($type, ProductType::VARIABLE)->whereHas('variants');
+            });
+        });
     }
 
     #[Scope]
@@ -176,9 +180,9 @@ class Product extends Model
         return $this->type == ProductType::VARIANT;
     }
 
-    public function getVariantTitleAttribute(): string
+    public function getVariantTitle(): string
     {
-        return $this->attributes['title'] ?: $this->attribute_options->map(fn(AttributeOption $ap) => $ap->label)->implode(' / ');
+        return $this->variables->map(fn(FeatureVariable $x) => $x->label)->implode(' / ');
     }
 
     public function getAvailableStockAttribute(): int

@@ -1,7 +1,6 @@
 <?php
 
-use App\Models\Attribute;
-use App\Models\AttributeOption;
+use App\Models\FeatureVariable;
 use App\Models\Product;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,11 +13,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attribute_option_product', function (Blueprint $table) {
-            $table->foreignIdFor(AttributeOption::class)->constrained()->cascadeOnDelete();
+        Schema::create('product_variables', function (Blueprint $table) {
             $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(Attribute::class)->constrained()->cascadeOnDelete();
-            $table->primary(['product_id', 'attribute_option_id']);
+            $table->foreignIdFor(FeatureVariable::class)->constrained();
         });
     }
 
@@ -27,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('attribute_option_product');
+        Schema::dropIfExists('product_variables');
     }
 };

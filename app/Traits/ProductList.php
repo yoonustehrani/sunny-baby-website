@@ -2,19 +2,17 @@
 
 namespace App\Traits;
 
-use App\Enums\ProductType;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
-use App\Models\Attribute as ModelsAttribute;
 use App\Models\Category;
+use App\Models\Feature;
 use Exception;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 trait ProductList
 {
@@ -87,7 +85,7 @@ trait ProductList
             $ids = $this->getSearchResults(true);
         }
 
-        $query = Product::where('products.type', '<>', ProductType::VARIANT);
+        $query = Product::query()->notVariants();
         
         if (isset($this->category)) {
             $query = $this->category->products();
@@ -126,18 +124,19 @@ trait ProductList
                 $cat->whereIn('categories.id', $this->cats);
             });
         })
-        ->when($this->filters, function ($query) {
+        ->when($this->filters, function ($q) {
             foreach ($this->filters as $options) {
-                $query->where(function ($q) use ($options) {
-                    // parent attributes
-                    $q->whereHas('attribute_options', function ($sub) use ($options) {
-                        $sub->whereIn('attribute_options.id', $options);
-                    })
-                    // OR variant attributes
-                    ->orWhereHas('variants.attribute_options', function ($sub) use ($options) {
-                        $sub->whereIn('attribute_options.id', $options);
-                    });
+                $q->whereHas('variables', function (Builder $sub) use ($options) {
+                    $sub->whereIn($sub->qualifyColumn('id'), $options);
                 });
+                // $query->where(function ($q) use ($options) {
+                //     // parent attributes
+                    
+                //     // OR variant attributes
+                //     // ->orWhereHas('variants.attribute_options', function ($sub) use ($options) {
+                //     //     $sub->whereIn('attribute_options.id', $options);
+                //     // });
+                // });
             }
         });
 
@@ -226,14 +225,14 @@ trait ProductList
             'date-desc' => __('Date') . $comma . __('new to old'),
         ];
         
-        $optionCounts = DB::table('attribute_option_product as aop')
-            ->select('aop.attribute_option_id', DB::raw('COUNT(DISTINCT COALESCE(p.parent_id, p.id)) as product_count'))
+        $variableCounts = DB::table('product_variables as aop')
+            ->select('aop.feature_variable_id', DB::raw('COUNT(DISTINCT COALESCE(p.parent_id, p.id)) as product_count'))
             ->join('products as p', 'aop.product_id', '=', 'p.id')
             ->joinSub($this->baseProductQuery(), 'filtered_products', function ($join) {
                 $join->on(DB::raw('COALESCE(p.parent_id, p.id)'), '=', 'filtered_products.id');
             })
-            ->groupBy('aop.attribute_option_id')
-            ->pluck('product_count', 'attribute_option_id');
+            ->groupBy('aop.feature_variable_id')
+            ->pluck('product_count', 'feature_variable_id');
 
         $categories = Category::query()
             ->join('category_product as cp', 'cp.category_id', '=', 'categories.id')
@@ -250,14 +249,14 @@ trait ProductList
             ->groupBy('categories.id', 'categories.name', 'categories.parent_id')
             ->get();
 
-        $availableOptionIds = array_keys($optionCounts->toArray());
+        $availableOptionIds = array_keys($variableCounts->toArray());
 
-        $attributes = ModelsAttribute::where('can_be_filtered', true)->with(['options' => function ($q) use ($availableOptionIds) {
-            $q->whereIn('id', $availableOptionIds);
+        $features = Feature::where('can_be_filtered', true)->with(['variables' => function ($q) use ($availableOptionIds) {
+            $q->whereIn($q->qualifyColumn('id'), $availableOptionIds);
         }])->get();
 
         $categories = $this->buildCategoryTree($categories);
         
-        return compact('orderList', 'attributes', 'optionCounts', 'categories');
+        return compact('orderList', 'features', 'variableCounts', 'categories');
     }
 }

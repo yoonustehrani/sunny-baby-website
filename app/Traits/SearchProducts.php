@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\ProductType;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
 

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Feature;
 use App\Models\FeatureVariable;
 use App\Models\Product;
+use App\Models\ProductFeature;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -23,6 +24,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class CreateProductWizardForm
 {
@@ -62,23 +64,16 @@ class CreateProductWizardForm
                                     return $get('type') === ProductType::VARIANT;
                                 })
                                 ->reactive(),
-                            // ->itemLabel(: ?string => $state['feature'] ?? null),
+                            
                             Section::make()
                                 ->columnSpanFull()
-                                ->columns(fn() => is_null($parentProduct) ? 1 : 3)
                                 ->schema(function (Model|null $record, Get $get) use ($parentProduct) {
                                     if (! $parentProduct) {
                                         $parentProduct = Product::find($get('parent_id'));
                                     }
 
-                                    $selected = [];
-
-                                    if ($record) {
-                                        $record->load('attribute_options');
-                                        // 1. Cast selected IDs to strings
-                                        $selected = array_map('strval', $record->attribute_options->pluck('id')->toArray());
-                                    }
                                     $recordType = $get('type');
+
                                     switch ($recordType) {
                                         case ProductType::VARIABLE:
                                         case ProductType::SIMPLE:
@@ -94,7 +89,7 @@ class CreateProductWizardForm
                                                         ->label('استفاده برای محصولات متغیر')
                                                         ->belowContent('وقتی روشن باشد محصولات متغیر زیرمجموعه این محصول بر مبنای این ویژگی تعریف می شوند.')
                                                         ->columnSpanFull()
-                                                        ->afterStateUpdated(function ($state, callable $set) {
+                                                        ->afterStateUpdated(function (callable $set) {
                                                             $set('variables', null);
                                                             $set('variable', null);
                                                         })
@@ -102,11 +97,20 @@ class CreateProductWizardForm
 
                                                     Select::make('feature')
                                                         ->label('ویژگی')
-                                                        ->options(Feature::query()->pluck('label', 'id'))
+                                                        ->options(function(Get $get) {
+                                                            $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
+                                                            $exceptions = array_diff($exceptions, [$get('feature')]);
+
+                                                            $query = Feature::query();
+                                                            if ($exceptions) {
+                                                                $query->whereNotIn('id', $exceptions);
+                                                            }
+                                                            return $query->pluck('label', 'id');
+                                                        })
                                                         ->searchable()
                                                         ->optionsLimit(3)
                                                         ->reactive()
-                                                        ->afterStateUpdated(function ($state, callable $set) {
+                                                        ->afterStateUpdated(function (callable $set) {
                                                             $set('variables', null);
                                                             $set('variable', null);
                                                         }),
@@ -157,10 +161,37 @@ class CreateProductWizardForm
                                                 ->reactive()
                                             ];
                                         case ProductType::VARIANT:
-                                            return [];
-                                            // if (! $parentProduct) {
-                                            //     return [];
-                                            // }
+                                            
+                                            if (! $parentProduct) {
+                                                return [];
+                                            }
+
+                                            $parentProduct->load('features.variables', 'variants.variables');
+
+                                            $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
+
+                                            $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
+                                            
+                                            $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
+                                            $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
+                                            $keysCrossJoin = Arr::crossJoin(...$keys);
+                                            
+                                            $combination = array_combine(
+                                                keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
+                                                values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
+                                            );
+
+                                            return [
+                                                Radio::make('features')
+                                                    ->required()
+                                                    ->columns(count($valuesCrossJoin[0]))
+                                                    ->columnSpanFull()
+                                                    ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
+                                                    ->label('ویژگی متغیر')
+                                                    ->options($combination)
+                                            ];
+                                            // $variable_keys = 
+                                            // dd();
                                             // $parentProduct->load('attribute_options', 'variants.attribute_options');
                                             // // dd($parentProduct->variants->map(fn($p) => $p->attribute_options->pluck('id')->toArray())->toArray());
                                             // $attrs = \App\Models\Attribute::whereIn('id', $parentProduct->attribute_options->pluck('attribute_id'))->get();
@@ -284,6 +315,9 @@ class CreateProductWizardForm
                                 })
                         ]),
                     Step::make('قیمت گذاری و انبار')
+                        ->hidden(function (Get $get) {
+                            return $get('type') === ProductType::VARIABLE;
+                        })
                         ->schema([
                             Section::make('قیمت گذاری')
                                 ->schema([

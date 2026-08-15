@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
-use App\Models\{Brand, Category, Product};
-use Filament\Forms\Components\{TextInput, Toggle, Select, CheckboxList, Radio, RichEditor};
+use App\Models\{Brand, Category, Feature, FeatureVariable, Product};
+use Filament\Forms\Components\{TextInput, Toggle, Select, CheckboxList, Radio, Repeater, RichEditor};
 use Filament\Schemas\Components\{Grid, Section};
 use Filament\Schemas\Components\Utilities\{Get, Set};
 use Filament\Schemas\Schema;
@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class ProductForm
 {
@@ -107,6 +108,69 @@ class ProductForm
     protected static function featuresInputSchema(Product $record)
     {
         $parentProduct = $record->parent_id ? $record->parent()->first() : null;
+
+        $recordType = $record->type;
+
+        return Section::make('ویژگی‌ها')
+            ->schema([
+                Repeater::make('features')
+                    // ->visible(function (Repeater $component, $state, $record) {
+                    //     if (is_null($state)) {
+                    //         $component->state($record->default_features);
+                    //     }
+                    //     return true;
+                    // })
+                    ->columnSpanFull()
+                    ->columns(3)
+                    ->label('ویژگی ها')
+                    ->hiddenLabel(true)
+                    // ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
+                    ->schema([
+                        Select::make('feature')
+                            ->label('ویژگی')
+                            ->options(function (Get $get) {
+                                $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
+                                $exceptions = array_diff($exceptions, [$get('feature')]);
+
+                                $query = Feature::query();
+                                if ($exceptions) {
+                                    $query->whereNotIn('id', $exceptions);
+                                }
+                                return $query->pluck('label', 'id');
+                            })
+                            ->searchable()
+                            ->optionsLimit(3)
+                            ->reactive()
+                            ->afterStateUpdated(function (callable $set) {
+                                $set('variables', null);
+                                $set('variable', null);
+                            }),
+
+                        Select::make('variable')
+                            ->label('متغیر')
+                            ->options(function (callable $get) {
+                                $featureId = $get('feature');
+
+                                if (!$featureId) {
+                                    return [];
+                                }
+
+                                return FeatureVariable::query()
+                                    ->where('feature_id', $featureId)
+                                    ->pluck('label', 'id');
+                            })
+                            ->searchable()
+                            ->hidden(function (callable $get) {
+                                return !!$get('use_for_variants');
+                            })
+                            ->disabled(function (callable $get) {
+                                return !$get('feature');
+                            }),
+                    ])
+                    ->reactive()
+            ]);
+
+
 
         return Section::make('ویژگی‌ها')
             ->collapsible()
