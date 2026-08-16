@@ -14,7 +14,7 @@ class CategoryProductsRow extends Component
 
     public function mount()
     {
-        $query = $this->category->products()->notVariants()->latest()->take(10);
+        $query = $this->category->products()->forShopList()->latest()->take(10);
         $this->hasProducts = $query->count() > 0;
         if ($this->hasProducts) {
             $this->products = $query->with('variants', 'images')->get();

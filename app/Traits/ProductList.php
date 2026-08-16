@@ -85,7 +85,7 @@ trait ProductList
             $ids = $this->getSearchResults(true);
         }
 
-        $query = Product::query()->notVariants();
+        $query = Product::query()->forShopList();
         
         if (isset($this->category)) {
             $query = $this->category->products();

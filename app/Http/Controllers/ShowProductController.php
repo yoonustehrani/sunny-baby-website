@@ -13,9 +13,9 @@ class ShowProductController extends Controller
     public function __invoke(Request $request, string $slug)
     {
         $product = Product::whereSlug($slug)->firstOrFail();
-        $product->load('images', 'categories')->append('main_image');
-        $product->load(['variants.attribute_options.attribute']);
-        $product->load('attribute_options.attribute');
+        $product->load('cover_images.file', 'categories');
+        $product->load(['variants.variables']);
+        $product->load('variables.feature');
         return view('pages.product-detail', compact('product'));
     }
 }

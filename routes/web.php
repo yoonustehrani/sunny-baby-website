@@ -19,11 +19,11 @@ use Illuminate\Support\Facades\App;
 
 Route::get('/', ShowHomeController::class)->name('home');
 
-Route::get('test', function() {
-    $product = Product::latest()->where('type', 'C')->first();
-    $product->load('variants.variables');
+Route::get('product', function() {
+    $product = Product::latest()->with('cover_images')->where('type', 'C')->first();
+    // $product->load('variants.variables');
     // $product->load(['features' => fn($q) => $q->with('feature', 'variables')]);
-    return $product->variants->first()->getVariantTitle();
+    return $product;
 });
 
 

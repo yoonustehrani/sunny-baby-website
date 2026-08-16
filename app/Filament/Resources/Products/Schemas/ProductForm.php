@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
+use App\Filament\Forms\Components\PhotoPicker;
 use App\Models\{Brand, Category, Feature, FeatureVariable, Product};
 use Filament\Forms\Components\{TextInput, Toggle, Select, CheckboxList, Radio, Repeater, RichEditor};
 use Filament\Schemas\Components\{Grid, Section};
@@ -107,30 +108,27 @@ class ProductForm
 
     protected static function featuresInputSchema(Product $record)
     {
-        $parentProduct = $record->parent_id ? $record->parent()->first() : null;
+        if ($record->type === ProductType::VARIANT) {
+            return null;
+        }
 
-        $recordType = $record->type;
+        $static_features = $record->features()->where('use_for_variants', true)->get()->pluck('feature_id')->toArray();
 
         return Section::make('ویژگی‌ها')
             ->schema([
                 Repeater::make('features')
-                    // ->visible(function (Repeater $component, $state, $record) {
-                    //     if (is_null($state)) {
-                    //         $component->state($record->default_features);
-                    //     }
-                    //     return true;
-                    // })
                     ->columnSpanFull()
                     ->columns(3)
                     ->label('ویژگی ها')
                     ->hiddenLabel(true)
-                    // ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
+                    ->belowLabel('فقط ویژگی هایی که برای متغیرهای این محصول استفاده نمی شوند در این لیست وجود دارند.')
                     ->schema([
                         Select::make('feature')
                             ->label('ویژگی')
-                            ->options(function (Get $get) {
+                            ->options(function (Get $get) use ($static_features) {
                                 $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
                                 $exceptions = array_diff($exceptions, [$get('feature')]);
+                                $exceptions = array_merge($exceptions, $static_features);
 
                                 $query = Feature::query();
                                 if ($exceptions) {
@@ -168,64 +166,7 @@ class ProductForm
                             }),
                     ])
                     ->reactive()
-            ]);
-
-
-
-        return Section::make('ویژگی‌ها')
-            ->collapsible()
-            ->collapsed()
-            ->columnSpanFull()
-            ->visible($record->type !== ProductType::SIMPLE)
-            ->columns(fn() => is_null($parentProduct) ? 1 : 3)
-            ->schema(function (Model|null $record, Get $get) use ($parentProduct) {
-                $record->load('attribute_options');
-
-                $selected = array_map('strval', $record->attribute_options->pluck('id')->toArray());
-                
-                switch ($record->type) {
-                    case ProductType::VARIABLE:
-                        $attrs = $record ? \App\Models\Attribute::whereIn('id', $record->attribute_options->pluck('attribute_id')->unique())->with('options') : \App\Models\Attribute::with('options');
-                        return
-                            $attrs->get()
-                            ->map(function ($attribute) use ($selected) {
-                                // Ensure options array uses string keys
-                                $options = $attribute->options->pluck('label', 'id')->toArray();
-
-                                // Get attribute option IDs as strings
-                                $attributeOptionIds = array_map('strval', array_keys($options));
-                                $defaultSelected = array_values(array_intersect($attributeOptionIds, $selected));
-
-                                return CheckboxList::make("attribute_options.{$attribute->id}")
-                                    ->label($attribute->label)
-                                    ->options($options)
-                                    // 2. Use formatStateUsing() to explicitly hydrate state on EDIT
-                                    ->formatStateUsing(fn() => $defaultSelected)
-                                    ->columns(4)
-                                    ->bulkToggleable()
-                                    ->visible(count($options) > 0)
-                                    ->searchable();
-                            })
-                            ->toArray();
-
-                    case ProductType::VARIANT:
-                        if (! $parentProduct) {
-                            return [];
-                        }
-                        $parentProduct->load('attribute_options', 'variants.attribute_options');
-                        
-                        $attrs = \App\Models\Attribute::whereIn('id', $parentProduct->attribute_options->pluck('attribute_id'))->get();
-
-                        return $attrs->map(function ($attr, int $index) use ($parentProduct, $selected) {
-                            $options = $parentProduct->attribute_options->where('attribute_id', $attr->id)->pluck('label', 'id');
-                            return Radio::make("attribute_options.{$attr->id}")->label($attr->label)->options($options)->formatStateUsing(
-                                fn() => $selected ? (
-                                    array_values(array_intersect($selected, $options->keys()->toArray()))[0] ?? ''
-                                ) : ''
-                            )->required();
-                        })->toArray();
-                }
-            });      
+            ]);  
     }
 
     protected static function sideBarSchema(): \Filament\Schemas\Components\Grid
@@ -234,6 +175,13 @@ class ProductForm
             return $record->type === ProductType::VARIANT;
         };
         return Grid::make(1)->schema([
+            Section::make('تصویر شاخص')->schema([
+                PhotoPicker::make('cover_images')
+                    ->collection('cover-images')
+                    ->hiddenLabel(true)
+                    ->aboveContent('می توانید تا دو تصویر انتخاب کنید')
+                    ->multiple()
+            ]),
             Section::make('وضعیت')->hidden($hideWhenVariant)
                 ->schema([
                     Toggle::make('is_active')->label('نمایش محصول')->belowLabel('وقتی فعال باشد محصول در وبسایت نمایش داده می شود.'),

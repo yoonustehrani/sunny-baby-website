@@ -23,7 +23,12 @@ class RelatedProducts extends Component
 
     public function render()
     {
-        $products = $this->getCategoryIds()->first()->products()->where('id', '<>', $this->product->id)->notVariants()->limit(10)->get();
-        return view('livewire.sections.products-carousel', ['products' => $products]);
+        $products = $this->getCategoryIds()->first()->products()->where('id', '<>', $this->product->id)->forShopList()->limit(10)->get();
+        
+        if ($products->count()) {
+            return view('livewire.sections.products-carousel', ['products' => $products]);
+        }
+
+        return '<div></div>';
     }
 }

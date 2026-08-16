@@ -74,11 +74,11 @@
         <div class="container">
             <div class="tf-height-observer w-100 d-flex align-items-center">
                 <div class="tf-sticky-atc-product d-flex align-items-center">
-                    @if ($product->main_image)
+                    @isset ($product->cover_images[0])
                         <div class="tf-sticky-atc-img">
-                            <img class="lazyloaded" data-src="{{ asset($product->main_image->url) }}" alt="" src="{{ asset($product->main_image->thumbnail_url) }}">
+                            <img class="lazyloaded" data-src="{{ asset($product->cover_images[0]->file->url) }}" alt="" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}">
                         </div>
-                    @endif
+                    @endisset
                     <div class="tf-sticky-atc-title fw-5 d-xl-block d-none">{{ $product->title }}</div>
                 </div>
                 <div class="tf-sticky-atc-infos">

@@ -126,9 +126,8 @@ class PhotoPicker extends Field
                             $fileId = $item['image']['id'] ?? null;
                             if ($fileId) {
                                 $relation->updateOrCreate(
-                                    ['file_id' => $fileId],
+                                    ['file_id' => $fileId, 'collection' => $collection],
                                     [
-                                        'collection' => $collection,
                                         'title'      => $item['title'] ?? null,
                                         'alt'        => $item['alt'] ?? null,
                                         'order'      => $index + 1,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ProductType;
 use App\Traits\DiscountMethods;
+use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +17,14 @@ use Laravel\Scout\Searchable;
 class Product extends Model
 {
     /** @use HasFactory<\Database\Factories\ProductFactory> */
-    use HasFactory, DiscountMethods, Searchable, HasUniqueSlug;
+    use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia;
+
+    public function casts(): array
+    {
+        return [
+            'type' => ProductType::class
+        ];
+    }
 
     protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
 
@@ -44,13 +52,6 @@ class Product extends Model
     public function variables()
     {
         return $this->belongsToMany(FeatureVariable::class, 'product_variables', 'product_id', 'feature_variable_id');
-    }
-
-    public function casts(): array
-    {
-        return [
-            'type' => ProductType::class
-        ];
     }
 
     // public function getTitleAttribute()
@@ -107,15 +108,25 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
-    public function images()
+    public function cover_images()
     {
-        return $this->belongsToMany(Image::class, 'product_image')->withPivot('is_main');
+        return $this->mediaCollection('cover-images');
     }
 
-    public function getMainImageAttribute()
+    public function gallery()
     {
-        return $this->images->firstWhere('pivot.is_main', true);
+        return $this->mediaCollection('gallery');
     }
+
+    // public function images()
+    // {
+    //     return $this->belongsToMany(Image::class, 'product_image')->withPivot('is_main');
+    // }
+
+    // public function getMainImageAttribute()
+    // {
+    //     return $this->images->firstWhere('pivot.is_main', true);
+    // }
 
     public function categories()
     {
@@ -154,7 +165,7 @@ class Product extends Model
     }
 
     #[Scope]
-    protected function scopeNotVariants(Builder $query): void
+    protected function scopeForShopList(Builder $query): void
     {
         $query->where(function (Builder $q) {
             $type = $q->qualifyColumn('type');
@@ -165,10 +176,17 @@ class Product extends Model
     }
 
     #[Scope]
-    public function scopeOfBrand($query, $brandId)
+    protected function scopeNotVariants(Builder $query): void
     {
-        return $query->where($this->qualifyColumn('brand_id'), $brandId);
+        $query->where('type', '<>', ProductType::VARIANT);
     }
+
+    #[Scope]
+    public function scopeOfBrand(Builder $query, int $brandId): void
+    {
+        $query->where($this->qualifyColumn('brand_id'), $brandId);
+    }
+    
 
     public function isVariable(): bool
     {

@@ -28,8 +28,15 @@ class EditProduct extends EditRecord
         
         if ($this->record->type !== ProductType::VARIANT) {
             $this->record->load('variables');
+
+            $featuresOptions = $this->record->variables->map(fn(FeatureVariable $v) => ['feature' => $v->feature_id, 'variable' => $v->id]);
             // $this->record->refresh();
-            $this->record->features = $this->record->variables->map(fn(FeatureVariable $v) => ['feature' => $v->feature_id, 'variable' => $v->id])->toArray();
+            if ($this->record->type === ProductType::VARIABLE) {
+                $features = $this->record->features()->where('use_for_variants', true)->get()->pluck('feature_id')->toArray();
+                $this->record->features = $featuresOptions->filter(fn($x) => !in_array($x['feature'], $features));
+            } else {
+                $this->record->features = $featuresOptions->toArray();
+            }
             
             $this->fillForm();
         }
@@ -48,43 +55,52 @@ class EditProduct extends EditRecord
      */
     protected function afterSave(): void
     {
-        $rawFeatures = $this->data['features'] ?? [];
         /**
          * @var \App\Models\Product $product
          */
         $product = $this->record;
         
-        if ($product->type === ProductType::SIMPLE) {
-            try {
-                DB::beginTransaction();
+        if ($product->type === ProductType::VARIANT) {
+            return;
+        }
+
+        $rawFeatures = $this->data['features'] ?? [];
+        try {
+            DB::beginTransaction();
+            
+            switch ($product->type) {
+                case ProductType::SIMPLE:
+                    $ids = [];
+
+                    foreach ($rawFeatures as $state) {
+                        $variableIds = [$state['variable']];
+                        array_push($ids, ...$variableIds);
+                    }
+
+                    $product->variables()->sync($ids);
+                    break;
                 
-                // if ($product->type === ProductType::VARIABLE) {
-                //     foreach ($rawFeatures as $state) {
-                //         $feature = $product->features()->firstOrCreate(
-                //             ['feature_id' => $state['feature']],
-                //             ['use_for_variants' => false]
-                //         );
-                //         if ($feature) {
-                //             $ids = [$state['variable']];
-                //             $feature->variables()->sync($ids);
-                //         }
-                //     }
-                // }
+                case ProductType::VARIABLE:
+                    $features = $product->features()->where('use_for_variants', true)->with('variables')->get();
+                    $staticFeatureIds = $features->pluck('feature_id')->toArray();
+                    $staticVariables = $features->map(fn($x) => $x->variables->pluck('id'))->flatten()->unique()->toArray();
+                    $ids = [];
 
-                $ids = [];
-
-                foreach ($rawFeatures as $state) {
-                    $variableIds = [$state['variable']];
-                    array_push($ids, ...$variableIds);
-                }
-
-                $product->variables()->sync($ids);
-
-                DB::commit();
-            } catch (\Throwable $th) {
-                DB::rollBack();
-                throw $th;
+                    foreach ($rawFeatures as $state) {
+                        $variableIds = [$state['variable']];
+                        if (! in_array($state['feature'], $staticFeatureIds)) {
+                            array_push($ids, ...$variableIds);
+                        }
+                    }
+                    if ($ids) {
+                        $product->variables()->sync(array_unique(array_merge($staticVariables, $ids)));
+                    }
+                    break;
             }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
         }
     }
 }

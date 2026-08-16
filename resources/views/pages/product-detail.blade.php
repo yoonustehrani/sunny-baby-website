@@ -33,6 +33,7 @@
         <div class="tf-main-product section-image-zoom">
             <div class="container">
                 <div class="row">
+                    @isset($product->images)
                     <div class="col-md-6">
                         <div class="tf-product-media-wrap sticky-top">
                             <div class="thumbs-slider">
@@ -63,6 +64,7 @@
                             </div>
                         </div>
                     </div>
+                    @endisset
                     <div class="col-md-6">
                         <div class="tf-product-info-wrap position-relative">
                             <div class="tf-zoom-main"></div>
@@ -181,11 +183,11 @@
                 <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
-                            {{-- <li class="item-title">
-                                <span class="inner">@lang('Description')</span>
-                            </li> --}}
                             <li class="item-title active">
                                 <span class="inner">ویژگی های محصول</span>
+                            </li>
+                            <li class="item-title">
+                                <span class="inner">@lang('Description')</span>
                             </li>
                             {{-- <li class="item-title">
                                 <span class="inner">Shipping</span>
@@ -195,13 +197,10 @@
                             </li> --}}
                         </ul>
                         <div class="widget-content-tab">
-                            {{-- <div class="widget-content-inner">
-                                {!! $product->description !!}
-                            </div> --}}
                             <div class="widget-content-inner active">
                                 <table class="tf-pr-attrs">
                                     <tbody>
-                                        @foreach ($product->attribute_options->groupBy('attribute.label') as $group => $options)
+                                        @foreach ($product->variables->groupBy('feature.label') as $group => $options)
                                             <tr class="tf-attr-pa-color">
                                                 <th class="tf-attr-label">{{ $group }}</th>
                                                 <td class="tf-attr-value">
@@ -211,6 +210,9 @@
                                         @endforeach
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="widget-content-inner">
+                                {!! $product->description !!}
                             </div>
                         </div>
                     </div>

@@ -40,14 +40,14 @@ class ProductsTable
                     ->wrap(),
                 // TextColumn::make('slug')
                 //     ->searchable(),
-                TextColumn::make('price')
-                    ->translateLabel()
-                    ->numeric()
-                    ->suffix(' تومان'),
-                TextColumn::make('discounted_price')
-                    ->translateLabel()
-                    ->numeric()
-                    ->suffix(' تومان'),
+                // TextColumn::make('price')
+                //     ->translateLabel()
+                //     ->numeric()
+                //     ->suffix(' تومان'),
+                // TextColumn::make('discounted_price')
+                //     ->translateLabel()
+                //     ->numeric()
+                //     ->suffix(' تومان'),
                 TextColumn::make('stock')
                     ->translateLabel()
                     ->numeric()

@@ -1,11 +1,11 @@
 <div {{ $attributes->merge(['class' => 'card-product']) }}>
     <div class="card-product-wrapper">
         <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="product-img">
-            @isset($product->images[0])
-                <img class="lazyload img-product" data-src="{{ asset($product->images[0]->url) }}" src="{{ asset($product->images[0]->thumbnail_url) }}" alt="image-product">    
+            @isset($product->cover_images[0]->file)
+                <img class="lazyload img-product" data-src="{{ asset($product->cover_images[0]->file->url) }}" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}" alt="image-product">
             @endisset
-            @isset($product->images[1])
-                <img class="lazyload img-hover" data-src="{{ asset($product->images[1]->url) }}" src="{{ asset($product->images[1]->thumbnail_url) }}" alt="image-product">
+            @isset($product->cover_images[1]->file)
+                <img class="lazyload img-hover" data-src="{{ asset($product->cover_images[1]->file->url) }}" src="{{ asset($product->cover_images[1]->file->thumbnail_url) }}" alt="image-product">
             @endisset
         </a>
         {{-- <div class="list-product-btn column-right">

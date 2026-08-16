@@ -15,6 +15,9 @@ class FeaturedProducts extends Component
     public function render()
     {
         $products = $this->product->featured_products()->with(['variants', 'images'])->get();
-        return view('livewire.sections.products-carousel', ['products' => $products]);
+        if ($products->count()) {
+            return view('livewire.sections.products-carousel', ['products' => $products]);
+        }
+        return '<div></div>';
     }
 }

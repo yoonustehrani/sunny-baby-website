@@ -8,7 +8,7 @@
         <!-- Button Trigger & Selection Preview Area -->
         <div class="flex flex-wrap gap-2 items-center">
             <template x-if="state">
-                <div class="text-sm text-gray-500">
+                <div class="text-sm text-gray-500 flex w-full gap-3">
                     <template x-if="Array.isArray(state)">
                         <template x-for="photo in state" :key="photo.image.id">
                             @include('filament.forms.components.photo')
