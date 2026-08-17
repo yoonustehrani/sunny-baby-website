@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Facades\Cart;
 use App\Models\Product;
+use App\Models\ProductFeature;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Log;
@@ -23,9 +24,8 @@ class AdvancedAddToCartSection extends Component
     public function mount()
     {
         if ($this->product->isVariable()) {
-            $this->variableAttributes = $this->getVariableAttributes();
             $keys = [];
-            $this->variableAttributes->pluck('id')->values()->each(function($id) use(&$keys) {
+            $this->product->features->pluck('feature_id')->values()->each(function($id) use(&$keys) {
                 $keys[$id] = null;
             });
             $this->selectedOptions = $keys;
@@ -40,7 +40,7 @@ class AdvancedAddToCartSection extends Component
     public function updatedSelectedOptions()
     {
         $variant = $this->product->variants->first(function ($variant) {
-            $variantOptions = $variant->attribute_options->pluck('id', 'attribute_id')->toArray();
+            $variantOptions = $variant->variables->pluck('id', 'feature_id')->toArray();
 
             foreach ($this->selectedOptions as $attrId => $optionId) {
                 if (!isset($variantOptions[$attrId]) || $variantOptions[$attrId] != $optionId) {
@@ -69,11 +69,8 @@ class AdvancedAddToCartSection extends Component
 
     public function render()
     {
-        // dd(
-            // $this->getVariableAttributesAndOptions()->first()->available_options->toArray()
-        // );
         return view('livewire.advanced-add-to-cart-section', [
-            'features' => $this->product->isVariable() ? $this->getVariableAttributesAndOptions() : collect([])
+            'features' => $this->product->isVariable() ? $this->product->variant_features : collect([])
         ]);
     }
 
@@ -85,46 +82,13 @@ class AdvancedAddToCartSection extends Component
 
     protected function getVariableAttributes()
     {
-        return $this->product->variants->map(fn(Product $p) => $p->attribute_options->pluck('attribute'))
-            ->flatten()
-            ->unique('id');
+        return $this->product->variant_features()->get();
     }
 
-    protected function getVariableAttributesAndOptions()
-    {
-        // $possibleVariants = $this->product->variants;
-        // $selectedOptions = collect($this->selectedOptions)->filter();
-        // if (! $selectedOptions->isEmpty()) {
-        //     $possibleVariants = $possibleVariants->filter(function ($variant) use($selectedOptions) {
-        //         $variantOptions = collect($variant['attribute_options'])
-        //             ->pluck('id', 'attribute_id');
-        //         foreach ($variantOptions as $attrId => $optionId) {
-        //             if (isset($selectedOptions[$attrId]) && !is_null($selectedOptions[$attrId]) && $selectedOptions[$attrId] != $optionId) {
-        //                 return false; // not compatible
-        //             }
-        //         }
-        //         return true;
-        //     });
-        // }
-        
-        // $enabledOptions = $possibleVariants
-        //     ->pluck('attribute_options')
-        //     ->flatten()
-        //     ->pluck('id')
-        //     ->unique();
-        return $this->variableAttributes->each(function($attribute) use (&$enabledOptions) {
-            $attribute->available_options = $this->product->variants
-                ->pluck('attribute_options')
-                ->flatten()
-                ->where('attribute_id', $attribute->id)
-                ->unique('id');
-                // ->each(function ($option) use (&$enabledOptions) {
-                //     if ($this->variableAttributes->count() > 1) {
-                //         $option->disabled = !$enabledOptions->contains($option['id']);
-                //     }
-                // });
-        });
-    }
+    // protected function getPossibleVariables()
+    // {
+    //     return $this->product->variants->map(fn(Product $p) => $p->variables->pluck('id'))->toArray();
+    // }
 
     public function addToCart(string|int $productId)
     {

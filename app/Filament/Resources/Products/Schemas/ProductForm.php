@@ -25,7 +25,7 @@ class ProductForm
                 'lg' => 6
             ])->schema([
                 self::mainColumn($schema)->columnSpan(4),
-                self::sideBarSchema()->columnSpan(2)
+                self::sideBarSchema($schema)->columnSpan(2)
             ])->columnSpanFull()
         ]);
     }
@@ -169,18 +169,24 @@ class ProductForm
             ]);  
     }
 
-    protected static function sideBarSchema(): \Filament\Schemas\Components\Grid
+    protected static function sideBarSchema(Schema $schema): \Filament\Schemas\Components\Grid
     {
+        $isVariant = $schema->getRecord()->type === ProductType::VARIANT;
         $hideWhenVariant = function (Model $record) {
             return $record->type === ProductType::VARIANT;
         };
         return Grid::make(1)->schema([
             Section::make('تصویر شاخص')->schema([
-                PhotoPicker::make('cover_images')
+                $isVariant
+                ? PhotoPicker::make('cover_image')
+                    ->collection('cover-image')
+                    ->hiddenLabel(true)
+                :  PhotoPicker::make('cover_images')
                     ->collection('cover-images')
                     ->hiddenLabel(true)
-                    ->aboveContent('می توانید تا دو تصویر انتخاب کنید')
+                    ->aboveContent($isVariant ? '' : 'می توانید تا دو تصویر انتخاب کنید')
                     ->multiple()
+                
             ]),
             Section::make('وضعیت')->hidden($hideWhenVariant)
                 ->schema([

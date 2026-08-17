@@ -70,7 +70,7 @@
                             <div class="tf-zoom-main"></div>
                             <div class="tf-product-info-list other-image-zoom">
                                 <div class="tf-product-info-title">
-                                    <h5 class="tw:text-xl tw:font-bold">{{ $product->title }}</h5>
+                                    <h5 class="tw:text-3xl tw:font-bold">{{ $product->title }}</h5>
                                 </div>
                                 {{-- <div class="tf-product-info-badges">
                                     <div class="badges">Best seller</div>
@@ -204,7 +204,7 @@
                                             <tr class="tf-attr-pa-color">
                                                 <th class="tf-attr-label">{{ $group }}</th>
                                                 <td class="tf-attr-value">
-                                                    <p>{{ implode('، ', $options->map(fn($x) => $x->label)->toArray()) }}</p>
+                                                    <p>{{ implode('، ', $options->sortBy('id')->map(fn($x) => $x->label)->toArray()) }}</p>
                                                 </td>
                                             </tr>
                                         @endforeach

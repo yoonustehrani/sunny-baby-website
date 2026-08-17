@@ -20,6 +20,11 @@ class Feature extends Model
         ];
     }
 
+    public function isColor()
+    {
+        return $this->option_content_type === OptionContentType::COLOR;
+    }
+
     public function variables()
     {
         return $this->hasMany(FeatureVariable::class);

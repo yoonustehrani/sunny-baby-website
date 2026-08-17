@@ -16,6 +16,11 @@ class ShowProductController extends Controller
         $product->load('cover_images.file', 'categories');
         $product->load(['variants.variables']);
         $product->load('variables.feature');
+        if ($product->isVariable()) {
+            $product->load([
+                'variant_features' => fn($q) => $q->with('variables', 'feature')
+            ]);
+        }
         return view('pages.product-detail', compact('product'));
     }
 }

@@ -113,6 +113,11 @@ class Product extends Model
         return $this->mediaCollection('cover-images');
     }
 
+    public function cover_image()
+    {
+        return $this->mediumCollection('cover-image');
+    }
+
     public function gallery()
     {
         return $this->mediaCollection('gallery');

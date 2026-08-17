@@ -1,28 +1,41 @@
 <div>
     @if ($product->isVariable())
-        <div class="tf-product-info-variant-picker tw:mb-5">
+        <div class="tf-product-info-variant-picker tw:mb-6">
             @foreach ($features as $attr)
-                <div class="variant-picker-item">
-                    <div class="variant-picker-label">
-                        {{ $attr->label }}
-                        {{-- : <span class="fw-6 variant-picker-label-value">Beige</span> --}}
-                    </div>
+                <div>
+                    <p class="tw:font-bold tw:mb-3 tw:relative tw:w-fit">
+                        {{ $attr->feature->label }} <span class="tw:absolute tw:-top-2 tw:-left-4 tw:text-red-500">*</span>
+                    </p>
                     <div class="variant-picker-values">
-                        @if ($attr->isColor())
-                            @foreach ($attr->available_options as $option)
-                                <input @disabled($option->disabled) wire:model.live='selectedOptions.{{ $attr->id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->id }}" value="{{ $option->id }}">
-                                <label @if($selectedOptions[$attr->id] == $option->id) wire:click='setOptionAsNull({{ $attr->id }})' @endif @class(['hover-tooltip radius-60', 'tw:border-0' => $option->disabled]) for="attr-option-{{ $option->id }}" data-value="{{ $option->label }}">
-                                    <span class="btn-checkbox tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};">
-                                        <span class="tw:size-fit tw:absolute {{ $option->disabled ?: 'tw:hidden' }}" style="scale: 250%;margin-top: 10px !important;">X</span>
-                                    </span>
-                                    <span class="tooltip">{{ $option->label }}</span>
-                                </label>
-                            @endforeach
+                        @if ($attr->feature->isColor())
+                            <div class="tw:flex tw:flex-wrap tw:gap-2">
+                                @foreach ($attr->variables as $option)
+                                    <div>
+                                        <input class="tw:hidden" @disabled($option->disabled) wire:model.live='selectedOptions.{{ $attr->feature_id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->feature_id }}" value="{{ $option->id }}">
+                                        <label 
+                                            for="attr-option-{{ $option->id }}"
+                                            data-value="{{ $option->label }}"
+                                            @class([
+                                                "tw:font-normal tw:border tw:duration-300 tw:cursor-pointer tw:border-black/10 tw:hover:border-black/40 tw:py-2 tw:px-3 tw:rounded-md tw:flex tw:items-center tw:gap-3 tw:justify-between",
+                                                'tw:border-black/80 tw:bg-white' => $selectedOptions[$attr->feature_id] == $option->id
+                                            ])
+                                            @if($selectedOptions[$attr->feature_id] == $option->id)
+                                                wire:click='setOptionAsNull({{ $attr->feature_id }})'
+                                            @endif
+                                        >
+                                            <span class="tw:size-5 tw:rounded-full tw:border tw:border-gray-300 tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};">
+                                                <span class="tw:size-fit tw:absolute {{ $option->disabled ?: 'tw:hidden' }}" style="scale: 250%;margin-top: 10px !important;">X</span>
+                                            </span>
+                                            <span>{{ $option->label }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
                         @else
                         <div class="tw:relative tw:w-fit tw:flex tw:items-center">
-                            <select class="tw:appearance-none tw:pl-10 tw:pr-3 tw:py-2 tw:border tw:border-gray-300 tw:bg-white" wire:model.live='selectedOptions.{{ $attr->id }}'>
+                            <select class="tw:appearance-none tw:pl-10 tw:pr-3 tw:py-2 tw:border tw:border-gray-300 tw:bg-white" wire:model.live='selectedOptions.{{ $attr->feature_id }}'>
                                 <option value="">انتخاب کنید</option>
-                                @foreach ($attr->available_options as $option)
+                                @foreach ($attr->variables as $option)
                                     <option @disabled($option->disabled) value="{{ $option->id }}">
                                         {{ $option->label }} {{ $option->disabled ? '(غیرفعال)' : '' }}
                                     </option>
