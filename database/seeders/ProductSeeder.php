@@ -272,7 +272,7 @@ class ProductSeeder extends Seeder
         $categories = Category::whereIn('name', $sp['categories'])->get();
         $product->categories()->sync($categories);
 
-        $sp['features'] = [];
+        $sp['features'] = $sp['attribute_options'];
         if ($sp['type'] === ProductType::VARIABLE) {
             $variable_attrs = collect($sp['variants'])->map(fn($x) => array_map(fn($z) => $z['attribute'], $x['attribute_options']))->flatten()->unique()->toArray();
             $item_variable_attrs = array_filter($sp['attribute_options'], function ($y) use($variable_attrs) {
@@ -290,14 +290,16 @@ class ProductSeeder extends Seeder
                     }
                 }
             }
-            
-            $sp['features'] = array_filter($sp['features'], fn($option) => $option['global']);
         }
 
         if ($sp['type'] === ProductType::VARIANT) {
             $sp['features'] = $sp['attribute_options'];
-            // dd($sp['features']);
         }
+
+        if ($sp['type'] !== ProductType::VARIANT) {
+            $sp['features'] = array_filter($sp['features'], fn($option) => $option['global'] && !str_contains($option['option_value'], ','));
+        }
+        // TODO: descriptions
 
         foreach (collect($sp['features'])->groupBy('attribute') as $attribute => $options) {
             $feature = Feature::firstOrCreate(

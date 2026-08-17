@@ -23,4 +23,9 @@ class FeatureVariable extends Model
     {
         return $this->belongsTo(Feature::class);
     }
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'product_variables', 'feature_variable_id', 'product_id');
+    }
 }
