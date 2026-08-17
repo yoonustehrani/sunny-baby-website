@@ -93,40 +93,46 @@ class PhotoPicker extends Field
                 return;
             }
 
-            $relation = $record->{$relationName}();
+            $relation = fn() => $record->{$relationName}();
+
             $collection = $component->getCollection() ?? $relationName;
 
             switch (true) {
-                case $relation instanceof MorphOne:
+                case $relation() instanceof MorphOne:
                     $fileId = is_array($state) ? ($state['image']['id'] ?? null) : null;
 
                     if ($fileId) {
-                        $relation->updateOrCreate(
-                            [],
+                        $relation()->updateOrCreate(
                             [
                                 'file_id'    => $fileId,
                                 'collection' => $collection,
+                            ],
+                            [
                                 'title'      => $state['title'] ?? null,
                                 'alt'        => $state['alt'] ?? null,
                                 'order'      => 1,
                             ]
                         );
                     } else {
-                        $relation->delete();
+                        $relation()->delete();
                     }
 
                     break;
 
-                case $relation instanceof MorphMany:
+                case $relation() instanceof MorphMany:
                     if ($component->isMultiple() && is_array($state)) {
                         $validFileIds = collect($state)->pluck('image.id')->filter()->toArray();
-                        $relation->whereNotIn('file_id', $validFileIds)->delete();
+                        
+                        $relation()->whereNotIn('file_id', $validFileIds)->delete();
 
                         foreach (array_values($state) as $index => $item) {
                             $fileId = $item['image']['id'] ?? null;
                             if ($fileId) {
-                                $relation->updateOrCreate(
-                                    ['file_id' => $fileId, 'collection' => $collection],
+                                $relation()->updateOrCreate(
+                                    [
+                                        'file_id' => $fileId,
+                                        'collection' => $collection
+                                    ],
                                     [
                                         'title'      => $item['title'] ?? null,
                                         'alt'        => $item['alt'] ?? null,
