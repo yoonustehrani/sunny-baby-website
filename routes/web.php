@@ -15,12 +15,9 @@ use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboar
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
 use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
 use App\Models\Category;
+use App\Models\Product;
 
 Route::get('/', ShowHomeController::class)->name('home');
-
-Route::get('test', function() {
-    return Category::whereNull('parent_id')->with('image.file')->get();
-});
 
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');

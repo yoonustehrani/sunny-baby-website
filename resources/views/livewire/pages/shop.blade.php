@@ -4,7 +4,7 @@
             @foreach ($topCategories as $item)
                 <a href="{{ route('categories.show', ['slug' => $item->slug]) }}" class="tw:flex tw:bg-white tw:rounded-md tw:shadow-sm tw:text-sm tw:items-center tw:justify-center tw:px-3 tw:py-2 tw:gap-3">
                     @if ($item->image)
-                        <img width="30px" height="30px" src="{{ asset($item->image->url) }}" alt="">
+                        <img width="30px" height="30px" src="{{ asset($item->image->file->url) }}" alt="">
                     @endif
                     <span>{{ $item->name }}</span>
                 </a>

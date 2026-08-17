@@ -10,22 +10,25 @@
                         @if ($attr->feature->isColor())
                             <div class="tw:flex tw:flex-wrap tw:gap-2">
                                 @foreach ($attr->variables as $option)
+                                    @php
+                                        $disabled = !in_array($option->id, $enabled_variables);
+                                    @endphp
                                     <div>
-                                        <input class="tw:hidden" @disabled($option->disabled) wire:model.live='selectedOptions.{{ $attr->feature_id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->feature_id }}" value="{{ $option->id }}">
+                                        <input class="tw:hidden" @disabled($disabled) wire:model.live='selectedOptions.{{ $attr->feature_id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->feature_id }}" value="{{ $option->id }}">
                                         <label 
                                             for="attr-option-{{ $option->id }}"
                                             data-value="{{ $option->label }}"
                                             @class([
-                                                "tw:font-normal tw:border tw:duration-300 tw:cursor-pointer tw:border-black/10 tw:hover:border-black/40 tw:py-2 tw:px-3 tw:rounded-md tw:flex tw:items-center tw:gap-3 tw:justify-between",
-                                                'tw:border-black/80 tw:bg-white' => $selectedOptions[$attr->feature_id] == $option->id
+                                                "tw:font-normal tw:border tw:duration-300 tw:border-black/10 tw:py-2 tw:px-3 tw:rounded-md tw:flex tw:items-center tw:gap-3 tw:justify-between",
+                                                'tw:border-black/80 tw:bg-white' => $selectedOptions[$attr->feature_id] == $option->id,
+                                                'tw:cursor-not-allowed tw:text-gray-300 tw:line-through' => $disabled,
+                                                'tw:cursor-pointer tw:hover:border-black/40' => !$disabled
                                             ])
                                             @if($selectedOptions[$attr->feature_id] == $option->id)
                                                 wire:click='setOptionAsNull({{ $attr->feature_id }})'
                                             @endif
                                         >
-                                            <span class="tw:size-5 tw:rounded-full tw:border tw:border-gray-300 tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};">
-                                                <span class="tw:size-fit tw:absolute {{ $option->disabled ?: 'tw:hidden' }}" style="scale: 250%;margin-top: 10px !important;">X</span>
-                                            </span>
+                                            <span class="tw:size-5 tw:rounded-full tw:border tw:border-gray-300 tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};"></span>
                                             <span>{{ $option->label }}</span>
                                         </label>
                                     </div>
@@ -36,8 +39,8 @@
                             <select class="tw:appearance-none tw:pl-10 tw:pr-3 tw:py-2 tw:border tw:border-gray-300 tw:bg-white" wire:model.live='selectedOptions.{{ $attr->feature_id }}'>
                                 <option value="">انتخاب کنید</option>
                                 @foreach ($attr->variables as $option)
-                                    <option @disabled($option->disabled) value="{{ $option->id }}">
-                                        {{ $option->label }} {{ $option->disabled ? '(غیرفعال)' : '' }}
+                                    <option @disabled(!in_array($option->id, $enabled_variables)) value="{{ $option->id }}">
+                                        {{ $option->label }} {{ !in_array($option->id, $enabled_variables) ? '(غیرفعال)' : '' }}
                                     </option>
                                 @endforeach
                             </select>

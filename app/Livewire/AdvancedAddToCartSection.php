@@ -17,6 +17,7 @@ class AdvancedAddToCartSection extends Component
     public ?Product $variant = null;
     public SupportCollection $variableAttributes;
     public array $selectedOptions;
+    public array $enabled_variables;
 
     // #[Validate('required|integer|min:1')]
     public int $n = 1;
@@ -29,6 +30,7 @@ class AdvancedAddToCartSection extends Component
                 $keys[$id] = null;
             });
             $this->selectedOptions = $keys;
+            $this->enabled_variables = $this->getPossibleVariables();
         }
     }
 
@@ -70,7 +72,7 @@ class AdvancedAddToCartSection extends Component
     public function render()
     {
         return view('livewire.advanced-add-to-cart-section', [
-            'features' => $this->product->isVariable() ? $this->product->variant_features : collect([])
+            'features' => $this->product->isVariable() ? $this->product->variant_features : collect([]),
         ]);
     }
 
@@ -85,10 +87,10 @@ class AdvancedAddToCartSection extends Component
         return $this->product->variant_features()->get();
     }
 
-    // protected function getPossibleVariables()
-    // {
-    //     return $this->product->variants->map(fn(Product $p) => $p->variables->pluck('id'))->toArray();
-    // }
+    protected function getPossibleVariables()
+    {
+        return $this->product->variants->map(fn(Product $p) => $p->variables->pluck('id'))->flatten()->unique()->toArray();
+    }
 
     public function addToCart(string|int $productId)
     {

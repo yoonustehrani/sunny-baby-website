@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(FeatureSeeder::class);
         // $this->call(HamkarSeeder::class);
-        // $this->call(ProductSeeder::class);
+        $this->call(ProductSeeder::class);
         $this->call(AdminSeeder::class);
         //     $user = new User([
         //         'phone_number' => '09101234567'

@@ -32,7 +32,9 @@ class Product extends Model
     {
         static::saving(function(Product $product) {
             if ($product->type !== ProductType::VARIANT) {
-                $product->slug = str_replace(' ', '-', $product->title);
+                if (! $product->slug) {
+                    $product->slug = str_replace(' ', '-', $product->title);
+                }
             } else {
                 $product->slug = null;
             }
@@ -122,16 +124,6 @@ class Product extends Model
     {
         return $this->mediaCollection('gallery');
     }
-
-    // public function images()
-    // {
-    //     return $this->belongsToMany(Image::class, 'product_image')->withPivot('is_main');
-    // }
-
-    // public function getMainImageAttribute()
-    // {
-    //     return $this->images->firstWhere('pivot.is_main', true);
-    // }
 
     public function categories()
     {

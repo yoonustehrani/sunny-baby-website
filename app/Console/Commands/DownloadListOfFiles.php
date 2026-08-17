@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\CSVReader;
+use App\Enums\FileType;
+use App\Models\File;
 use App\Models\Image;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
@@ -22,7 +24,7 @@ class DownloadListOfFiles extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Downloads the list of images speciefied in seeders/data/images.csv';
 
     /**
      * Execute the console command.
@@ -44,16 +46,19 @@ class DownloadListOfFiles extends Command
                 $this->output->write('existed.', true);
                 usleep(300);
                 $this->remove_upper_line();
-                if (Image::where('url', 'like', '%imported/' . $filename)->limit(1)->exists()) {
+                if (File::where('directory', 'storage/imported')->whereFilename($filename)->limit(1)->exists()) {
                     $this->output->write('skipping ...', true);
                     usleep(300);
                     $this->remove_upper_line(); 
                 } else {
                     $this->output->write('inserting to DB ...', true);
-                    (new Image([
-                        'url' => 'storage/imported/' . $filename,
-                        'thumbnail_url' => 'storage/imported/' . preg_replace('/(\.[^.]+)$/', '_thumb.webp', $filename)
-                    ]))->save();
+                    new File([
+                        'directory' => 'storage/imported',
+                        'filename' => $filename,
+                        'thumbnail' => preg_replace('/(\.[^.]+)$/', '_thumb.webp', $filename),
+                        'original_name' => $filename,
+                        'type' => FileType::Image
+                    ])->save();
                     usleep(300);
                     $this->remove_upper_line(); 
                 }

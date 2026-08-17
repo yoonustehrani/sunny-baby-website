@@ -102,7 +102,13 @@ class ProductForm
                         ->integer()
                         ->suffix('گرم'),
                 ])->columns(3),
-            self::featuresInputSchema($record)
+            self::featuresInputSchema($record),
+            Section::make([
+                PhotoPicker::make('gallery')
+                    ->label('گالری')
+                    ->collection('gallery')
+                    ->multiple()
+            ])->hidden($productType === ProductType::VARIANT)
         ]);
     }
 
