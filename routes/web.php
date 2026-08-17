@@ -13,7 +13,7 @@ use App\Http\Controllers\{
 };
 use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboardIfAuthenticated};
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
-use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
+use App\Livewire\Pages\{BrandProducts, Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
 use App\Models\Category;
 use App\Models\FeatureVariable;
 use App\Models\Product;
@@ -39,6 +39,7 @@ Route::name('pages.')->group(function() {
 });
 
 Route::get('categories/{slug}/products', CategoryProducts::class)->name('categories.show');
+Route::get('brands/{slug}/products', BrandProducts::class)->name('brands.show');
 
 Route::get('/checkout', ShowCheckout::class)->name('checkout');
 Route::get('/cart', ShowCart::class)->name('cart');

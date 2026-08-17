@@ -16,7 +16,7 @@
                         <div class="swiper-slide">
                             {{-- tw:aspect-square --}}
                             <div class="brand-item tw:border-orange-900/10 tw:h-full">
-                                <a class="tw:flex tw:flex-col tw:items-center tw:gap-4 tw:h-full tw:duration-300 tw:hover:text-primary" href="{{ route('pages.shop', ['brand' => $brand->id]) }}">
+                                <a class="tw:flex tw:flex-col tw:items-center tw:gap-4 tw:h-full tw:duration-300 tw:hover:text-primary" href="{{ route('brands.show', ['slug' => $brand->slug]) }}">
                                     {{-- tw:justify-between --}}
                                     @if ($brand->logo?->file)
                                         <img class="lazyload tw:max-h-[8rem] tw:w-auto" data-src="{{ asset($brand->logo->file->url) }}" src="{{ asset($brand->logo->file->thumbnail_url) }}"
