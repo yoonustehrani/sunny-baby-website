@@ -21,7 +21,7 @@ class CategoryProducts extends Component
     public function render()
     {
         $topCategories = Category::with('image')->where('parent_id', $this->category->getKey())->get();
-        return view('livewire.pages.shop', array_merge(['brands' => []], $this->getMetaData()))
+        return view('livewire.pages.shop', array_merge(['brands' => collect([])], $this->getMetaData()))
             ->with('topCategories', $topCategories)
             ->title($this->category->name);
     }
