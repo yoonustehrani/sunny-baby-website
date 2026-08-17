@@ -25,9 +25,16 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->bigInteger('price')->unsigned()->nullable();
             $table->bigInteger('discounted_price')->unsigned()->nullable();
+            $table->bigInteger('affiliate_price')->unsigned()->nullable();
+
             $table->integer('stock')->unsigned()->default(0);
             $table->integer('reserved')->unsigned()->default(0);
+            $table->integer('low_stock_count')->default(1);
             $table->integer('weight')->nullable()->unsigned();
+
+            $table->boolean('reviews_allowed')->default(true);
+            $table->string('imported_id')->nullable();
+            
             $table->boolean('is_active')->default(true);
             $table->softDeletes();
             $table->timestamps();

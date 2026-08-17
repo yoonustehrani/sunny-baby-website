@@ -2,7 +2,7 @@
     <a class="tw:flex tw:items-center py-2" href="{{ route('categories.show', ['slug' => $category->slug]) }}" >
         <div class="tw:p-1 tw:rounded-full">
             @if ($category->image)
-                <img class="tw:size-8" src="{{ asset($category->image->url) }}" alt="">
+                <img class="tw:size-8" src="{{ asset($category->image->file->url) }}" alt="">
             @else
                 @php
                     $colors = ["tw:bg-orange-300 tw:text-orange-600", "tw:bg-sky-300 tw:text-sky-600", "tw:bg-gray-300 tw:text-gray-600", "tw:bg-rose-300 tw:text-rose-600", "tw:bg-purple-300 tw:text-purple-600"];

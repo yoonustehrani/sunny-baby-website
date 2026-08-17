@@ -26,7 +26,7 @@ class Main extends Component
     {
         return view('components.layouts.main', [
             'menu_categories' => Cache::rememberForever('all-categories-r', function() {
-                return \App\Models\Category::with('childrenRecursive', 'image')->whereNull('parent_id')->get();
+                return \App\Models\Category::with('childrenRecursive', 'image.file')->whereNull('parent_id')->get();
             })
         ]);
     }

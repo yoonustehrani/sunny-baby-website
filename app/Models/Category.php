@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    use HasUniqueSlug;
+    use HasUniqueSlug, HasMedia;
     
     protected $fillable = ['name', 'slug', 'parent_id'];
     
@@ -24,7 +25,7 @@ class Category extends Model
 
     public function image()
     {
-        return $this->belongsTo(Image::class);
+        return $this->mediumCollection('image');
     }
 
     // Each category may have many children
