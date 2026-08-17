@@ -14,6 +14,7 @@ use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -43,7 +44,8 @@ class VariablesRelationManager extends RelationManager
     {
         $contentInput = match ($this->getOwnerRecord()->option_content_type) {
             OptionContentType::COLOR => ColorPicker::make('content')->label('رنگ'),
-            default => TextInput::make('content'),
+            OptionContentType::IMAGE => FileUpload::make('content')->label('تصویر'),
+            default => TextInput::make('content')->label('محتوا'),
         };
 
         return $schema
@@ -67,6 +69,7 @@ class VariablesRelationManager extends RelationManager
                     ->getStateUsing(function (Model $record) use ($contentType) {
                         return match ($contentType) {
                             OptionContentType::COLOR => "<div class='circle-color'><div style='background-color: {$record->content};'></div><span>{$record->content}</span></div>",
+                            OptionContentType::IMAGE => "<div class='circle-color'><div><img src='" . asset('storage/' . $record->content) . "'></div><span>{$record->content}</span></div>",
                             default => $record->content,
                         };
                     }),

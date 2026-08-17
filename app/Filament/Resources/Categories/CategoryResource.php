@@ -5,9 +5,11 @@ namespace App\Filament\Resources\Categories;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Filament\Resources\Categories\RelationManagers\ChildrenRelationManager;
 use App\Filament\Resources\Categories\Schemas\CategoryForm;
 use App\Filament\Resources\Categories\Tables\CategoriesTable;
 use App\Models\Category;
+use App\Traits\TranslatableFilamentModelLabels;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -16,6 +18,8 @@ use Filament\Tables\Table;
 
 class CategoryResource extends Resource
 {
+    use TranslatableFilamentModelLabels;
+
     protected static ?string $model = Category::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
@@ -35,7 +39,7 @@ class CategoryResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            'children' => ChildrenRelationManager::class
         ];
     }
 

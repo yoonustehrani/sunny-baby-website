@@ -4,11 +4,12 @@ namespace Database\Seeders;
 
 use App\Enums\OptionContentType;
 use App\Models\Attribute;
+use App\Models\Feature;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class AttributeSeeder extends Seeder
+class FeatureSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -54,15 +55,25 @@ class AttributeSeeder extends Seeder
         ];
 
         foreach ($attributes as $attribute) {
-            $attr = new Attribute([
+            $attr = new Feature([
                 'label' => $attribute['name'],
                 'option_content_type' => $attribute['type'],
                 'can_be_filtered' => true
             ]);
             $attr->save();
-            $attr->options()->createMany(array_map(fn($opt) => [
+            if ($attribute['type'] === OptionContentType::IMAGE) {
+                foreach ($attribute['options'] as $option) {
+                    $destinationDir = dirname(public_path('storage/' . $option['value']));
+                    if (!is_dir($destinationDir)) {
+                        mkdir($destinationDir, 0755, true);
+                    }
+                    copy(public_path($option['value']), public_path('storage/' . $option['value']));
+                    $option['value'] = public_path('storage/' . $option['value']);
+                }
+            }
+            $attr->variables()->createMany(array_map(fn($opt) => [
                 'content' => $opt['value'],
-                'label' => $opt['label'] ?? null
+                'label' => $opt['label'] ?? $opt['value']
             ], $attribute['options']));
         }
     }
