@@ -93,7 +93,16 @@ class AdminPanelProvider extends PanelProvider
                     ->customizeDatePicker(function ($field) {
                         return $field->jalali();
                     })
-                    // ->translateLogKey(fn($label) => )
+                    ->translateSubject(fn($label) => match ($label) {
+                        'order' => 'سفارش',
+                        default => $label,
+                    })
+                    ->translateLogKey(fn($label) => match ($label) {
+                        'id' => 'شناسه',
+                        'type' => 'نوع',
+                        'status' => 'وضعیت',
+                        $label => $label,
+                    })
             ]);
     }
 }

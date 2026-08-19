@@ -22,7 +22,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Tables\Enums\FiltersLayout;
 use Illuminate\Database\Eloquent\Collection;
-
+use Rmsramos\Activitylog\Actions\ActivityLogTimelineTableAction;
 
 class OrdersTable
 {
@@ -108,7 +108,14 @@ class OrdersTable
                     ->openUrlInNewTab()
                     ->hidden(fn(Model $record) => !in_array($record->status, [OrderStatus::PACKAGED, OrderStatus::PROCESSING])),
                 DeleteAction::make()
-                    ->disabled(fn(Model $record) => $record->type !== OrderType::ADMIN_ORDER)
+                    ->disabled(fn(Model $record) => $record->type !== OrderType::ADMIN_ORDER),
+                // ActivityLogTimelineTableAction::make('Activities')
+                //     ->label('تغییرات')
+                //     ->timelineIconColors([
+                //         'created' => 'success',
+                //         'updated' => 'warning',
+                //         'deleted' => 'danger'
+                //     ])
                     // EditAction::make(),
             ])
             ->toolbarActions([

@@ -6,15 +6,16 @@ namespace App\Filament\Resources\Activities;
 // use Override;
 
 use App\Filament\Resources\Activities\Pages\ListActivities;
+use App\Filament\Resources\Activities\Pages\ViewActivity;
 use App\Filament\Resources\Activities\Tables\ActivitiesTable;
 use App\Models\User;
 use Filament\Actions\ViewAction;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use Rmsramos\Activitylog\Resources\Activitylog\ActivitylogResource;
-use Rmsramos\Activitylog\Resources\Activitylog\Pages\ViewActivitylog;
 
 class ActivityResource extends ActivitylogResource
 {
@@ -23,7 +24,7 @@ class ActivityResource extends ActivitylogResource
     {
         return [
             'index' => ListActivities::route('/'),
-            'view'  => ViewActivitylog::route('/{record}'),
+            'view'  => ViewActivity::route('/{record}'),
         ];
     }
 
@@ -44,7 +45,6 @@ class ActivityResource extends ActivitylogResource
                     $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
                     return $modelResource::getModelLabel() . ' > ' . $record->subject->{$attr};
                 }
-                // dd(filament()->getResourceUrl($state));
                 /** @var Activity $record */
                 if (! $state) {
                     return '-';
