@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,6 +30,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user->isAdmin()) {
+                activity()
+                    ->useLog('Auth')
+                    ->causedBy($event->user)
+                    ->performedOn($event->user)
+                    ->event('login')
+                    ->log('User logged in');
+            }
+        });
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user->isAdmin()) {
+                activity()
+                    ->useLog('Auth')
+                    ->causedBy($event->user)
+                    ->performedOn($event->user)
+                    ->event('logout')
+                    ->log('User logged out');
+            }
+        });
     }
 }

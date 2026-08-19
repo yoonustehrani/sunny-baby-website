@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @source '../views/filament/**/*.blade.php';
+@source '../../../../vendor/rmsramos/activitylog/resources/**/*';
 
 /* 1. Target when Filament applies its dark mode class to the document */
 .dark .dark-mode-filepond .filepond--panel-root {

@@ -11,14 +11,23 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Override;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Order extends Model
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
-    use HasFactory, SoftDeletes, HasUniqueTrackingCode;
+    use HasFactory, SoftDeletes, HasUniqueTrackingCode, LogsActivity;
 
     protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type'];
     protected $appends = ['is_mutable'];
+
+    #[Override]
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logAll()->logExcept(['updated_at'])->logOnlyDirty();
+    }
 
     public static function booted()
     {
@@ -30,7 +39,6 @@ class Order extends Model
         self::updated(function(Model $order) {
             if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
                 OrderService::fromRawItems([], $order)->cancelOrderItems();
-                \Log::alert('ran reversing.');
             }
         });
         self::deleted(function(Model $order) {

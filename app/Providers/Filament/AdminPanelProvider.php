@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Resources\Activities\ActivityResource;
 use App\Http\Controllers\ApiMediaController;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -14,6 +15,7 @@ use Filament\PanelProvider;
 use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Columns\Column;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -24,6 +26,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Morilog\Jalali\Jalalian;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -74,6 +77,23 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+            ])
+            ->plugins([
+                \Rmsramos\Activitylog\ActivitylogPlugin::make()
+                    ->resource(ActivityResource::class)
+                    ->label('لاگ')
+                    ->pluralLabel('لاگ‌ها')
+                    // ->navigationCountBadge(true)
+                    ->navigationGroup('سیستم')
+                    ->dateParser(fn($date) => Jalalian::fromDateTime($date))
+                    ->datetimeFormat('%Y/%m/%d ساعت H:i:s')
+                    ->customizeDatetimeColumn(function ($column) {
+                        return $column->jalaliDateTime('%Y/%m/%d س H:i:s');
+                    })
+                    ->customizeDatePicker(function ($field) {
+                        return $field->jalali();
+                    })
+                    // ->translateLogKey(fn($label) => )
             ]);
     }
 }

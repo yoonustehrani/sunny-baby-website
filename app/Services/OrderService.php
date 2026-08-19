@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Facades\CauserResolver;
 
 class OrderService
 {
@@ -132,8 +133,14 @@ class OrderService
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->items))->lockForUpdate()->get();
-            foreach ($products as $product) {
-                $product->decrement('reserved', $this->items[$product->getKey()]);
+            $previousCauser = CauserResolver::resolve();
+            try {
+                CauserResolver::setCauser($this->order);
+                foreach ($products as $product) {
+                    $product->decrement('reserved', $this->items[$product->getKey()]);
+                }
+            } finally {
+                CauserResolver::setCauser($previousCauser);
             }
             DB::commit();
         } catch (\Throwable $th) {

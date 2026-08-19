@@ -5,17 +5,9 @@
     "description": "The skeleton application for the Laravel framework.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
-    "repositories": [
-        {
-        "type": "composer",
-        "url": "https://mirror2.chabokan.net/composer/"
-        },
-        {
-        "packagist.org": false
-        }
-    ],
     "require": {
         "php": "^8.2",
+        "ariaieboy/filament-jalali": "^2.2",
         "fakerphp/faker": "^1.23",
         "filament/filament": "^4.0",
         "http-interop/http-factory-guzzle": "^1.2",
@@ -29,6 +21,7 @@
         "meilisearch/meilisearch-php": "^1.16",
         "morilog/jalali": "3.*",
         "predis/predis": "^3.2",
+        "rmsramos/activitylog": "^3.0",
         "zarinpal/zarinpal-php-sdk": "^2.0"
     },
     "require-dev": {

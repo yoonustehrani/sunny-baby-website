@@ -48,7 +48,7 @@ class TransactionsTable
                     ->badge(),
                 TextColumn::make('paid_at')
                     ->label('تاریخ پرداخت')
-                    ->formatStateUsing(fn ($state) => $state ? jalali($state) . ' ' . $state->format('H:i') : '-')
+                    ->jalaliDateTime()
                     // ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')

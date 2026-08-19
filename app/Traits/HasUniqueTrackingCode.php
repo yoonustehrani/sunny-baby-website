@@ -10,7 +10,7 @@ trait HasUniqueTrackingCode
     {
         static::created(function(Model $model) {
             $id = (string) $model->getKey();
-            $code = jalali(now(), '%d%m%y') . str($id)->padLeft(3, '0');
+            $code = jalali(now())->format('%d%m%y') . str($id)->padLeft(3, '0');
             $i = 0;
             while (static::where('tracking_code', $code)->exists()) {
                 $n = (string) $i++;

@@ -185,11 +185,11 @@ if (!function_exists('get_initials')) {
     }
 }
 
-if (! function_exists('jalali')) {
-    function jalali(Carbon $date, string $format = '%Y/%m/%d') {
-        return \Morilog\Jalali\Jalalian::forge($date)->format($format);
-    }
-}
+// if (! function_exists('jalali')) {
+//     function jalali(Carbon $date, string $format = '%Y/%m/%d') {
+//         return \Morilog\Jalali\Jalalian::forge($date)->format($format);
+//     }
+// }
 
 function adjustBrightness($hex, $percent) {
     // Remove '#' if present

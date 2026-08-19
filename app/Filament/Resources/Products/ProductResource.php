@@ -20,6 +20,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
 
 class ProductResource extends Resource
 {
@@ -50,6 +51,7 @@ class ProductResource extends Resource
     {
         return [
             'variants' => SubProductsRelationManager::class,
+            ActivitylogRelationManager::class,
         ];
     }
 

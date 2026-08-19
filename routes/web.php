@@ -20,10 +20,6 @@ use App\Models\Product;
 
 Route::get('/', ShowHomeController::class)->name('home');
 
-Route::get('test', function() {
-    return FeatureVariable::whereLabel('دخترانه')->with('products')->get();
-});
-
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
 

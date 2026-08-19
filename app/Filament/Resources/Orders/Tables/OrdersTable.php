@@ -80,12 +80,12 @@ class OrdersTable
                 //     ->sortable()
                 //     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
-                    ->formatStateUsing(fn ($state) => $state ? jalali($state) . ' ' . $state->format('H:i') : '-')
+                    ->jalaliDateTime()
                     ->sortable()
                     ->translateLabel()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->formatStateUsing(fn ($state) => $state ? jalali($state) . ' ' . $state->format('H:i') : '-')
+                    ->jalaliDateTime()
                     ->sortable()
                     ->translateLabel()
                     ->toggleable(isToggledHiddenByDefault: true),
