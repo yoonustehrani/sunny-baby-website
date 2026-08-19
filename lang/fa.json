@@ -201,5 +201,7 @@
     "Hover descriptive tooltip text": "این متن وقتی که روی تصویر هاور بشود نمایش داده می شود.",
     "No file found. Try Uploading a new file to begin with.": "فایلی پیدا نشد. می توانید برای شروع یک فایل جدید آپلود کنید.",
     "Choose Photo": "انتخاب تصویر",
-    "Product :label not found": "محصول :label یافت نشد"
+    "Product :label not found": "محصول :label یافت نشد",
+    "inactive_products_count": "{0} محصول غیرفعالی وجود ندارد|[1,*] :count محصول غیرفعال وجود دارد"
 }
+

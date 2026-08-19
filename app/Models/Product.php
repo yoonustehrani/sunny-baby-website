@@ -22,6 +22,8 @@ class Product extends Model
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity;
 
+    protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
+
     #[Override]
     public function getActivitylogOptions(): LogOptions
     {
@@ -34,8 +36,6 @@ class Product extends Model
             'type' => ProductType::class
         ];
     }
-
-    protected $fillable = ['parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
 
     public static function booted()
     {

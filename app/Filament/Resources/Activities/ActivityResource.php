@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Override;
 use Rmsramos\Activitylog\Resources\Activitylog\ActivitylogResource;
 
@@ -62,13 +63,41 @@ class ActivityResource extends ActivitylogResource
 
                 return $subjectInfo;
             }),
-            parent::getEventColumnComponent(),
-            static::getCauserNameColumnComponent()->url(function ($state, Model $record) {
-                return filament()->getResourceUrl($record::class, 'view', ['record' => $record->id]);
-            }),
+            parent::getEventColumnComponent()
+                ->color(fn (?string $state): string => match ($state) {
+                    'draft'    => 'gray',
+                    'updated'  => 'warning',
+                    'created'  => 'success',
+                    'deleted'  => 'danger',
+                    'restored' => 'info',
+                    'login' => 'success',
+                    'logout' => 'gray',
+                    default    => 'primary',
+                }),
+            static::getCauserNameColumnComponent()
+                ->getStateUsing(function (Model $record) {
+                    /** @var Activity $record */
+                    if ($record->causer_id === null || $record->causer === null) {
+                        return new HtmlString('&mdash;');
+                    }
+
+                    $modelResource = filament()->getModelResource($record->causer::class);
+
+                    if ($modelResource) {
+                        $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
+                        return $modelResource::getModelLabel() . ' > ' . $record->causer->{$attr};
+                    }
+                    
+                    return $record->causer->name ?? new HtmlString('&mdash;');
+                })
+                ->url(function ($state, Model $record) {
+                    return filament()->getResourceUrl($record->causer::class, 'view', ['record' => $record->causer_id]);
+                }),
             static::getPropertiesColumnComponent(),
             static::getCreatedAtColumnComponent(),
-            parent::getLogNameColumnComponent()->toggleable(isToggledHiddenByDefault: true),
+            parent::getLogNameColumnComponent()
+                ->formatStateUsing(fn ($state) => $state ? __('activitylog::action.log_name.' . $state) : '-'),
+            // ->toggleable(isToggledHiddenByDefault: true)
         ])
         ->recordActions([
             ViewAction::make()

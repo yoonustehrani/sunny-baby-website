@@ -13,6 +13,7 @@ use App\Filament\Resources\Products\RelationManagers\SubProductsRelationManager;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Schemas\ProductInfolist;
 use App\Filament\Resources\Products\Tables\ProductsTable;
+use App\Filament\Resources\Products\Widgets\ProductsOverview;
 use App\Models\Product;
 use App\Traits\TranslatableFilamentModelLabels;
 use BackedEnum;
@@ -20,6 +21,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Override;
 use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
 
 class ProductResource extends Resource
@@ -65,6 +67,14 @@ class ProductResource extends Resource
 
             // 'create-variant' => CreateProductVariant::route('/{record}/variants/create'),
             // 'edit-variant' => EditProductVariant::route('/{parent}/variants/{record}/edit'),
+        ];
+    }
+
+    #[Override]
+    public static function getWidgets(): array
+    {
+        return [
+            ProductsOverview::class
         ];
     }
 }

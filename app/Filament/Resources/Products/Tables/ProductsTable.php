@@ -12,6 +12,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class ProductsTable
@@ -90,7 +91,11 @@ class ProductsTable
             ->filters([
                 SelectFilter::make('type')
                     ->translateLabel()
-                    ->options(ProductType::class)
+                    ->options(ProductType::class),
+                TernaryFilter::make('is_active')
+                    ->label('فعال بودن')
+                    ->trueLabel('فعال')
+                    ->falseLabel('غیرفعال')
             ])
             ->recordActions([
                 ViewAction::make(),
