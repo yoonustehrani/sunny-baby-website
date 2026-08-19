@@ -7,6 +7,7 @@ use App\Enums\OrderType;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
@@ -37,6 +38,7 @@ class OrdersTable
                     ->label('شناسه پیگیری')
                     ->searchable(),
                 TextColumn::make('user.phone_number')
+                    ->searchable()
                     ->translateLabel()
                     ->url(fn ($record) => route(
                         'filament.admin.resources.users.view',
@@ -104,8 +106,10 @@ class OrdersTable
                     ->url(fn(Model $record) => route('label.single', ['order' => $record->getKey()]))
                     ->button()
                     ->openUrlInNewTab()
-                    ->hidden(fn(Model $record) => !in_array($record->status, [OrderStatus::PACKAGED, OrderStatus::PROCESSING]))
-                // EditAction::make(),
+                    ->hidden(fn(Model $record) => !in_array($record->status, [OrderStatus::PACKAGED, OrderStatus::PROCESSING])),
+                DeleteAction::make()
+                    ->disabled(fn(Model $record) => $record->type !== OrderType::ADMIN_ORDER)
+                    // EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -130,12 +134,9 @@ class OrdersTable
                                 ->required(),
                         ])
                         ->action(function (Collection $records, array $data): void {
-                            \App\Models\Order::query()
-                                ->whereKey($records->pluck('id')->all())
-                                ->update(['status' => $data['status']]);
-                            // foreach ($records as $order) {
-                            //     $order->update(['status' => $data['status']]);
-                            // }
+                            $records->each(function (Model $record) use($data) {
+                                $record->update(['status' => $data['status']]);
+                            });
                         })
                         // ->requiresConfirmation()
                         ->deselectRecordsAfterCompletion(),

@@ -2,14 +2,14 @@
 
 namespace App\Traits;
 
-use App\Enums\DiscountMethod;
+// use App\Enums\DiscountMethod;
 use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
 
 trait DiscountMethods
 {
     protected function getDiscountAmount(): int
     {
-        return $this->price - $this->discounted_price;
+        return $this->is_discounted ? $this->price - $this->discounted_price : 0;
     }
 
     public function discountAmount(): CastsAttribute

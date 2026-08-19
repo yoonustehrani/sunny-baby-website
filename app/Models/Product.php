@@ -205,6 +205,12 @@ class Product extends Model
         return $this->stock - $this->reserved;
     }
 
+    // TODO replace with real_price
+    public function getUnitPriceAttribute(): int
+    {
+        return $this->is_discounted ? $this->discounted_price : $this->price;
+    }
+
     /**
      * Modify the query used to retrieve models when making all of the models searchable.
      */

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Services\OrderService;
 use App\Traits\HasUniqueTrackingCode;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +22,17 @@ class Order extends Model
 
     public static function booted()
     {
+        self::creating(function(Model $order) {
+            if (! $order->status) {
+                $order->status = OrderStatus::PENDING;
+            }
+        });
+        self::updated(function(Model $order) {
+            if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
+                OrderService::fromRawItems([], $order)->cancelOrderItems();
+                \Log::alert('ran reversing.');
+            }
+        });
         self::deleted(function(Model $order) {
             $order->transactions()->delete();
         });

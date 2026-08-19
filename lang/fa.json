@@ -24,6 +24,7 @@
     "First Name": "نام",
     "Last Name": "نام خانوادگی",
     "Phone Number": "شماره تلفن",
+    "Phone number": "شماره تلفن",
     "Email": "ایمیل",
     "Address": "آدرس",
     "Province": "استان",
@@ -199,5 +200,6 @@
     "Describe the visual content": "محتوای داخل تصویر را برای موتورهای جستجو توصیف کنید.",
     "Hover descriptive tooltip text": "این متن وقتی که روی تصویر هاور بشود نمایش داده می شود.",
     "No file found. Try Uploading a new file to begin with.": "فایلی پیدا نشد. می توانید برای شروع یک فایل جدید آپلود کنید.",
-    "Choose Photo": "انتخاب تصویر"
+    "Choose Photo": "انتخاب تصویر",
+    "Product :label not found": "محصول :label یافت نشد"
 }
