@@ -9,10 +9,12 @@ use App\Services\PaymentService;
 use App\Services\Shipping\Carrier;
 use App\Services\SMSService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Facades\CauserResolver;
 
 if (! function_exists('farsi_numbers')) {
     function farsi_numbers(int|string $number) {
@@ -241,5 +243,18 @@ if (! function_exists('throwRelationshipTypeError')) {
     function throwRelationshipTypeError(string $relationName, string $recordClassName): never
     {
         throw new Exception($relationName . " on class " . $recordClassName . " must be either of type MorphOne or Morphmany");
+    }
+}
+
+if (! function_exists('activity_log_causer_block')) {
+    function activity_log_causer_block(Model $causer, callable $callback)
+    {
+        $previousCauser = CauserResolver::resolve();
+        try {
+            CauserResolver::setCauser($causer);
+            $callback();
+        } finally {
+            CauserResolver::setCauser($previousCauser);
+        }
     }
 }

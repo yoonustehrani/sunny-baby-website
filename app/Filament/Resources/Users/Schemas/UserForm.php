@@ -6,6 +6,8 @@ use App\Enums\UserRoleType;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
 
@@ -15,20 +17,13 @@ class UserForm
     {
         return $schema
             ->components([
-                TextInput::make('name')->translateLabel(),
+                TextInput::make('name')->translateLabel()->required(),
                 TextInput::make('phone_number')
                     ->label(__('Phone Number'))
                     ->tel()
                     ->required(),
                 // DateTimePicker::make('phone_number_verified_at'),
-                TextInput::make('email')
-                    ->label('Email')
-                    ->translateLabel()
-                    ->email(),
-                // DateTimePicker::make('email_verified_at'),
-                TextInput::make('password')
-                    ->translateLabel()
-                    ->password(),
+
                 TextInput::make('credit')
                     ->translateLabel()
                     ->required()
@@ -36,11 +31,31 @@ class UserForm
                     ->stripCharacters(',')
                     // ->numeric()
                     ->default(0),
+
                 Select::make('role_type')
                     ->translateLabel()
                     ->options(UserRoleType::class)
                     ->default('CU')
-                    ->required(),
+                    ->required()    
+                    ->reactive(),
+
+                Section::make([
+                    TextInput::make('email')
+                    ->label('Email')
+                    ->translateLabel()
+                    ->email()
+                    ->required()
+                    ->autocomplete(false),
+                    // DateTimePicker::make('email_verified_at'),
+                    TextInput::make('password')
+                        ->translateLabel()
+                        ->password()
+                        ->required()
+                        ->autocomplete(false),
+                ])
+                ->columnSpanFull()
+                ->columns(2)
+                ->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)->reactive()
             ]);
     }
 }

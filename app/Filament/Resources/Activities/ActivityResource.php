@@ -30,6 +30,12 @@ class ActivityResource extends ActivitylogResource
     }
 
     #[Override]
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public static function table(Table $table): Table
     {
         return parent::table($table)->columns([

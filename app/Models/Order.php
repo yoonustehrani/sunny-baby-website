@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\HasAttributeKeyLabels;
 use App\Services\OrderService;
 use App\Traits\HasUniqueTrackingCode;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,7 +16,7 @@ use Override;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-class Order extends Model
+class Order extends Model implements HasAttributeKeyLabels
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
     use HasFactory, SoftDeletes, HasUniqueTrackingCode, LogsActivity;
@@ -27,6 +28,13 @@ class Order extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logAll()->logExcept(['updated_at'])->logOnlyDirty();
+    }
+
+    public function getAttributeKeyLabels(): array
+    {
+        return [
+            'status' => 'وضعیت'
+        ];
     }
 
     public static function booted()

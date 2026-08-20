@@ -115,12 +115,18 @@ class OrderService
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->newItems))->lockForUpdate()->get();
             $this->checkQuantity();
-            foreach ($products as $product) {
-                $product->increment('reserved', $this->newItems[$product->getKey()]);
+            $previousCauser = CauserResolver::resolve();
+            try {
+                CauserResolver::setCauser($this->order);
+                foreach ($products as $product) {
+                    $product->increment('reserved', $this->newItems[$product->getKey()]);
+                }
+                $this->order->fill($this->getOrderState());
+                $this->order->save();
+                $this->order->items()->saveMany($this->getOrderItemsCollection());
+            } finally {
+                CauserResolver::setCauser($previousCauser);
             }
-            $this->order->fill($this->getOrderState());
-            $this->order->save();
-            $this->order->items()->saveMany($this->getOrderItemsCollection());
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

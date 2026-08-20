@@ -14,6 +14,8 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\CheckboxColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -133,17 +135,52 @@ class OrdersTable
                         ->deselectRecordsAfterCompletion(),
                     BulkAction::make('changeStatus')
                         ->label('تغییر وضعیت گروهی')
-                        // ->icon('heroicon-s-switch-horizontal')
-                        ->schema([
-                            Select::make('status')
-                                ->label('وضعیت جدید')
-                                ->options(OrderStatus::class)
-                                ->required(),
+                        ->schema(fn(Collection $records) => [
+                            Grid::make(2)->schema([
+                                Select::make('status')
+                                    ->label('وضعیت جدید')
+                                    ->belowContent('وضعیت فعلی' . ': ' . $records->first()?->status->getLabel())
+                                    ->options(function () use($records) {
+                                        $currentStatus = $records->first()?->status;
+
+                                        $statusOptions = match ($currentStatus) {
+                                            OrderStatus::PENDING => [ OrderStatus::PROCESSING, OrderStatus::CANCELLED],
+                                            OrderStatus::SUSPENDED => [OrderStatus::PROCESSING],
+                                            OrderStatus::PROCESSING => [
+                                                OrderStatus::PACKAGED,
+                                                OrderStatus::SHIPPED,
+                                                OrderStatus::RETURNED,
+                                            ],
+                                            OrderStatus::PACKAGED => [OrderStatus::SHIPPED],
+                                            OrderStatus::CANCELLED => [],
+                                            default => null
+                                        };
+                                        
+                                        return is_null($statusOptions)
+                                            ? OrderStatus::class
+                                            : collect($statusOptions)->mapWithKeys(fn(OrderStatus $x) => [$x->value => $x->getLabel()]);
+                                    })
+                                    ->required()
+                            ])
                         ])
                         ->action(function (Collection $records, array $data): void {
+                            if ($records->pluck('status')->unique()->count() > 1) {
+                                Notification::make()
+                                    ->title('امکان تغییر وضعیت وجود ندارد')
+                                    ->body('تمامی موارد انتخاب شده باید دارای وضعیت یکسان باشند.')
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
                             $records->each(function (Model $record) use($data) {
                                 $record->update(['status' => $data['status']]);
                             });
+                            Notification::make()
+                                ->title('تغییر وضعیت انجام شد')
+                                ->body($records->count() . ' ' . 'محصول به "'. $data['status']->getTitleFa() . '" تغییر وضعیت داده شد')
+                                ->success()
+                                ->send();
                         })
                         // ->requiresConfirmation()
                         ->deselectRecordsAfterCompletion(),
