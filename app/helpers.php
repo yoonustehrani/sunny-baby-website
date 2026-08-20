@@ -258,3 +258,11 @@ if (! function_exists('activity_log_causer_block')) {
         }
     }
 }
+
+if (! function_exists('get_payment_gateways')) {
+    function get_payment_gateways() {
+        return collect(\App\Facades\Payment::getGateways())->mapWithKeys(fn($class) => [
+            $class => \App\Facades\Payment::getGateway($class)
+        ])->toArray();
+    }
+}

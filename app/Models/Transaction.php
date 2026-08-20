@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TransactionStatus;
+use App\Facades\Payment;
 use App\Services\Payment\PaymentGateway;
 use App\Services\PaymentService;
 use App\Traits\HasMetaProperty;
@@ -36,7 +37,7 @@ class Transaction extends Model
 
     public function getMethod(): PaymentGateway
     {
-        return (new PaymentService($this->method))->getGateway();
+        return Payment::getGateway($this->method);
     }
 
     public function markAsPaid()

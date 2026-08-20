@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Services\Payment;
+namespace App\Services\Payment\Gateways;
 
 use App\Enums\TransactionStatus;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Payment\PaymentGateway;
 use ZarinPal\Sdk\Options;
 use ZarinPal\Sdk\ZarinPal;
 use ZarinPal\Sdk\ClientBuilder;
@@ -17,6 +18,7 @@ use ZarinPal\Sdk\HttpClient\Exception\ResponseException;
 class ZarinpalGateway extends PaymentGateway
 {
     public string $name = 'زرین پال';
+    public string $description = 'پرداخت آنلاین از طریق درگاه پرداخت';
     public string $logo_url = 'images/logo/zarinpal-logo.svg'; 
     
     public function getPaymentLib()

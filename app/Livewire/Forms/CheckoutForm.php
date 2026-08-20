@@ -41,6 +41,9 @@ class CheckoutForm extends Form
     public ?string $carrier_class = null;
 
     #[Session]
+    public ?string $payment_gateway = null;
+
+    #[Session]
     public ?Collection $discounts;
 
     #[Session]
@@ -83,8 +86,8 @@ class CheckoutForm extends Form
                             return true;
                             break;
                     }
-                    
-                })]
+                })],
+                'payment_gateway' => 'required'
             ]
         );
     }

@@ -117,15 +117,15 @@ class ShowCheckout extends Component
                 $shipment_cost = $this->form->carrier_class ? 
                     get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate()
                     : null;
-                if ($shipment_cost) {
-                    $shipment = new Shipment([
-                        'address_id' => $address->id,
-                        'carrier_class' => $this->form->carrier_class,
-                        'cost' => $shipment_cost
-                    ]);
-                }
+                $shipment = $order?->shipment ?: new Shipment();
+                $shipment->fill([
+                    'address_id' => $address->id,
+                    'carrier_class' => $this->form->carrier_class,
+                    'cost' => $shipment_cost
+                ]);
             }
 
+            $orderService->setOrderNotes($this->form->note);
             // Saving the order (+ items and shipment)
             $order = $orderService->save($user, $shipment);
 
@@ -134,7 +134,7 @@ class ShowCheckout extends Component
 
             try {
                 // Redirecting to payment service
-                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => 'zp']);
+                return $this->redirectRoute('orders.pay', ['order' => $order]);
             } catch (\Throwable $th) {
                 return $this->redirectRoute('user-account.orders');
             }
@@ -253,6 +253,10 @@ class ShowCheckout extends Component
         return view('livewire.show-checkout', $data)
             ->with('address_required', $this->form->isAddressRequired())
             ->with('total_weight', $this->getOrderTotalWeight())
+            ->with(
+                'payment_gateways',
+                get_payment_gateways()
+            )
             ->title(__('Check out'));
     }
 }

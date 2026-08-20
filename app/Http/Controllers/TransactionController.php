@@ -6,7 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
-use App\Services\Payment\ZarinpalGateway;
+use App\Services\Payment\Gateways\ZarinpalGateway;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

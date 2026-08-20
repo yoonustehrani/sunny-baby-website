@@ -32,7 +32,7 @@ class TransactionResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return TransactionsTable::configure($table);
+        return TransactionsTable::configure($table)->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array

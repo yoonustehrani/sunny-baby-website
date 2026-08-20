@@ -19,7 +19,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Orders\RelationManagers;
-use Filament\Resources\RelationManagers\RelationManager;
 
 class OrderResource extends Resource
 {
@@ -41,13 +40,14 @@ class OrderResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return OrdersTable::configure($table);
+        return OrdersTable::configure($table)->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ItemsRelationManager::class
+            'items' => RelationManagers\ItemsRelationManager::class,
+            'transactions' => RelationManagers\TransactionsRelationManager::class
         ];
     }
 

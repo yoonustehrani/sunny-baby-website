@@ -258,11 +258,30 @@
                             @endif
                         @endif
                         <div class="wd-check-payment">
-                            <div class="fieldset-radio mb_20">
-                                <input type="radio" name="payment" id="bank" class="tf-check" checked>
-                                <label for="bank">درگاه پرداخت زرین پال</label>
+                            <div class="tw:font-bold tw:text-lg tw:mb-6">انتخاب شیوه پرداخت</div>
+                            <x-error name='form.payment_gateway'/>
+                            <div class="tw:grid tw:grid-cols-1 tw:gap-8 tw:mb-6">
+                                @foreach ($payment_gateways as $key => $gateway)
+                                    <label for="{{ str_replace('\\', '-', $key) }}" wire:key='{{ $key }}' class="fieldset-radio tw:items-center! tw:justify-between!">
+                                        <div class="tw:flex tw:flex-col tw:gap-2">
+                                            <div class="tw:flex tw:gap-2 tw:items-center">
+                                                <input type="radio" value="{{ $key }}" wire:model='form.payment_gateway' name='payment_gateway' id="{{ str_replace('\\', '-', $key) }}" class="tf-check">
+                                                <p class="tw:text-lg tw:font-bold">
+                                                    <span>{{ $gateway->getName() }}</span>
+                                                </p>
+                                            </div>
+                                            @if ($gateway->getDescription())
+                                                <p class="tw:text-sm tw:font-normal tw:w-full tw:text-gray-500">{{ $gateway->getDescription() }}</p>
+                                            @endif
+                                        </div>
+                                        @if ($gateway->getLogoUrl())
+                                            <img src="{{ asset($gateway->getLogoUrl()) }}" class="tw:h-8 tw:w-auto">
+                                        @endif
+                                    </label>
+                                @endforeach
                             </div>
-                            <p class="text_black-2 mb_20">اطلاعات شخصی شما برای پردازش سفارش، پشتیبانی از تجربه شما در این وبسایت و سایر اهداف شرح داده شده در <a href="terms-conditions.html" class="text-decoration-underline">سیاست حفظ حریم خصوصی</a> ما استفاده خواهد شد.</p>
+                            <hr class="tw:border-gray-400/80">
+                            <p class="text_black-2 tw:text-sm mb_20">اطلاعات شخصی شما برای پردازش سفارش، پشتیبانی از تجربه شما در این وبسایت و سایر اهداف شرح داده شده در <a href="terms-conditions.html" class="text-decoration-underline">سیاست حفظ حریم خصوصی</a> ما استفاده خواهد شد.</p>
                             {{-- <p class="text_black-2 mb_20">Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our <a href="privacy-policy.html" class="text-decoration-underline">privacy policy</a>.</p> --}}
                             {{-- <div class="box-checkbox fieldset-radio mb_20">
                                 <input type="checkbox" id="check-agree" class="tf-check">

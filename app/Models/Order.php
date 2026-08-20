@@ -21,7 +21,7 @@ class Order extends Model implements HasAttributeKeyLabels
     /** @use HasFactory<\Database\Factories\OrderFactory> */
     use HasFactory, SoftDeletes, HasUniqueTrackingCode, LogsActivity;
 
-    protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type'];
+    protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type', 'notes'];
     protected $appends = ['is_mutable'];
 
     #[Override]
@@ -49,9 +49,9 @@ class Order extends Model implements HasAttributeKeyLabels
                 OrderService::fromRawItems([], $order)->cancelOrderItems();
             }
         });
-        self::deleted(function(Model $order) {
-            $order->transactions()->delete();
-        });
+        // self::deleted(function(Model $order) {
+        //     $order->transactions()->delete();
+        // });
     }
 
     public function casts(): array

@@ -31,7 +31,7 @@
                         </td>
                         <td>
                             @if ($order->status == \App\Enums\OrderStatus::PENDING)
-                                <a href="{{ route('orders.pay', ['order' => $order->getKey(), 'gateway' => 'zp']) }}" class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
+                                <a href="{{ route('orders.pay', ['order' => $order->getKey()]) }}" class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
                                     <span>پرداخت</span>
                                 </a>
                                 <br>

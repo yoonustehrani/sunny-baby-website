@@ -1,9 +1,16 @@
 <tr class="tf-cart-item file-delete">
     <td class="tf-cart-item_product">
+        @php
+            $item = $product->parent_id ? $product->parent : $product;
+            $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+            if(!$image && $product->parent_id) {
+                $image = $item->cover_images->first();
+            }
+        @endphp
         <a href="{{ $url }}" class="img-box tw:ml-3">
-            @isset($product->main_image)
-                <img class="lazyload" data-src="{{ asset($product->main_image->url) }}" src="{{ asset($product->main_image->thumbnail_url) }}" alt="">
-            @endisset
+            @if($image?->file)
+                <img class="lazyload" data-src="{{ asset($image->file->url) }}" src="{{ asset($image->file->thumbnail_url) }}" alt="">
+            @endif
         </a>
         <div class="cart-info">
             <a href="{{ $url }}" class="cart-title link">{{ $title }}</a>

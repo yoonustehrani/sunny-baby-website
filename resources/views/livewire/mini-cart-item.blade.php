@@ -1,11 +1,14 @@
 <div class="tf-mini-cart-item">
     @php
         $item = $product->parent_id ? $product->parent : $product;
-        $image = $product->cover_images->count() > 0 ? $product->cover_images[0] : $product->cover_image;
+        $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+        if(!$image && $product->parent_id) {
+            $image = $item->cover_images->first();
+        }
     @endphp
     <div class="tf-mini-cart-image">
         <a href="{{ route('products.show', ['slug' => $item->slug]) }}">
-            @if($image)
+            @if($image?->file)
                 <img class="lazyload" data-src="{{ asset($image->file->url) }}" src="{{ asset($image->file->thumbnail_url) }}" alt="">
             @endif
         </a>

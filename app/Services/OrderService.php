@@ -75,6 +75,11 @@ class OrderService
         return new self()->fresh($rawOrderItems, $order);
     }
 
+    public function setOrderNotes(string $notes)
+    {
+        $this->order->notes = $notes;
+    }
+
     public function checkQuantity()
     {
         $products = $this->getItemsAsProduct();
@@ -178,13 +183,14 @@ class OrderService
             $this->checkQuantity();
             $this->order->fill($this->getOrderState());
             if ($shipment) {
+                $cost = $shipment->cost ?: 0;
                 $this->order->fill([
-                    'total' => $this->order->total + $shipment->cost,
-                    'shipping_total' => $shipment->cost,
+                    'total' => $this->order->total + $cost,
+                    'shipping_total' => $cost,
                 ]);
             }
             $order = $user->orders()->save($this->order);
-            activity_log_causer_block($this->order, function() use($products, $shipment, $order) {
+            activity_log_causer_block($order, function() use($products, $shipment, $order) {
                 foreach ($products as $product) {
                     $product->increment('reserved', $this->newItems[$product->getKey()]);
                 }

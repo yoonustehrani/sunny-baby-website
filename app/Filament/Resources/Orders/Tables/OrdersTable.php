@@ -41,6 +41,7 @@ class OrdersTable
                     ->searchable(),
                 TextColumn::make('user.phone_number')
                     ->searchable()
+                    ->label('Customer')
                     ->translateLabel()
                     ->url(fn ($record) => route(
                         'filament.admin.resources.users.view',

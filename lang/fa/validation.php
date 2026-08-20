@@ -208,8 +208,8 @@ return [
         'image' => 'تصویر',
         'brand_name' => 'نام برند',
         'support_phone_number' => 'شماره تلفن پشتیبانی',
-        'image' => 'تصویر',
-        'discount_code' => 'کد تخفیف'
+        'discount_code' => 'کد تخفیف',
+        'payment_gateway' => 'شیوه پرداخت'
     ],
 
 ];

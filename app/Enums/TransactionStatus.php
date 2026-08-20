@@ -16,15 +16,19 @@ enum TransactionStatus: int implements HasLabel, HasColor
     #[TitleFa('در انتظار پرداخت')]
     case PENDING = 0;
 
+    #[BadgeColor('info')]
+    #[TitleFa('در انتظار تایید')]
+    case AWAITING_CONFIRMATION = 1;
+
     #[BadgeColor('success')]
     #[TitleFa('پرداخت موفق')]
-    case PAID = 1;
+    case PAID = 2;
 
     #[BadgeColor('danger')]
     #[TitleFa('خطا در پرداخت')]
-    case ERROR = 2;
+    case ERROR = 3;
 
     #[BadgeColor('gray')]
     #[TitleFa('لغو شده')]
-    case CANCELLED = 3;
+    case CANCELLED = 4;
 }

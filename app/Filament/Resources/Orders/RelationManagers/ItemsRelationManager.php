@@ -12,7 +12,9 @@ use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +28,12 @@ class ItemsRelationManager extends RelationManager
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return 'آیتم های سفارش';
+    }
+
+    #[Override]
+    public static function getTabComponent(Model $ownerRecord, string $pageClass): Tab
+    {
+        return parent::getTabComponent($ownerRecord, $pageClass)->icon(Heroicon::ListBullet);
     }
 
     public function form(Schema $schema): Schema
@@ -43,7 +51,13 @@ class ItemsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('id')
             ->columns([
-                TextColumn::make('product.title')->label('Product')->translateLabel(),
+                TextColumn::make('product.title')
+                    ->label('Product')
+                    ->translateLabel()
+                    ->url(fn ($record) => route(
+                        'filament.admin.resources.products.view',
+                        $record->product_id
+                    )),
                     // ->getStateUsing(fn(Model $record) => $record->product->parent_id ? $record->product->parent->title . ' | ' . $record->product->variant_title: $record->product->title),
                 TextColumn::make('unit_price')
                     ->translateLabel()
@@ -59,7 +73,7 @@ class ItemsRelationManager extends RelationManager
                     ->translateLabel()
                     ->html()
                     ->alignCenter()
-                    ->formatStateUsing(fn ($state) => $state ? jalali($state) . "<br>" . $state->format('H:i:s') : '-')
+                    ->jalaliDateTime()
             ])
             // ->filters([
             //     //

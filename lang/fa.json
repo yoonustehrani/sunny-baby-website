@@ -203,6 +203,7 @@
     "Choose Photo": "انتخاب تصویر",
     "Product :label not found": "محصول :label یافت نشد",
     "inactive_products_count": "{0} محصول غیرفعالی وجود ندارد|[1,*] :count محصول غیرفعال وجود دارد",
-    "Product :title was not found": "محصول :title از فروشگاه حذف شده است."
+    "Product :title was not found": "محصول :title از فروشگاه حذف شده است.",
+    "Customer": "مشتری"
 }
 

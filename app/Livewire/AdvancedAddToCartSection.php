@@ -4,11 +4,7 @@ namespace App\Livewire;
 
 use App\Facades\Cart;
 use App\Models\Product;
-use App\Models\ProductFeature;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Log;
-use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class AdvancedAddToCartSection extends Component
@@ -26,7 +22,7 @@ class AdvancedAddToCartSection extends Component
     {
         if ($this->product->isVariable()) {
             $keys = [];
-            $this->product->features->pluck('feature_id')->values()->each(function($id) use(&$keys) {
+            $this->product->features()->forVariants()->pluck('feature_id')->values()->each(function($id) use(&$keys) {
                 $keys[$id] = null;
             });
             $this->selectedOptions = $keys;
@@ -43,8 +39,8 @@ class AdvancedAddToCartSection extends Component
     {
         $variant = $this->product->variants->first(function ($variant) {
             $variantOptions = $variant->variables->pluck('id', 'feature_id')->toArray();
-
-            foreach ($this->selectedOptions as $attrId => $optionId) {
+            $selectedOptions = array_map('intVal', $this->selectedOptions);
+            foreach ($selectedOptions as $attrId => $optionId) {
                 if (!isset($variantOptions[$attrId]) || $variantOptions[$attrId] != $optionId) {
                     return false;
                 }
