@@ -148,6 +148,11 @@ class CartService
         $this->saveCartToSession();
     }
 
+    public function isAffiliate()
+    {
+        return $this->is_affiliate;
+    }
+
     public function toArray(): array
     {
         return [

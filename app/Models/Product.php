@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductType;
+use App\HasAttributeKeyLabels;
 use App\Traits\DiscountMethods;
 use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
@@ -17,7 +18,7 @@ use Spatie\Activitylog\LogOptions;
 use Override;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-class Product extends Model
+class Product extends Model implements HasAttributeKeyLabels
 {
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity;
@@ -48,6 +49,14 @@ class Product extends Model
                 $product->slug = null;
             }
         });
+    }
+
+    #[Override]
+    public function getAttributeKeyLabels(): array
+    {
+        return [
+            'reserved' => 'موجودی رزرو شده'
+        ];
     }
 
     public function features()

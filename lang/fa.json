@@ -202,6 +202,7 @@
     "No file found. Try Uploading a new file to begin with.": "فایلی پیدا نشد. می توانید برای شروع یک فایل جدید آپلود کنید.",
     "Choose Photo": "انتخاب تصویر",
     "Product :label not found": "محصول :label یافت نشد",
-    "inactive_products_count": "{0} محصول غیرفعالی وجود ندارد|[1,*] :count محصول غیرفعال وجود دارد"
+    "inactive_products_count": "{0} محصول غیرفعالی وجود ندارد|[1,*] :count محصول غیرفعال وجود دارد",
+    "Product :title was not found": "محصول :title از فروشگاه حذف شده است."
 }
 

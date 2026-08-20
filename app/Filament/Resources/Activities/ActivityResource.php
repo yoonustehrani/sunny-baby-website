@@ -97,7 +97,10 @@ class ActivityResource extends ActivitylogResource
                     return $record->causer->name ?? new HtmlString('&mdash;');
                 })
                 ->url(function ($state, Model $record) {
-                    return filament()->getResourceUrl($record->causer::class, 'view', ['record' => $record->causer_id]);
+                    if ($record->causer) {
+                        return filament()->getResourceUrl($record->causer::class, 'view', ['record' => $record->causer_id]);
+                    }
+                    return false;
                 }),
             static::getPropertiesColumnComponent(),
             static::getCreatedAtColumnComponent(),

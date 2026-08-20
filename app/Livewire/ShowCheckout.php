@@ -7,6 +7,7 @@ use App\Enums\DiscountMethod;
 use App\Enums\DiscountTargetType;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Exceptions\ProductStockUnavailable;
 use App\Facades\Cart;
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
@@ -16,9 +17,12 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Services\CartService;
+use App\Services\OrderService;
 use App\Traits\CheckoutFormControllers;
 use App\Traits\LivewireAlerts;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -78,109 +82,78 @@ class ShowCheckout extends Component
             $this->alert("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید", 'error');
             return;
         }
+
+        $user = Auth::user() ?: User::firstOrCreate(
+            ['phone_number' => $this->form->phone],
+            ['name' => $this->form->fullname]
+        );
+
+        // Registering Order
         try {
-            DB::beginTransaction();
-            $cart_items = Cart::toArray()['items'];
-            $products = Product::whereIn('id', array_keys($cart_items))->lockForUpdate()->get();
-            foreach ($products as $product) {
-                if ($product->available_stock < $cart_items[$product->getKey()]) {
-                    $title = $product->title ?: $product->parent->title;
-                    $action = 'کسر';
-                    if ($product->available_stock == 0) {
-                        Cart::remove($product->getKey());
-                        $action = 'حذف';
-                    } else {
-                        Cart::update($product->getKey(), $product->available_stock);
+            $cart = CartService::getInstance();
+            $order = isset($this->form->mutable_order_id) && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER
+                ? Order::findOrFail($this->form->mutable_order_id)
+                : null;
+
+            $orderService = OrderService::fromCart($cart, $order);
+            $orderService->checkQuantity();
+
+
+            switch ($this->form->checkout_type) {
+                case CheckoutType::MUTABLE_ORDER:
+                    $orderService->makeOrderMutable();
+                    break;
+                case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                    if ($this->form->finalize) {
+                        $order->mutable_until = now();
                     }
-                    $this->alert("محصول ". $title . " موجودی کافی ندارد. از سبد شما $action شد.", 'error');
-                    return;
-                }
-                $product->increment('reserved', $cart_items[$product->getKey()]);
+                    break;
             }
 
-            $data = $this->getCheckoutData();
-
-            $user = Auth::user() ?: User::firstOrCreate(
-                ['phone_number' => $this->form->phone]
-            );
-
-            if (! $user->name) {
-                $user->name = $this->form->fullname;
-                $user->save();
-            }
-
-            if (isset($this->form->mutable_order_id) && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-                /**
-                 * Altering previous order
-                 */
-                $order = $user->orders()->find($this->form->mutable_order_id);
-                $order->status = OrderStatus::PENDING;
-                $order->subtotal += $data['cart_total'];
-                $order->total_discount += $data['total_discount'];
-                $order->total += $data['total'];
-                /**
-                 * Finializing the order
-                 */
-                if ($this->form->finalize) {
-                    $order->mutable_until = now();
-                }
-                $order->save();
-            } else {
-                /**
-                 * Creating a new order
-                 */
-                $order = $user->orders()->save(new Order([
-                    'subtotal' => $data['cart_total'],
-                    'total_discount' => $data['total_discount'],
-                    'total' => $data['total'],
-                    'total_weight' => $this->getOrderTotalWeight(),
-                    'shipping_total' => $data['shipping_total'],
-                    'status' => OrderStatus::PENDING,
-                    'mutable_until' => $this->form->checkout_type == CheckoutType::MUTABLE_ORDER ? now()->addWeek()->setHour(0)->setMinute(0) : null,
-                    'type' => OrderType::CUSTOMER_ORDER
-                ]));
-            }
-
-            /**
-             * Adding items to order
-             */
-            $order_items = Cart::all()->map(fn($item) => new OrderItem([
-                'product_id' => $item['product']->id,
-                'quantity' => $item['quantity'],
-                'unit_price' => $item['product']->price,
-                'unit_discount' => $item['product']->is_discounted ? $item['product']->discount_amount : 0
-            ]));
-            $order->items()->saveMany($order_items);
-
-            /**
-             * Saving address if necessary
-             */
-            if (isset($data['shipping_total']) && $this->form->isAddressRequired()) {
+            // Setting Shipment
+            $shipment = null;
+            if ($this->form->isAddressRequired()) {
                 $address = $user->addresses()->save($this->form->getAddress());
-                $order->shipment()->save(new Shipment([
-                    'address_id' => $address->id,
-                    'carrier_class' => $this->form->carrier_class,
-                    'cost' => $data['shipping_total']
-                ]));
+                $shipment_cost = $this->form->carrier_class ? 
+                    get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate()
+                    : null;
+                if ($shipment_cost) {
+                    $shipment = new Shipment([
+                        'address_id' => $address->id,
+                        'carrier_class' => $this->form->carrier_class,
+                        'cost' => $shipment_cost
+                    ]);
+                }
             }
 
-            DB::commit();
+            // Saving the order (+ items and shipment)
+            $order = $orderService->save($user, $shipment);
+
+            // Resetting the form
             $this->form->reset();
-            Cart::clear();
 
             try {
-                /**
-                 * Redirecting to payment service
-                 */
-                $this->redirectRoute('orders.pay', ['order' => $order->getKey(), 'gateway' => 'zp']);
+                // Redirecting to payment service
+                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => 'zp']);
             } catch (\Throwable $th) {
-                $this->redirectRoute('user-account.orders');
+                return $this->redirectRoute('user-account.orders');
             }
-
+        } catch(ProductStockUnavailable $th) {
+            $product = $th->product;
+            $action = 'کسر';
+            if ($product->available_stock == 0) {
+                Cart::remove($product->getKey());
+                $action = 'حذف';
+            } else {
+                Cart::update($product->getKey(), $product->available_stock);
+            }
+            $this->alert($th->getMessage() . '. ' . "از سبد شما $action شد.", 'error');
+        } catch(ModelNotFoundException $th) {
+            $this->alert($th->getMessage());
         } catch (\Throwable $th) {
-            DB::rollBack();
-            Log::error($th->getMessage());
-            $this->alert('خطای سرور', 'error');
+            throw $th;
+            // Log::error($th->getMessage());
+            // $this->alert('خطای سرور', 'error');
         }
     }
 

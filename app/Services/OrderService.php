@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use App\Exceptions\ProductStockUnavailable;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Shipment;
+use App\Models\User;
+use Error;
+use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection as SupportCollection;
@@ -18,6 +23,7 @@ class OrderService
     protected Order $order;
     protected array $items = [];
     protected array $newItems = [];
+    protected CartService $cart;
     /**
      * Create a new class instance.
      */
@@ -30,30 +36,43 @@ class OrderService
         // }
     }
 
+    public function refreshCart(?Order $order = null)
+    {
+        if (! $this->cart) {
+            throw new Exception('Cart was not passed to OrderService');
+        }
+        return $this->fresh($this->cart->toArray()['items'], $this->order);
+    }
+
+    public function fresh(array $rawOrderItems, ?Order $order = null)
+    {
+        if ($order) {
+            $this->order = $order;
+            $this->items = $order->items()->get()->pluck('quantity', 'product_id')->toArray();
+        } else {
+            $this->order = new Order();
+        }
+
+        foreach ($rawOrderItems as $key => $value) {
+            $this->items[$key] = $value;
+        }
+
+        $this->newItems = $rawOrderItems;
+
+        return $this;
+    }
+
     public static function fromCart(CartService $cart, ?Order $order = null)
     {
-        // new self(
-        //     $cart->items
-        // );
+        $class = self::fromRawItems($cart->toArray()['items'], $order);
+        $class->cart = $cart;
+        $class->order->type = $cart->isAffiliate() ? OrderType::AFFILIATE_ORDER : OrderType::CUSTOMER_ORDER;
+        return $class;
     }
 
     public static function fromRawItems(array $rawOrderItems, ?Order $order = null)
     {
-        $class = new self();
-        if ($order) {
-            $class->order = $order;
-            $class->items = $order->items()->get()->pluck('quantity', 'product_id')->toArray();
-        } else {
-            $order = new Order();   
-        }
-
-        foreach ($rawOrderItems as $key => $value) {
-            $class->items[$key] = $value;
-        }
-
-        $class->newItems = $rawOrderItems;
-
-        return $class;
+        return new self()->fresh($rawOrderItems, $order);
     }
 
     public function checkQuantity()
@@ -62,9 +81,10 @@ class OrderService
         foreach ($this->newItems as $id => $quantity) {
             $p = $products->firstWhere('id', $id);
             if (! $p) {
-                throw (new ModelNotFoundException)->setModel(
+                $exception = (new ModelNotFoundException)->setModel(
                     Product::class, array_diff([$id], array_keys($this->items))
                 );
+                
             }
             if ($p->available_stock < $quantity) {
                 throw new ProductStockUnavailable($p);
@@ -73,9 +93,32 @@ class OrderService
         return $this;
     }
 
+    public function getUnavailableNewItems(): Collection
+    {
+        $products = $this->getNewItemsAsProduct();
+        $filtered = [];
+        foreach ($this->newItems as $id => $quantity) {
+            $p = $products->firstWhere('id', $id);
+            if (! $p) {
+                throw (new ModelNotFoundException)->setModel(
+                    Product::class, array_diff([$id], array_keys($this->items))
+                );
+            }
+            if ($p->available_stock < $quantity) {
+                $filtered[] = $p->id;
+            }
+        }
+        return $products->filter(fn($x) => in_array($x->id, $filtered));
+    }
+
     public function getItemsAsProduct(): Collection
     {
         return Product::whereIn('id', array_keys($this->items))->get();
+    }
+
+    public function getNewItemsAsProduct(): Collection
+    {
+        return Product::whereIn('id', array_keys($this->newItems))->get();
     }
 
     public function getOrderItemsCollection()
@@ -106,28 +149,55 @@ class OrderService
             'shipping_total' => $shipping_total,
             'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() + $shipping_total,
             'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
+            'status' => OrderStatus::PENDING
         ];
     }
 
-    public function save()
+    public function markOrderAsFinalized()
+    {
+        if ($this->order->mutable_until) {
+            $this->order->mutable_until = now();
+        }
+        return $this;
+    }
+
+    public function makeOrderMutable()
+    {
+        if ($this->order->mutable_until) {
+            throw new Error('The order is already mutable');
+        }
+        $this->order->mutable_until = now()->addWeek()->setHour(0)->setMinute(0);
+        return $this;
+    }
+
+    public function save(User $user, ?Shipment $shipment = null): Order
     {
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->newItems))->lockForUpdate()->get();
             $this->checkQuantity();
-            $previousCauser = CauserResolver::resolve();
-            try {
-                CauserResolver::setCauser($this->order);
+            $this->order->fill($this->getOrderState());
+            if ($shipment) {
+                $this->order->fill([
+                    'total' => $this->order->total + $shipment->cost,
+                    'shipping_total' => $shipment->cost,
+                ]);
+            }
+            $order = $user->orders()->save($this->order);
+            activity_log_causer_block($this->order, function() use($products, $shipment, $order) {
                 foreach ($products as $product) {
                     $product->increment('reserved', $this->newItems[$product->getKey()]);
                 }
-                $this->order->fill($this->getOrderState());
-                $this->order->save();
-                $this->order->items()->saveMany($this->getOrderItemsCollection());
-            } finally {
-                CauserResolver::setCauser($previousCauser);
-            }
+                if ($shipment) {
+                    $order->shipment()->save($shipment);
+                }
+                $order->items()->saveMany($this->getOrderItemsCollection());
+            });
             DB::commit();
+            if ($this->cart) {
+                $this->cart->clear();
+            }
+            return $order;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
@@ -139,15 +209,11 @@ class OrderService
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->items))->lockForUpdate()->get();
-            $previousCauser = CauserResolver::resolve();
-            try {
-                CauserResolver::setCauser($this->order);
+            activity_log_causer_block($this->order, function() use($products) {
                 foreach ($products as $product) {
                     $product->decrement('reserved', $this->items[$product->getKey()]);
                 }
-            } finally {
-                CauserResolver::setCauser($previousCauser);
-            }
+            });
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

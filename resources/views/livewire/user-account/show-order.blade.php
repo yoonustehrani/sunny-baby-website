@@ -21,7 +21,7 @@
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع سبدخرید</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->subtotal) }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">هزینه ارسال</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->carrier_class ? format_price($order->shipping_total) : 'تعیین نشده' }}</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment?->carrier_class ? format_price($order->shipping_total) : 'تعیین نشده' }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">تخفیف</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total_discount) }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع</p>
@@ -31,20 +31,22 @@
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">باقی مانده</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total - $order->total_paid) }}</p>
         </div>
-        <hr>
-        <h4 class="tw:text-2xl tw:font-bold tw:my-6">آدرس ارسال</h4>
-        <div class="tw:grid tw:gap-y-1 tw:grid-cols-2 tw:lg:grid-cols-4 tw:text-center">
-            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">گیرنده</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->fullname }}</p>
-            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">شماره تلفن</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->phone_number }}</p>
-            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">استان - شهر</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->city->province->name }} - {{ $order->shipment->address->city->name }}</p>
-            <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">کد پستی</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->zip }}</p>
-            <p class="tw:col-span-full tw:lg:col-span-1 tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">آدرس</p>
-            <p class="tw:col-span-full tw:lg:col-span-3 tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->text }}</p>
-        </div>
+        @if ($order->shipment?->address)
+            <hr>
+            <h4 class="tw:text-2xl tw:font-bold tw:my-6">آدرس ارسال</h4>
+            <div class="tw:grid tw:gap-y-1 tw:grid-cols-2 tw:lg:grid-cols-4 tw:text-center">
+                <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">گیرنده</p>
+                <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->fullname }}</p>
+                <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">شماره تلفن</p>
+                <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->phone_number }}</p>
+                <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">استان - شهر</p>
+                <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->city->province->name }} - {{ $order->shipment->address->city->name }}</p>
+                <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">کد پستی</p>
+                <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->zip }}</p>
+                <p class="tw:col-span-full tw:lg:col-span-1 tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">آدرس</p>
+                <p class="tw:col-span-full tw:lg:col-span-3 tw:bg-gray-200 tw:p-1">{{ $order->shipment->address->text }}</p>
+            </div>
+        @endif
     </div>
     {{-- Order Items --}}
     <h4 class="tw:text-xl tw:font-bold tw:mb-3">اقلام سفارش</h4>
