@@ -178,7 +178,7 @@ class OrdersTable
                             });
                             Notification::make()
                                 ->title('تغییر وضعیت انجام شد')
-                                ->body($records->count() . ' ' . 'محصول به "'. $data['status']->getTitleFa() . '" تغییر وضعیت داده شد')
+                                ->body($records->count() . ' ' . 'محصول به "'. OrderStatus::tryFrom($data['status'])?->getTitleFa() . '" تغییر وضعیت داده شد')
                                 ->success()
                                 ->send();
                         })
