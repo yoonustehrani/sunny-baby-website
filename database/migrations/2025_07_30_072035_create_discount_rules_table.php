@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('type', 3);
             $table->string('operator');
             $table->binary('value');
-            $table->timestamps();
         });
     }
 

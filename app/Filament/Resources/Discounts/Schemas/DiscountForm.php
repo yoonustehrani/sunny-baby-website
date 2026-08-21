@@ -2,49 +2,228 @@
 
 namespace App\Filament\Resources\Discounts\Schemas;
 
+use App\DiscountManager;
+use App\Enums\ComparingOperatorType;
 use App\Enums\DiscountMethod;
+use App\Enums\DiscountRuleType;
 use App\Enums\DiscountTargetType;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\{Get, Set};
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
+use Filament\Support\RawJs;
+use Illuminate\Database\Eloquent\Builder;
 
 class DiscountForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $discountManager = new DiscountManager();
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->required(),
-                TextInput::make('code')
-                    ->default(null),
-                Select::make('method')
-                    ->options(DiscountMethod::class)
-                    ->required(),
-                Select::make('target')
-                    ->options(DiscountTargetType::class)
-                    ->required(),
-                TextInput::make('value')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('max_discount_amount')
-                    ->numeric()
-                    ->default(null),
-                Toggle::make('is_active')
-                    ->required(),
-                Toggle::make('is_exclusive')
-                    ->required(),
-                DateTimePicker::make('activates_at')
-                    ->required(),
-                DateTimePicker::make('expires_at'),
-                TextInput::make('max_usage')
-                    ->numeric()
-                    ->default(null),
-                TextInput::make('max_user_usage')
-                    ->numeric()
-                    ->default(null),
+                Wizard::make([
+                    Step::make('اطلاعات کلی')
+                        ->columns(3)
+                        ->schema([
+                            TextInput::make('name')
+                                ->translateLabel()
+                                ->required(),
+                            TextInput::make('code')
+                                ->label('کد تخفیف')
+                                ->default(null),
+                            Radio::make('target')
+                                ->label('آیتم تخفیف')
+                                ->options(DiscountTargetType::class)
+                                ->required()
+                                ->columnSpan(2)
+                                ->columns(4),
+                        ]),
+                    Step::make('مقدار تخفیف')
+                        ->columns(6)
+                        ->schema([
+                            Radio::make('method')
+                                ->label('روش تخفیف')
+                                ->options(DiscountMethod::class)
+                                ->required()
+                                ->columnSpan(2)
+                                ->columns(2)
+                                ->reactive(),
+                            TextInput::make('value')
+                                ->label('مقدار تخفیف')
+                                ->required()
+                                ->hidden(fn(Get $get) => is_null($get('method')))
+                                ->numeric()
+                                ->mask(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? null : RawJs::make('$money($input)'))
+                                ->stripCharacters(',')
+                                ->suffix(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? '%' : 'تومان')
+                                ->maxValue(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? 100 : null)
+                                ->extraAlpineAttributes(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? ['x-on:input' => '$el.value = Math.min(100, $el.value)'] : []),
+                        ]),
+                    Step::make('محدودیت ها')
+                        ->columns(3)
+                        ->schema([
+                            TextInput::make('max_discount_amount')
+                                ->label('حداکثر مبلغ تخفیف')
+                                ->numeric()
+                                ->mask(RawJs::make('$money($input)'))
+                                ->stripCharacters(',')
+                                ->suffix('تومان')
+                                ->visible(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE),
+                            DateTimePicker::make('activates_at')
+                                ->label('تاریخ فعالسازی')
+                                ->required()
+                                ->jalali()
+                                ->default(now()),
+                            DateTimePicker::make('expires_at')
+                                ->label('تاریخ انقضا')
+                                ->jalali(),
+                            Grid::make(2)->columnSpan(2)->schema([
+                                TextInput::make('max_usage')
+                                ->label('محدودیت استفاده')
+                                ->numeric()
+                                ->default(null),
+                                TextInput::make('max_user_usage')
+                                    ->label('محدودیت استفاده هر کاربر')
+                                    ->numeric()
+                                    ->default(null),
+                            ])
+                        ]),
+                    Step::make('شرایط')
+                        ->schema([
+                            Repeater::make('rules')
+                                ->relationship('rules')
+                                ->hiddenLabel()
+                                ->columns(3)
+                                ->schema([
+                                    Select::make('type')
+                                        ->label('شرط')
+                                        ->required()
+                                        ->options(DiscountRuleType::class)
+                                        ->reactive()
+                                        ->afterStateUpdated(function(Set $set) {
+                                            $set('operator', null);
+                                            $set('value', null);
+                                        }),
+                                    Select::make('operator')
+                                        ->label('عملیات')
+                                        ->options(function(Get $get) use ($discountManager) {
+                                            if($get('type')) {
+                                                return collect($discountManager->getOperators($get('type')))->mapWithKeys(fn(ComparingOperatorType $x) => [$x->value => $x->getLabel()]);
+                                            }
+                                            return [];
+                                        })
+                                        ->required()
+                                        ->reactive()
+                                        ->afterStateUpdated(fn(Set $set) => $set('value', null))
+                                        ->disabled(fn(Get $get) => is_null($get('type'))),
+
+                                    self::getValueField()
+                                    // Select::make('value')
+                                    //     ->label('مقدار')
+                                    //     ->searchable(function(Get $get) use ($discountManager) {
+                                    //         $type = $get('type');
+                                    //         if ($type) {
+                                    //             $valueProvider = $discountManager->getValueOptions($type);
+                                    //             if ($valueProvider instanceof Builder) {
+                                    //                 return true;
+                                    //             }
+                                    //         }
+                                    //         return false;
+                                    //     })
+                                    //     ->options(function(Get $get) use ($discountManager) {
+                                    //         $type = $get('type');
+                                    //         if ($type) {
+                                    //             $valueProvider = $discountManager->getValueOptions($type);
+                                    //             if (is_array($valueProvider)) {
+                                    //                 return $valueProvider;
+                                    //             }
+                                    //         }
+                                    //         return [];
+                                    //     })
+                                    //     ->disabled(fn(Get $get) => is_null($get('type'))),
+                                ])
+                        ])
+                ])
+                ->columnSpanFull()
             ]);
+    }
+    protected static function getValueField()
+    {
+        return Grid::make(1)->schema(function (Get $get) {
+            $discountManager = new DiscountManager();
+            $type = $get('type');
+            $operator = $get('operator');
+            if (!$type || !$operator) {
+                return [];
+            }
+            $valueProvider = $discountManager->getValueOptions($type);
+
+            switch (true) {
+                case is_null($valueProvider):
+                    return [
+                        TextInput::make('value')
+                            ->label('مقدار')
+                            ->numeric()
+                            ->required()
+                            ->minValue(0)
+                    ];
+                case is_string($valueProvider):
+                    if ($valueProvider === 'price') {
+                        return [
+                            TextInput::make('value')
+                                ->label('مقدار')
+                                ->numeric()
+                                ->required()
+                                ->minValue(0)
+                                ->mask(RawJs::make('$money($input)'))
+                                ->stripCharacters(',')
+                                ->suffix('تومان')
+                        ];
+                    }
+                    return [];
+                case is_array($valueProvider):
+                    if (count($valueProvider) && $valueProvider[0] instanceof Builder) {
+                        [$query, $columns] = $valueProvider;
+                        return [
+                            Select::make('value')
+                                ->label('مقدار')
+                                ->searchable($columns)
+                                ->getSearchResultsUsing(function(string $search) use ($columns, &$query) {
+                                    if ($search) {
+                                        $term = "%{$search}%";
+                                        for ($i=0; $i < count($columns); $i++) { 
+                                            if ($i === 0) {
+                                                $query->where($columns[$i], 'like', $term);
+                                                continue;
+                                            }
+                                            $query->orWhere($columns[$i], 'like', $term);
+                                        }
+                                        return $query->pluck('name', 'id');
+                                    }
+                                    return [];
+                                })
+                                ->multiple(fn(Get $get) => in_array($get('operator'), [ComparingOperatorType::IN->value, ComparingOperatorType::NOT_IN]))
+                                ->required()
+                        ];
+                    }
+                    return [
+                        Select::make('value')
+                            ->label('مقدار')
+                            ->options($valueProvider)
+                            ->required()
+                    ];
+                default:
+                    return [];
+            }
+        });
     }
 }
