@@ -10,13 +10,16 @@ use App\Filament\Resources\Features\RelationManagers\VariablesRelationManager;
 use App\Filament\Resources\Features\Schemas\FeatureForm;
 use App\Filament\Resources\Features\Schemas\FeatureInfolist;
 use App\Filament\Resources\Features\Tables\FeaturesTable;
+use App\Filament\Resources\Products\ProductResource;
 use App\Models\Feature;
+use App\Models\Product;
 use App\Traits\TranslatableFilamentModelLabels;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class FeatureResource extends Resource
 {
@@ -27,6 +30,10 @@ class FeatureResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'label';
+
+    protected static string|UnitEnum|null $navigationGroup = 'فروشگاه';
+
+    protected static ?string $navigationParentItem = ProductResource::class;
 
     public static function form(Schema $schema): Schema
     {

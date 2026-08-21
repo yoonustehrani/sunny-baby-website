@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders;
 
+use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -19,6 +20,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Orders\RelationManagers;
+use UnitEnum;
+use Override;
 
 class OrderResource extends Resource
 {
@@ -26,7 +29,25 @@ class OrderResource extends Resource
 
     protected static ?string $model = Order::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCurrencyDollar;
+
+    protected static string|UnitEnum|null $navigationGroup = 'فروشگاه';
+
+    protected static ?int $navigationSort = 2;
+
+    #[Override]
+    public static function getNavigationBadge(): ?string
+    {
+        return Order::query()->whereIn('status', [OrderStatus::PROCESSING, OrderStatus::AWAITIN_PAYMENT_CONFIRMATION])->count();
+    }
+
+    // AWAITING_CONFIRMATION
+
+    #[Override]
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'info';
+    }
 
     public static function form(Schema $schema): Schema
     {

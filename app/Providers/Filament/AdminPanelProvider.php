@@ -9,12 +9,14 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -44,6 +46,22 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->colors([
                 'primary' => Color::Amber,
+
+                'secondary' => Color::Purple,
+                'orange' => Color::Orange,
+                'pink' => Color::Pink,
+            ])
+            ->navigationGroups([
+                NavigationGroup::make()
+                    ->label('فروشگاه'),
+                NavigationGroup::make()
+                    ->label('امورمالی'),
+                NavigationGroup::make()
+                    ->label('کاربران'),
+                NavigationGroup::make()
+                    ->label('سیستم')
+                    ->collapsible(false)
+                    ->collapsed(true)
             ])
             ->assets([
                 Js::make('photo-picker-script', Vite::asset('resources/js/photo-picker.js'))->module(),

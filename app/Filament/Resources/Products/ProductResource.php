@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Override;
 use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
+use UnitEnum;
 
 class ProductResource extends Resource
 {
@@ -30,9 +31,14 @@ class ProductResource extends Resource
 
     protected static ?string $model = Product::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    protected static string|UnitEnum|null $navigationGroup = 'فروشگاه';
+
+    protected static ?int $navigationSort = 2;
+
 
     public static function form(Schema $schema): Schema
     {

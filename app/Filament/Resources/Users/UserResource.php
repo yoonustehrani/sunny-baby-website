@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Enums\UserRoleType;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -12,10 +13,13 @@ use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
 use App\Traits\TranslatableFilamentModelLabels;
 use BackedEnum;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Override;
+use UnitEnum;
 
 class UserResource extends Resource
 {
@@ -24,6 +28,32 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    public static function getNavigationItems(): array
+    {
+        return [
+            NavigationItem::make('مشتریان')
+                ->url(static::getUrl('index', [
+                    'filters[role_type][value]' => UserRoleType::CUSTOMER->value,
+                ]))
+                ->group('کاربران')
+                ->icon('heroicon-o-user-group'),
+
+            NavigationItem::make('همکاران فروش')
+                ->url(static::getUrl('index', [
+                    'filters[role_type][value]' => UserRoleType::AFFILIATE->value,
+                ]))
+                ->group('کاربران')
+                ->icon('heroicon-o-briefcase'),
+
+            NavigationItem::make('ادمین‌ها')
+                ->url(static::getUrl('index', [
+                    'filters[role_type][value]' => UserRoleType::ADMIN->value,
+                ]))
+                ->group('کاربران')
+                ->icon('heroicon-o-shield-check'),
+        ];
+    }
 
     public static function form(Schema $schema): Schema
     {

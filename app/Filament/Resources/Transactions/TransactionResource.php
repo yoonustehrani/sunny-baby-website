@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Transactions;
 
+use App\Enums\TransactionStatus;
 use App\Filament\Resources\Transactions\Pages\CreateTransaction;
 use App\Filament\Resources\Transactions\Pages\EditTransaction;
 use App\Filament\Resources\Transactions\Pages\ListTransactions;
@@ -14,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Override;
+use UnitEnum;
 
 class TransactionResource extends Resource
 {
@@ -24,6 +27,20 @@ class TransactionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'id';
+
+    protected static string|UnitEnum|null $navigationGroup = 'امور مالی';
+
+    #[Override]
+    public static function getNavigationBadge(): ?string
+    {
+        return Transaction::query()->where('status', TransactionStatus::AWAITING_CONFIRMATION)->count();
+    }
+
+    #[Override]
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'info';
+    }
 
     public static function form(Schema $schema): Schema
     {

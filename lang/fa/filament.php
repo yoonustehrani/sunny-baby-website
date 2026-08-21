@@ -2,6 +2,7 @@
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Discount;
 use App\Models\Feature;
 use App\Models\FeatureVariable;
 use App\Models\Order;
@@ -17,5 +18,6 @@ return [
     Transaction::class => 'تراکنش|تراکنش ها',
     Feature::class => 'ویژگی|ویژگی‌ها',
     FeatureVariable::class => 'متغیر|متغیرها',
-    Category::class => 'دسته‌بندی|دسته‌بندی‌ها'
+    Category::class => 'دسته‌بندی|دسته‌بندی‌ها',
+    Discount::class => 'تخفیف|تخفیف‌ها'
 ];
