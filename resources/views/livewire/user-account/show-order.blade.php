@@ -14,6 +14,8 @@
             <p class="tw:bg-gray-200 tw:p-1">{{ $order->items->count() }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع وزن</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ number_format($order->total_weight) }} گرم</p>
+            <p class="tw:col-span-full tw:lg:col-span-1 tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">یادداشت</p>
+            <p class="tw:col-span-full tw:lg:col-span-3 tw:text-right tw:bg-gray-200 tw:p-1">{{ $order->notes }}</p>
         </div>
         <hr>
         <h4 class="tw:text-2xl tw:font-bold tw:my-6">صورتحساب</h4>
@@ -21,7 +23,7 @@
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع سبدخرید</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->subtotal) }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">هزینه ارسال</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment?->carrier_class ? format_price($order->shipping_total) : 'تعیین نشده' }}</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ $order->shipment?->carrier_class && $order->shipment->cost ? format_price($order->shipping_total) : 'تعیین نشده' }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">تخفیف</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ format_price($order->total_discount) }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع</p>

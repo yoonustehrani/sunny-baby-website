@@ -10,7 +10,7 @@ class Shipment extends Model
 {
     use HasMetaProperty;
 
-    protected $fillable = ['address_id', 'carrier_class', 'cost'];
+    protected $fillable = ['address_id', 'carrier_class', 'cost', 'discount'];
 
     #[Override]
     protected function casts()
@@ -23,5 +23,10 @@ class Shipment extends Model
     public function address()
     {
         return $this->belongsTo(Address::class);
+    }
+
+    public function getTotalAttribute()
+    {
+        return intval($this->const) - intval($this->discount);
     }
 }

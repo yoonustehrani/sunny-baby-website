@@ -19,10 +19,10 @@ return new class extends Migration
             $table->char('type', 1);
             $table->char('status', 2);
             $table->timestamp('mutable_until')->nullable();
-            $table->bigInteger('subtotal');
+            $table->bigInteger('subtotal')->unsigned();
             $table->bigInteger('shipping_total')->unsigned();
-            $table->bigInteger('total_discount');
-            $table->bigInteger('total');
+            $table->bigInteger('total_discount')->unsigned();
+            $table->bigInteger('total')->unsigned();
             $table->bigInteger('total_paid')->default(0);
             $table->integer('total_weight');
             $table->softDeletes();

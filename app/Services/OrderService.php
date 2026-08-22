@@ -15,6 +15,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Facades\CauserResolver;
 
@@ -175,7 +176,7 @@ class OrderService
         return $this;
     }
 
-    public function save(User $user, ?Shipment $shipment = null): Order
+    public function save(User $user, ?Shipment $shipment = null, $discountTotal = 0, array $discountIds): Order
     {
         try {
             DB::beginTransaction();
@@ -183,14 +184,14 @@ class OrderService
             $this->checkQuantity();
             $this->order->fill($this->getOrderState());
             if ($shipment) {
-                $cost = $shipment->cost ?: 0;
+                $cost = $shipment->total ?: 0;
                 $this->order->fill([
-                    'total' => $this->order->total + $cost,
+                    'total' => ($this->order->total + $cost) - $discountTotal,
                     'shipping_total' => $cost,
                 ]);
             }
             $order = $user->orders()->save($this->order);
-            activity_log_causer_block($order, function() use($products, $shipment, $order) {
+            activity_log_causer_block($order, function() use($discountIds, $products, $shipment, $order) {
                 foreach ($products as $product) {
                     $product->increment('reserved', $this->newItems[$product->getKey()]);
                 }
@@ -198,6 +199,9 @@ class OrderService
                     $order->shipment()->save($shipment);
                 }
                 $order->items()->saveMany($this->getOrderItemsCollection());
+                $order->discounts()->sync(
+                    collect($discountIds)->mapWithKeys(fn($id) => [$id => ['user_id' => Auth::id()]])->toArray()
+                );
             });
             DB::commit();
             if ($this->cart) {

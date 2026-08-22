@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Facades\Shipping;
 use App\Models\City;
 use App\Models\Order;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -116,6 +117,28 @@ class OrderInfolist
                         ->jalaliDateTime()
                         ->visible(fn (Order $record): bool => $record->trashed()),
                 ]),
+            Section::make('حمل و نقل')
+                ->icon(Heroicon::Truck)
+                ->translateLabel()
+                ->columnSpanFull()
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('shipment.carrier_class')
+                        ->formatStateUsing(fn($state) => $state ? Shipping::carrier($state)->getName() : null)
+                        ->label('روش حمل و نقل')
+                        ->placeholder('-'),
+                    TextEntry::make('shipment.tracking_number')
+                        ->label('کد پیگیری')
+                        ->placeholder('-'),
+                    TextEntry::make('shipment.cost')
+                        ->label('هزینه ارسال')
+                        ->placeholder('-'),
+                    TextEntry::make('shipment.shipped_at')
+                        ->label('تاریخ ارسال')
+                        ->placeholder('-')
+                        ->jalaliDate()
+                ])
+                ->hidden(fn(Model $record) => is_null($record->shipment) || is_null($record->shipment->carrier_class)),
             Section::make('آدرس')
                 ->columns(2)
                 ->icon(Heroicon::MapPin)
@@ -137,27 +160,6 @@ class OrderInfolist
                         ->columnSpanFull()
                 ])
                 ->hidden(fn() => is_null($record->shipment?->address_id)),
-            Section::make('حمل و نقل')
-                ->icon(Heroicon::Truck)
-                ->translateLabel()
-                ->columnSpanFull()
-                ->columns(2)
-                ->schema([
-                    TextEntry::make('shipment.carrier_class')
-                        ->label('روش حمل و نقل')
-                        ->placeholder('-'),
-                    TextEntry::make('shipment.tracking_number')
-                        ->label('کد پیگیری')
-                        ->placeholder('-'),
-                    TextEntry::make('shipment.cost')
-                        ->label('هزینه ارسال')
-                        ->placeholder('-'),
-                    TextEntry::make('shipment.shipped_at')
-                        ->label('تاریخ ارسال')
-                        ->placeholder('-')
-                        ->jalaliDate()
-                ])
-                ->hidden(fn(Model $record) => is_null($record->shipment) || is_null($record->shipment->carrier_class))
         ]);
     }
 }

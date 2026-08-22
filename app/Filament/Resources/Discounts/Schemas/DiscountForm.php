@@ -196,20 +196,34 @@ class DiscountForm
                         return [
                             Select::make('value')
                                 ->label('مقدار')
-                                ->searchable($columns)
-                                ->getSearchResultsUsing(function(string $search) use ($columns, &$query) {
-                                    if ($search) {
-                                        $term = "%{$search}%";
-                                        for ($i=0; $i < count($columns); $i++) { 
-                                            if ($i === 0) {
-                                                $query->where($columns[$i], 'like', $term);
-                                                continue;
-                                            }
-                                            $query->orWhere($columns[$i], 'like', $term);
-                                        }
-                                        return $query->pluck('name', 'id');
+                                ->searchable()
+                                ->getSearchResultsUsing(function (string $search) use ($columns, $query) {
+                                    if (! $search) {
+                                        return [];
                                     }
-                                    return [];
+
+                                    $term = "%{$search}%";
+
+                                    $query = clone $query;
+
+                                    $query->where(function (Builder $query) use ($columns, $term) {
+                                        foreach ($columns as $column) {
+                                            $query->orWhere($column, 'like', $term);
+                                        }
+                                    });
+
+                                    return $query->pluck($columns[0], 'id')->toArray();
+                                })
+                                ->getOptionLabelsUsing(function (array $values) use ($query, $columns) {
+                                    return (clone $query)
+                                        ->whereIn('id', $values)
+                                        ->pluck($columns[0], 'id')
+                                        ->toArray();
+                                })
+                                ->getOptionLabelUsing(function ($value) use ($query, $columns) {
+                                    return (clone $query)
+                                        ->find($value)
+                                        ->{$columns[0]};
                                 })
                                 ->multiple(fn(Get $get) => in_array($get('operator'), [ComparingOperatorType::IN->value, ComparingOperatorType::NOT_IN]))
                                 ->required()

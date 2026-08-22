@@ -68,7 +68,8 @@ class OrderResource extends Resource
     {
         return [
             'items' => RelationManagers\ItemsRelationManager::class,
-            'transactions' => RelationManagers\TransactionsRelationManager::class
+            'transactions' => RelationManagers\TransactionsRelationManager::class,
+            'discounts' => RelationManagers\DiscountsRelationManager::class
         ];
     }
 

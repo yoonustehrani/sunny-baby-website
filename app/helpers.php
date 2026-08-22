@@ -135,10 +135,10 @@ if (! function_exists('dynamic_compare')) {
     function dynamic_compare(mixed $value1, mixed $value2, ComparingOperatorType $operator): bool
     {
         switch ($operator) {
-            case ComparingOperatorType::AND:
-                return $value1 && $value2;
-            case ComparingOperatorType::OR:
-                return $value1 || $value2;
+            // case ComparingOperatorType::AND:
+            //     return $value1 && $value2;
+            // case ComparingOperatorType::OR:
+            //     return $value1 || $value2;
             case ComparingOperatorType::EQUAL:
                 return $value1 == $value2;
             case ComparingOperatorType::NOT_EQUAL:

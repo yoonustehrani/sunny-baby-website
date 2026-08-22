@@ -9,11 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
+use Illuminate\Support\Facades\Auth;
 
 class Discount extends Model
 {
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
     use HasFactory;
+
+    protected $fillable = ['name', 'code', 'method', 'target', 'value', 'max_discount_amount', 'is_active', 'is_exclusive', 'activates_at', 'expires_at', 'max_usage', 'max_user_usage'];
 
     public function casts(): array
     {
@@ -26,7 +29,7 @@ class Discount extends Model
 
     public function usages()
     {
-        return $this->hasMany(DiscountUsage::class);
+        return $this->belongsToMany(Order::class, 'discount_order')->withPivot(['user_id', 'created_at']);
     }
 
     public function rules()
@@ -34,19 +37,11 @@ class Discount extends Model
         return $this->hasMany(DiscountRule::class);
     }
 
-    public function isApplicable(): CastsAttribute
-    {
-        return CastsAttribute::make(
-            get: function() {
-                if ($this->max_usage && $this->usages()->count() >= $this->max_usage) {
-                    return false;
-                }
-                if ($this->max_user_usage && $this->usages()->whereUserId()->count() >= $this->max_user_usage) {
-                    return false;
-                }
-            }
-        );
-    }
+    // public function getIsApplicableAttribute(): bool
+    // {
+        
+    //     return true;
+    // }
 
     #[Scope]
     public function unexpired(Builder $query)

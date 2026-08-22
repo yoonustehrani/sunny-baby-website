@@ -93,6 +93,11 @@ class Order extends Model implements HasAttributeKeyLabels
         return $this->morphOne(SmsReminderLog::class, 'remindable');
     }
 
+    public function discounts()
+    {
+        return $this->belongsToMany(Discount::class, 'discount_order');
+    }
+
     public function getIsMutableAttribute(): bool
     {
         return !is_null($this->mutable_until) && $this->mutable_until->gt(now());

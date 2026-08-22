@@ -172,6 +172,7 @@
                             <input type="text" wire:model.blur='discount_code' placeholder="@lang('Discount code')">
                             <button wire:click='applyDiscountCode' type="button" class="tf-btn btn-sm radius-3 btn-fill btn-icon animate-hover-btn">@lang('Apply')</button>
                         </div>
+                        <x-error name='discount_code'/>
                         @foreach ($form->discounts as $discount)
                             <x-checkout.discount-item :$discount/>
                         @endforeach

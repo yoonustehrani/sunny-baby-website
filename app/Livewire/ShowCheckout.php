@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\DiscountManager;
 use App\Enums\CheckoutType;
 use App\Enums\DiscountMethod;
 use App\Enums\DiscountTargetType;
@@ -21,6 +22,7 @@ use App\Services\CartService;
 use App\Services\OrderService;
 use App\Traits\CheckoutFormControllers;
 use App\Traits\LivewireAlerts;
+use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
@@ -109,32 +111,39 @@ class ShowCheckout extends Component
                     }
                     break;
             }
+            
+
+            $checkoutData = $this->getCheckoutData();
 
             // Setting Shipment
             $shipment = null;
             if ($this->form->isAddressRequired()) {
                 $address = $user->addresses()->save($this->form->getAddress());
-                $shipment_cost = $this->form->carrier_class ? 
-                    get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate()
-                    : null;
+                $shipment_cost = $checkoutData['shipping_total'];
                 $shipment = $order?->shipment ?: new Shipment();
                 $shipment->fill([
                     'address_id' => $address->id,
                     'carrier_class' => $this->form->carrier_class,
-                    'cost' => $shipment_cost
+                    'cost' => $shipment_cost,
+                    'discount' => $checkoutData['shipping_discount'] ?? 0,
                 ]);
             }
 
             $orderService->setOrderNotes($this->form->note);
             // Saving the order (+ items and shipment)
-            $order = $orderService->save($user, $shipment);
+            $order = $orderService->save(
+                user: $user,
+                shipment: $shipment,
+                discountTotal: $checkoutData['total_discount'],
+                discountIds: $this->form->discounts->pluck('id')->toArray()
+            );
 
             // Resetting the form
             $this->form->reset();
 
             try {
                 // Redirecting to payment service
-                return $this->redirectRoute('orders.pay', ['order' => $order]);
+                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => array_last(explode('\\', $this->form->payment_gateway))]);
             } catch (\Throwable $th) {
                 return $this->redirectRoute('user-account.orders');
             }
@@ -173,7 +182,7 @@ class ShowCheckout extends Component
             'cart_total' => Cart::sums()['total'],
             'shipping_total' => 0,
             'total_discount' => 0,
-            'total' => 0
+            'total' => 0,
         ];
         if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
             if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
@@ -184,35 +193,10 @@ class ShowCheckout extends Component
         $data['total'] = array_sum($data);
         
         if ($this->form->discounts->count() > 0) {
-            $data['order_discount'] = 0;
-            $data['shipping_discount'] = 0;
-            $this->form->discounts->each(function(Discount $discount) use(&$data) {
-                $amount = 0;
+            $calculatedDiscounts = new DiscountManager()->calculateDiscounts($data['cart_total'], $data['shipping_total'], $this->form->discounts);
+            
+            $data = array_merge($data, $calculatedDiscounts['data']);
 
-                switch ($discount->target) {
-                    case DiscountTargetType::ORDER:
-                        $key = 'order_discount';
-                        $base = $data['cart_total'];
-                        break;
-                    case DiscountTargetType::SHIPPING:
-                        $key = 'shipping_discount';
-                        $base = $data['shipping_total'];
-                        break;
-                }
-
-                $amount = match ($discount->method) {
-                    DiscountMethod::FIXED_AMOUNT => $discount->value,
-                    DiscountMethod::PERCENTAGE => intval($base * ($discount->value / 100)),
-                };
-                $amount = intval($amount / 1000) * 1000;
-
-                if (!is_null($discount->max_discount_amount) && $discount->max_discount_amount < $amount) {
-                    $amount = $discount->max_discount_amount;
-                }
-
-                $discount->applied_amount = $amount;
-                $data[$key] += $amount;
-            });
             if ($data['order_discount'] > $data['cart_total']) {
                 $data['order_discount'] = $data['cart_total'];
             }
