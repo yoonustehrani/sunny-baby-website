@@ -46,6 +46,8 @@ class TransactionsRelationManager extends RelationManager
                                 ])
                         ])
                     ]),
-            ]);
+            ])->recordUrl(
+                fn ($record) => TransactionResource::getUrl('view', ['record' => $record])
+            );
     }
 }

@@ -60,7 +60,7 @@ class CardPaymentForm extends Component
             ]);
             $this->transaction->save();
             $this->transaction->payable()->update([
-                'status' => OrderStatus::AWAITIN_PAYMENT_CONFIRMATION
+                'status' => OrderStatus::AWAITING_PAYMENT_CONFIRMATION
             ]);
             DB::commit();
             $this->alert('فیش واریزی با موفقیت ثبت شد', 'success');

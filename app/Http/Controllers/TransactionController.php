@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
+use App\Facades\Payment;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Services\Payment\Gateways\ZarinpalGateway;
@@ -18,14 +19,19 @@ class TransactionController extends Controller
         $request->validate([
             'gateway' => 'required|string'
         ]);
-        $gateway = match ($request->gateway) {
-            'zp' => ZarinpalGateway::class,
-        };
+
+        try {
+            $gateway = Payment::getGateway('App\\Services\\Payment\\Gateways\\' . $request->gateway);
+            $gateway->setTransaction($transaction);
+        } catch (\Throwable $th) {
+            abort(400, 'Invalid Gateway');
+        }
+
         if ($transaction->status == TransactionStatus::PAID) {
             // return view('payment.confirmed', compact('transaction'));
             $validated = true;
         } else {
-            $validated = app($gateway, ['transaction' => $transaction])->validateTransaction();
+            $validated = $gateway->validateTransaction();
             $transaction->refresh();
         }
         $transaction->load('payable', 'user');
@@ -34,26 +40,22 @@ class TransactionController extends Controller
          */
         $order = $transaction->payable;
         if ($validated === true) {
-            if ($order->status == OrderStatus::PENDING) {
+            if (in_array($order->status, [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
                 try {
                     DB::transaction(function() use($order, $transaction) {
                         $order->increment('total_paid', $transaction->amount);
                         $order->update([
                             'status' => $order->is_mutable ? OrderStatus::SUSPENDED : OrderStatus::PROCESSING
                         ]);
-                        $order->load('items');
-                        $products = Product::whereIn('id', $order->items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
-                        foreach ($order->items as $item) {
-                            $product = $products->firstWhere('id', $item->product_id);
-                            $product->decrement('reserved', $item->quantity);
-                            $product->decrement('stock', $item->quantity);
-                        }
                         $transaction->user->changeCredit(-1 * $transaction->amount, $transaction);
                     });
                 } catch (\Throwable $th) {
                     // $transaction->update(['status' => TransactionStatus::PENDING]);
                     throw $th;
                 }
+            }
+            if ($request->query('redirect_back')) {
+                return redirect()->back();
             }
             return view('payment.confirmed', compact('transaction'));
         }

@@ -55,7 +55,7 @@ class ZarinpalGateway extends PaymentGateway
         if ($user->email) {
             $request->email = $user->email;
         }
-        $request->callback_url = route('transactions.validate', ['transaction' => $this->transaction->id, 'gateway' => 'zp']);
+        $request->callback_url = route('transactions.validate', ['transaction' => $this->transaction->id, 'gateway' => 'ZarinpalGateway']);
         try {
             $response = $paymentGateway->request($request);
             $this->transaction->addToMeta('zarinpal', [

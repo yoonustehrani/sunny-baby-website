@@ -62,11 +62,11 @@
             @if ($product->isVariable())
                 @if (!is_null($variant))
                     @lang('Stock'):
-                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->stock }}</span>
+                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->available_stock }}</span>
                 @endif
             @else
                 @lang('Stock'):
-                <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->stock }}</span>
+                <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->available_stock }}</span>
             @endif
         </p>
     </div>
@@ -125,16 +125,16 @@
                                 @if ($product->isVariable())
                                     @if (!is_null($variant))
                                         @lang('Stock'):
-                                        <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->stock }}</span>
+                                        <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->available_stock }}</span>
                                     @endif
                                 @else
                                     @lang('Stock'):
-                                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->stock }}</span>
+                                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->available_stock }}</span>
                                 @endif
                             </p>
                             <div class="tw:w-full">
                                 @if ($product->isVariable())
-                                    <x-buttons.add-to-cart :$n class='tw:w-full! tw:lg:w-fit!' :product='$variant' :disabled='is_null($variant) || $variant->stock == 0'/>
+                                    <x-buttons.add-to-cart :$n class='tw:w-full! tw:lg:w-fit!' :product='$variant' :disabled='is_null($variant) || $variant->available_stock == 0'/>
                                 @else
                                     <x-buttons.add-to-cart :$n :$product />
                                 @endif

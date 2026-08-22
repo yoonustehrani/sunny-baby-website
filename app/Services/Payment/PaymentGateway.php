@@ -24,6 +24,11 @@ abstract class PaymentGateway
         
     }
 
+    public function setTransaction(Transaction $transaction)
+    {
+        $this->transaction = $transaction;
+    }
+
     public static function boot(): void
     {
 

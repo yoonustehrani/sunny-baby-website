@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\DiscountManager;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
@@ -23,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
+        $this->app->singleton('discount-control', function() {
+            return new DiscountManager();
+        });
     }
 
     /**

@@ -52,6 +52,10 @@ class OrdersTable
                     ->translateLabel()
                     ->badge()
                     ->searchable(),
+                TextColumn::make('type')
+                    ->label('توسط')
+                    ->translateLabel()
+                    ->badge(),
                 // CheckboxColumn::make('mutable_until')
                 //     ->label('سبد خرید')
                 //     ->disabled()
@@ -67,17 +71,17 @@ class OrdersTable
                 //     ->getStateUsing(fn(Model $record) => format_price($record->total_discount))
                 //     ->sortable()
                 //     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('total')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->total))
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('total_paid')
-                    ->label('Total Paid')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->total_paid))
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('total')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->total))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('total_paid')
+                //     ->label('Total Paid')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->total_paid))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
                 // TextColumn::make('deleted_at')
                 //     ->dateTime()
                 //     ->sortable()
@@ -85,17 +89,14 @@ class OrdersTable
                 TextColumn::make('created_at')
                     ->jalaliDateTime()
                     ->sortable()
-                    ->translateLabel()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->translateLabel(),
+                    // ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->jalaliDateTime()
                     ->sortable()
                     ->translateLabel()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('type')
-                    ->label('توسط')
-                    ->translateLabel()
-                    ->badge()
+                
                     // ->searchable(),
             ])
             ->filters([

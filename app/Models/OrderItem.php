@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Exception;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,7 +12,7 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_id', 'quantity', 'unit_price', 'unit_discount'];
+    protected $fillable = ['product_id', 'quantity', 'unit_price', 'unit_discount', 'is_paid_for'];
 
     public static function prepare(Product $product, int $quantity): array
     {
@@ -21,8 +23,14 @@ class OrderItem extends Model
             'product_id' => $product->getKey(),
             'quantity' => $quantity,
             'unit_price' => $product->price,
-            'unit_discount' => $product->discount_amount
+            'unit_discount' => $product->discount_amount,
         ];
+    }
+
+    #[Scope]
+    protected function scopeUnpaid(Builder $query)
+    {
+        $query->where('is_paid_for', false);
     }
 
     public function product()

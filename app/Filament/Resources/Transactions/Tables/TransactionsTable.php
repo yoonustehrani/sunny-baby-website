@@ -63,9 +63,6 @@ class TransactionsTable
             ->filters([
                 SelectFilter::make('status')->translateLabel()->options(TransactionStatus::class),
             ], layout: FiltersLayout::AboveContent)
-            ->recordActions([
-                EditAction::make(),
-            ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

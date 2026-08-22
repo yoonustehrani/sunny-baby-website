@@ -38,7 +38,7 @@ class OrderResource extends Resource
     #[Override]
     public static function getNavigationBadge(): ?string
     {
-        return Order::query()->whereIn('status', [OrderStatus::PROCESSING, OrderStatus::AWAITIN_PAYMENT_CONFIRMATION])->count();
+        return Order::query()->whereIn('status', [OrderStatus::PROCESSING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->count();
     }
 
     // AWAITING_CONFIRMATION

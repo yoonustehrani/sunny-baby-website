@@ -63,7 +63,7 @@ class OrderInfolist
                         ->numeric()
                         ->afterContent('تومان'),
                 ]),
-            Section::make('توضیحات سفارش')
+            Section::make('یادداشت سفارش')
                 ->columnSpanFull()
                 ->columns(1)
                 ->schema([

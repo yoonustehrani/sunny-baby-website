@@ -7,7 +7,7 @@ use App\Enums\{DiscountRuleType, DiscountTargetType, DiscountMethod};
 use App\Exceptions\DiscountException;
 use App\Facades\Payment;
 use App\Facades\Shipping;
-use App\Models\{Address, Order, Discount, Product, City, Category, Province};
+use App\Models\{Discount, Product, City, Category, Province};
 use App\Services\CartService;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\Carrier;
@@ -29,6 +29,9 @@ class DiscountManager
     public function validateDiscounts(Collection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, Carrier $carrier = null)
     {
         foreach ($discounts as $discount) {
+            if ($discount->expires_at?->lt(now())) {
+                throw new DiscountException($discount, 'کد تخفیف منقضی شده است.');
+            }
             if ($discount->max_usage && $discount->usages()->count() >= $discount->max_usage) {
                 throw new DiscountException($discount, 'تعداد مجاز استفاده از این کد به پایان رسیده است.');
             }
@@ -95,7 +98,7 @@ class DiscountManager
      * @param int $shipping_total
      * @param \Illuminate\Support\Collection<Discount> $discounts
      */
-    public function calculateDiscounts($items_total, $shipping_total, Collection &$discounts)
+    public function calculateDiscounts(int $items_total, int $shipping_total, Collection &$discounts)
     {
         $data = [
             'order_discount' => 0,
@@ -132,6 +135,14 @@ class DiscountManager
 
             $data[$key] += $amount;
         });
+
+        if ($data['order_discount'] > $items_total) {
+            $data['order_discount'] = $items_total;
+        }
+        
+        if ($data['shipping_discount'] > $shipping_total) {
+            $data['shipping_discount'] = $shipping_total;
+        }
 
         return compact('data', 'discounts');
     }

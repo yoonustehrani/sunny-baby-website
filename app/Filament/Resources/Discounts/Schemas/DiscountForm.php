@@ -100,6 +100,7 @@ class DiscountForm
                     Step::make('شرایط')
                         ->schema([
                             Repeater::make('rules')
+                                ->label('شرایط')
                                 ->relationship('rules')
                                 ->hiddenLabel()
                                 ->columns(3)

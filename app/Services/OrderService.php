@@ -18,6 +18,7 @@ use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Facades\CauserResolver;
+use App\Facades\DiscountControl;
 
 class OrderService
 {
@@ -142,7 +143,7 @@ class OrderService
         });
     }
 
-    public function getOrderState()
+    protected function getOrderState()
     {
         $items = $this->getOrderItemsCollection();
         $products = $this->getItemsAsProduct();
@@ -176,7 +177,7 @@ class OrderService
         return $this;
     }
 
-    public function save(User $user, ?Shipment $shipment = null, $discountTotal = 0, array $discountIds): Order
+    public function save(User $user, ?Shipment $shipment = null, ?SupportCollection $discounts = null): Order
     {
         try {
             DB::beginTransaction();
@@ -186,11 +187,23 @@ class OrderService
             if ($shipment) {
                 $cost = $shipment->total ?: 0;
                 $this->order->fill([
-                    'total' => ($this->order->total + $cost) - $discountTotal,
+                    'total' => ($this->order->total + $cost),
                     'shipping_total' => $cost,
                 ]);
             }
+            $discountControl = DiscountControl::calculateDiscounts($this->order->subtotal, $this->order->shipping_total, $discounts);
+            $calculated = $discountControl['data'];
+
+            $this->order->fill([
+                'total_discount' => $this->order->total_discount + array_sum($calculated),
+                'total' => zero_if_negative($this->order->total - array_sum($calculated)),
+                'shipping_total' => zero_if_negative($this->order->shipping_total - $calculated['shipping_discount'])
+            ]);
+
+            $discountIds = $discountControl['discounts']->pluck('id')->toArray();
+
             $order = $user->orders()->save($this->order);
+
             activity_log_causer_block($order, function() use($discountIds, $products, $shipment, $order) {
                 foreach ($products as $product) {
                     $product->increment('reserved', $this->newItems[$product->getKey()]);
@@ -208,23 +221,6 @@ class OrderService
                 $this->cart->clear();
             }
             return $order;
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw $th;
-        }
-    }
-
-    public function cancelOrderItems()
-    {
-        try {
-            DB::beginTransaction();
-            $products = Product::whereIn('id', array_keys($this->items))->lockForUpdate()->get();
-            activity_log_causer_block($this->order, function() use($products) {
-                foreach ($products as $product) {
-                    $product->decrement('reserved', $this->items[$product->getKey()]);
-                }
-            });
-            DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;

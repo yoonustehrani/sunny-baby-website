@@ -266,3 +266,10 @@ if (! function_exists('get_payment_gateways')) {
         ])->toArray();
     }
 }
+
+if (! function_exists('zero_if_negative')) {
+    function zero_if_negative(int $number)
+    {
+        return $number < 0 ? 0 : $number;
+    }
+}

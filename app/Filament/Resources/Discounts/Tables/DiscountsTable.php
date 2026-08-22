@@ -46,14 +46,12 @@ class DiscountsTable
                 // TextColumn::make('max_discount_amount')
                 //     ->numeric()
                 //     ->sortable(),
-                // IconColumn::make('is_active')
-                //     ->boolean(),
-                IconColumn::make('is_exclusive')
+                IconColumn::make('is_active')
+                    ->label('فعال')
                     ->boolean(),
-                TextColumn::make('activates_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->jalaliDateTime(),
+                IconColumn::make('is_exclusive')
+                    ->label('انحصاری')
+                    ->boolean(),    
                 TextColumn::make('usages_count')
                     ->label('تعداد استفاده')
                     ->counts('usages')

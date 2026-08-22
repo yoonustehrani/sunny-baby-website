@@ -2,35 +2,24 @@
 
 namespace App\Livewire;
 
-use App\DiscountManager;
 use App\Enums\CheckoutType;
-use App\Enums\DiscountMethod;
-use App\Enums\DiscountTargetType;
-use App\Enums\OrderStatus;
-use App\Enums\OrderType;
 use App\Exceptions\ProductStockUnavailable;
 use App\Facades\Cart;
+use App\Facades\DiscountControl;
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
-use App\Models\Discount;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\OrderService;
 use App\Traits\CheckoutFormControllers;
 use App\Traits\LivewireAlerts;
-use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Session;
-use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 #[On('cart-updated')]
@@ -80,6 +69,7 @@ class ShowCheckout extends Component
     public function submit()
     {
         $this->form->validate();
+
         if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             $this->alert("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید", 'error');
             return;
@@ -130,20 +120,22 @@ class ShowCheckout extends Component
             }
 
             $orderService->setOrderNotes($this->form->note);
+
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
                 user: $user,
                 shipment: $shipment,
-                discountTotal: $checkoutData['total_discount'],
-                discountIds: $this->form->discounts->pluck('id')->toArray()
+                discounts: $this->form->discounts
             );
+
+            $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
 
             // Resetting the form
             $this->form->reset();
 
             try {
                 // Redirecting to payment service
-                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => array_last(explode('\\', $this->form->payment_gateway))]);
+                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => $gatewayName]);
             } catch (\Throwable $th) {
                 return $this->redirectRoute('user-account.orders');
             }
@@ -160,9 +152,8 @@ class ShowCheckout extends Component
         } catch(ModelNotFoundException $th) {
             $this->alert($th->getMessage());
         } catch (\Throwable $th) {
-            throw $th;
-            // Log::error($th->getMessage());
-            // $this->alert('خطای سرور', 'error');
+            Log::error($th->getMessage());            
+            $this->alert('خطای سرور', 'error');
         }
     }
 
@@ -193,17 +184,9 @@ class ShowCheckout extends Component
         $data['total'] = array_sum($data);
         
         if ($this->form->discounts->count() > 0) {
-            $calculatedDiscounts = new DiscountManager()->calculateDiscounts($data['cart_total'], $data['shipping_total'], $this->form->discounts);
+            $calculatedDiscounts = DiscountControl::calculateDiscounts($data['cart_total'], $data['shipping_total'], $this->form->discounts);
             
             $data = array_merge($data, $calculatedDiscounts['data']);
-
-            if ($data['order_discount'] > $data['cart_total']) {
-                $data['order_discount'] = $data['cart_total'];
-            }
-            
-            if ($data['shipping_discount'] > $data['shipping_total']) {
-                $data['shipping_discount'] = $data['shipping_total'];
-            }
 
             $data['total'] -= $data['order_discount'];
             $data['total'] -= $data['shipping_discount'];

@@ -15,6 +15,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,9 @@ class ItemsRelationManager extends RelationManager
                 TextColumn::make('quantity')->translateLabel()->sortable(),
                 TextColumn::make('total')->translateLabel()
                     ->getStateUsing(fn(Model $record) => format_price($record->total)),
+                IconColumn::make('is_paid_for')
+                    ->label('تسویه شده')
+                    ->boolean(),
                 TextColumn::make('created_at')
                     ->translateLabel()
                     ->html()

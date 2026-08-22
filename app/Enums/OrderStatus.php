@@ -18,7 +18,7 @@ enum OrderStatus: string implements HasLabel, HasColor
 
     #[TitleFa('در انتظار تایید پرداخت')]
     #[BadgeColor('pink')]
-    case AWAITIN_PAYMENT_CONFIRMATION = 'AC';
+    case AWAITING_PAYMENT_CONFIRMATION = 'AC';
 
     #[TitleFa('سبد خرید')]
     #[BadgeColor('primary')]

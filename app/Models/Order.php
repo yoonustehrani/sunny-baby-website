@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -46,7 +47,32 @@ class Order extends Model implements HasAttributeKeyLabels
         });
         self::updated(function(Model $order) {
             if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
-                OrderService::fromRawItems([], $order)->cancelOrderItems();
+                DB::transaction(function() use($order) {
+                    $items = $order->items()->unpaid()->get();
+                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+                    activity_log_causer_block($order, function() use($products, $items) {
+                        foreach ($items as $item) {
+                            $product = $products->firstWhere('id', $item->product_id);
+                            $product->decrement('reserved', $item->quantity);
+                        }
+                    });
+                }, 3);
+            }
+            if (in_array($order->status, [OrderStatus::PROCESSING, OrderStatus::SUSPENDED]) && in_array($order->getOriginal('status'), [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
+                DB::transaction(function() use($order) {
+                    $items = $order->items()->unpaid()->get();
+                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+                    activity_log_causer_block($order, function() use($products, $items) {
+                        foreach ($items as $item) {
+                            $product = $products->firstWhere('id', $item->product_id);
+                            $product->decrement('reserved', $item->quantity);
+                            $product->decrement('stock', $item->quantity);
+                            $item->update([
+                                'is_paid_for' => true
+                            ]);
+                        }
+                    });
+                }, 3);
             }
         });
         // self::deleted(function(Model $order) {
