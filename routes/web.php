@@ -24,11 +24,6 @@ use Illuminate\Support\Facades\Auth;
 
 Route::get('/', ShowHomeController::class)->name('home');
 
-Route::get('/test', function() {
-    return Auth::user()->notifications;
-    // OrderReceived::dispatch(Order::latest()->first());
-});
-
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
 

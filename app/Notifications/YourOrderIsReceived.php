@@ -56,10 +56,10 @@ class YourOrderIsReceived extends Notification implements ShouldQueue, SMSNotifi
     {
         return [
             'to' => $notifiable->phone_number,
-            'pattern' => 'wk1xgy6q2oz53j5',
+            'pattern' => 'ijqbt9sbdpxfvvt',
             'data' => [
                 'order_tracking_code' => $this->orderTrackingCode,
-                'fullname' => $notifiable->name ?: 'مشتری'
+                'fullname' => $notifiable->name ?: 'عزیز'
             ]
         ];
     }

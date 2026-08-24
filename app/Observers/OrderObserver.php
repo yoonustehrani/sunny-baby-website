@@ -4,7 +4,9 @@ namespace App\Observers;
 
 use App\Enums\OrderStatus;
 use App\Events\OrderAwaitsPaymentConfirmation;
+use App\Events\OrderPacked;
 use App\Events\OrderReceived;
+use App\Events\OrderShipped;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
@@ -34,13 +36,21 @@ class OrderObserver
      */
     public function updated(Order $order): void
     {
+        // سفارش هایی که هنوز توسط مشتری بعد از گذشت چند دقیقه پرداخت نشده اند
+        // idpahn8xxis67vn
         if ($order->wasChanged('status')) {
             switch ($order->status) {
+                case OrderStatus::PACKAGED:
+                    OrderPacked::dispatch($order);
+                    break;
                 case OrderStatus::AWAITING_PAYMENT_CONFIRMATION:
                     OrderAwaitsPaymentConfirmation::dispatch($order);
                     break;
                 case OrderStatus::PROCESSING:
                     OrderReceived::dispatch($order);
+                    break;
+                case OrderStatus::SHIPPED:
+                    OrderShipped::dispatch($order);
                     break;
             }
             if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
