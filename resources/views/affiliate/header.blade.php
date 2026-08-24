@@ -182,8 +182,8 @@
             <div class="relative" x-data="{ dropdownOpen: false }" @click.outside="dropdownOpen = false">
                 <a class="flex items-center text-gray-700 dark:text-gray-400" href="#"
                     @click.prevent="dropdownOpen = ! dropdownOpen">
-                    <span class="ml-3 h-11 w-11 overflow-hidden rounded-full">
-                        <img src="{{ asset($user->business?->logo->url ?: 'images/user-icon.png') }}" alt="User" />
+                    <span class="ml-3 size-12 flex items-center justify-center overflow-hidden rounded-full">
+                        <img src="{{ asset($user->business?->logo ?: 'images/user-icon.png') }}" class="w-auto h-10" alt="User" />
                     </span>
 
                     <span class="text-theme-sm mr-1 block font-medium"> {{ $user->name }} </span>
@@ -222,7 +222,7 @@
                                 @lang('Edit profile')
                             </a>
                         </li>
-                        <li>
+                        {{-- <li>
                             <a href="messages.html"
                                 class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                 <svg class="fill-gray-500 group-hover:fill-gray-700 dark:fill-gray-400 dark:group-hover:fill-gray-300"
@@ -247,7 +247,7 @@
                                 </svg>
                                 @lang('Support')
                             </a>
-                        </li>
+                        </li> --}}
                     </ul>
                     <form action="{{ route('logout') }}" method="post">
                         @csrf

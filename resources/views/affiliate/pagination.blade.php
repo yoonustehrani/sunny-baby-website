@@ -19,28 +19,46 @@
                         fill=""></path>
                 </svg>
             </button>
-            @foreach ($elements as $element)
-                {{-- Ellipsis --}}
-                @if (is_string($element))
-                    <span class="px-2 text-gray-400">{{ $element }}</span>
+            @php
+                $current = $paginator->currentPage();
+                $last = $paginator->lastPage();
+
+                $pages = collect();
+
+                // Always show first page
+                $pages->push(1);
+
+                // Pages around current page
+                for ($page = $current - 1; $page <= $current + 1; $page++) {
+                    if ($page > 1 && $page < $last) {
+                        $pages->push($page);
+                    }
+                }
+
+                // Always show last page
+                if ($last > 1) {
+                    $pages->push($last);
+                }
+
+                $pages = $pages->unique()->sort()->values();
+            @endphp
+
+            @foreach ($pages as $index => $page)
+                @if ($index > 0 && $page > $pages[$index - 1] + 1)
+                    <span class="px-2 text-gray-400">...</span>
                 @endif
 
-                {{-- Page links --}}
-                @if (is_array($element))
-                    @foreach ($element as $page => $url)
-                        <button
-                            wire:key="paginator-products-page{{ $page }}"
-                            wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')"
-                            @class([
-                                'flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium',
-                                'bg-blue-500/[0.08] text-brand-500' => $page === $paginator->currentPage(),
-                                'text-gray-700 dark:text-gray-400 hover:text-brand-500' => $page !== $paginator->currentPage(),
-                            ])
-                        >
-                            {{ $page }}
-                        </button>
-                    @endforeach
-                @endif
+                <button
+                    wire:key="paginator-products-page-{{ $page }}"
+                    wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')"
+                    @class([
+                        'flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium',
+                        'bg-blue-500/[0.08] text-brand-500' => $page === $current,
+                        'text-gray-700 dark:text-gray-400 hover:text-brand-500' => $page !== $current,
+                    ])
+                >
+                    {{ $page }}
+                </button>
             @endforeach
             {{-- @foreach ($paginator->getUrlRange(1, $paginator->lastPage()) as $page => $url)
                 <button 

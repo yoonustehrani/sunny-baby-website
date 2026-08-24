@@ -21,12 +21,6 @@ class ProductsTable
     {
         return $table
             ->columns([
-                // TextColumn::make('parent_id')
-                //     ->numeric()
-                //     ->sortable(),
-                // TextColumn::make('brand_id')
-                //     ->numeric()
-                //     ->sortable(),
                 TextColumn::make('type')
                     ->badge()
                     ->searchable()
@@ -39,54 +33,27 @@ class ProductsTable
                     ->translateLabel()
                     ->searchable()
                     ->wrap(),
-                // TextColumn::make('slug')
-                //     ->searchable(),
-                // TextColumn::make('price')
-                //     ->translateLabel()
-                //     ->numeric()
-                //     ->suffix(' تومان'),
-                // TextColumn::make('discounted_price')
-                //     ->translateLabel()
-                //     ->numeric()
-                //     ->suffix(' تومان'),
                 TextColumn::make('stock')
                     ->translateLabel()
                     ->numeric()
+                    ->color(function(int $state) {
+                        if ($state == 0) {
+                            return 'danger';
+                        } else {
+                            return null;
+                        }
+                    })
                     ->sortable(),
-                // TextColumn::make('reserved')
-                //     ->numeric()
-                //     ->sortable(),
-                // TextColumn::make('weight')
-                //     ->numeric()
-                //     ->sortable(),
-                // IconColumn::make('is_active')
-                //     ->boolean(),
-                // TextColumn::make('deleted_at')
-                //     ->dateTime()
-                //     ->sortable()
-                //     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->translateLabel()
-                    ->dateTime()
-                    // ->getStateUsing(fn(Product $prodcut) => jalali($prodcut->created_at))
+                    ->jalaliDateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->translateLabel()
-                    ->dateTime()
-                    // ->getStateUsing(fn(Product $prodcut) => jalali($prodcut->updated_at))
+                    ->jalaliDateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                // TextColumn::make('affiliate_price')
-                //     ->money()
-                //     ->sortable(),
-                // TextColumn::make('low_stock_count')
-                //     ->numeric()
-                //     ->sortable(),
-                // IconColumn::make('reviews_allowed')
-                //     ->boolean(),
-                // TextColumn::make('imported_id')
-                //     ->searchable(),
             ])
             ->filters([
                 SelectFilter::make('type')

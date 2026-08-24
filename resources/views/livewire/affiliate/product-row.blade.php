@@ -1,41 +1,46 @@
 <div>
-    <div class="grid grid-cols-7 text-gray-800 dark:text-white/90" @if($product->isVariant()) x-bind:class="{ 'hidden': displayVariable != {{ $product->parent_id }} }" @endif>
-        <div class="px-5 py-4 sm:px-6">
+    <div class="flex flex-col items-center bg-gray-200 dark:bg-gray-900 lg:bg-transparent lg:grid lg:grid-cols-7 text-gray-800 dark:text-white/90" @if($product->isVariant()) x-bind:class="{ 'hidden lg:hidden': displayVariable != {{ $product->parent_id }} }" @endif>
+        <div class="px-5 py-3 lg:py-4 sm:px-6 hidden lg:block lg:order-1">
             <div class="flex items-center">
                 <p class="text-gray-500 text-theme-sm dark:text-gray-400">
                     {{ $index }}
                 </p>
             </div>
         </div>
-        <div class="px-5 py-4 sm:px-6">
+        <div class="px-5 py-3 lg:py-4 sm:px-6 order-2">
             <div class="flex items-center">
                 <p class="text-gray-500 text-theme-sm dark:text-gray-400">
+                    <span>کد محصول: </span>
                     {{ $product->sku ?: 'تعریف نشده' }}
                 </p>
             </div>
         </div>
-        <div class="px-5 py-4 sm:px-6 col-span-2">
+        <div class="px-5 py-3 lg:py-4 sm:px-6 lg:col-span-2 order-1 lg:order-3">
             <div class="flex items-center">
-                <div class="flex items-center gap-3">
-                    @if ($product->main_image)
-                        <div class="w-10 h-10 overflow-hidden rounded-md">
-                            <img src="{{ asset($product->main_image->thumbnail_url) }}" alt="{{ $product->title ?? '' }}" />
+                <div class="flex flex-col lg:flex-row items-center lg:items-start gap-3">
+                    @php
+                        $item = $product->parent_id ? $product->parent : $product;
+                        $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+                        if(!$image && $product->parent_id) {
+                            $image = $item->cover_images->first();
+                        }
+                    @endphp
+                    @if ($image?->file)
+                        <div>
+                            <a href="{{ asset($image->file->url) }}" target="_blank" class="size-20 lg:size-10 overflow-hidden rounded-md inline-block">
+                                <img src="{{ asset($image->file->thumbnail_url) }}" alt="{{ $product->title ?? '' }}" />
+                            </a>
                         </div>
                     @endif
-                    <div>
-                        @if ($product->isVariant())
-                            <span
-                            class="block font-medium text-theme-sm">
-                                {{ $product->variant_title }}
-                            </span>
-                        @else
+                    <div class="text-center lg:text-right">
                         <span
                             class="block font-medium text-theme-sm">
                             @if ($product->title)
                                 {{ $product->title }}
+                            @else
+                                {{ $product->getVariantTitle() }}
                             @endif
                         </span>
-                        @endif
                         @if ($product->isVariable())
                             <span class="block text-gray-500 text-theme-xs dark:text-gray-400">
                                 دارای {{ $product->variants->count() }} نوع محصول
@@ -45,13 +50,15 @@
                 </div>
             </div>
         </div>
-        <div class="px-5 py-4 sm:px-6">
+        <div @class(["px-5 py-3 lg:py-4 sm:px-6 order-4 lg:order-3", "hidden lg:block" => is_null($product->affiliate_price)])">
+            <span class="lg:hidden">قیمت: </span>
             <span>{{ $product->affiliate_price ? format_price($product->affiliate_price) : '---' }}</span>
         </div>
-        <div class="px-5 py-4 sm:px-6">
+        <div @class(["px-5 py-3 lg:py-4 sm:px-6 order-3 lg-order-4", "hidden lg:block" => is_null($product->affiliate_price)])">
+            <span class="lg:hidden">موجودی: </span>
             <span>@if($product->available_stock < 1) @lang('Unavailable') @else {{ $product->available_stock }} عدد @endif</span>
         </div>
-        <div class="px-5 py-4 sm:px-6">
+        <div class="px-5 py-3 lg:py-4 sm:px-6 order-5">
             <div class="flex items-center">
                 @if (! $product->isVariable())
                     @if ($inCart)

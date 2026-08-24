@@ -26,7 +26,6 @@ class CreateOrder extends Component
     public function updatedCats(): void
     {
         $this->resetPage();
-        \Log::alert('updatedCats');
     }
 
     public function updatedOrderBy(): void
@@ -41,10 +40,11 @@ class CreateOrder extends Component
 
     public function render()
     {
+        // dd($this->getMetaData());
         return view('livewire.affiliate.create-order', $this->getMetaData())
             ->with('products', $this->getProducts(with: ['variants' => function($q) {
-                $q->with('images', 'attribute_options');
-            }, 'images']))
+                $q->with('cover_images', 'variant_features.variables');
+            }, 'cover_images']))
         ->title(__('New Order'));
     }
 }

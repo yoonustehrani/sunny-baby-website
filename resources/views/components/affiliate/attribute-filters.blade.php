@@ -4,10 +4,10 @@
         <span class="text-2xl font-bold">{{ $attribute->label }}</span>
         <span class="icon icon-arrow-up"></span>
     </div>
-    @if ($attribute->options->count())
+    @if ($attribute->variables->count())
         <div id="attr-filter-{{ md5($attribute->label) }}" class="show">
-            <ul class="space-y-3">
-                @foreach ($attribute->options as $option)
+            <ul class="grid grid-cols-2 lg:grid-cols-3 max-h-72 overflow-y-auto overflow-x-hidden">
+                @foreach ($attribute->variables as $option)
                     <li class="p-2" x-data="{ id: {{ $option->id }}, checkboxToggle: {{ $this->isFilterSelected($attribute->id, $option->id) ? 'true' : 'false' }} }">
                         <label for="attr-op-{{ $option->id }}" class="flex gap-2 cursor-pointer items-center text-sm font-medium text-gray-700 select-none dark:text-gray-400">
                             <div class="relative">
