@@ -37,7 +37,7 @@ class Transaction extends Model
 
     public function getMethod(): PaymentGateway
     {
-        return Payment::getGateway($this->method);
+        return Payment::getGateway($this->method)->setTransaction($this);
     }
 
     public function markAsPaid()

@@ -16,7 +16,7 @@ class ShowOrder extends Component
         $this->authorize('view', $order);
         $order->load(['shipment.address.city.province', 'items' => function($q) {
             $q->with(['product' => function($qx) {
-                $qx->with('parent', 'attribute_options');
+                $qx->with('parent', 'variables');
             }]);
         }]);
     }

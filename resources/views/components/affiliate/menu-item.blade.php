@@ -1,12 +1,21 @@
 <li>
-    <a href="{{ $url }}" @class(['menu-item group', $class ?? '', 'menu-item-active' => $current, 'menu-item-inactive' => !$current])
-        @if (! empty($subitems))
-            @click.prevent="selected = (selected === '{{ $route }}' ? '':'{{ $route }}')"
+    <a 
+        href="{{ $url }}"
+        @class(['menu-item group', $class ?? '', 'menu-item-active' => $current, 'menu-item-inactive' => !$current])
+        wire:navigate
+        x-on:click.prevent="selected = (selected === '{{ $route }}' ? '':'{{ $route }}')"
+        {{-- @if (! empty($subitems))
+            
         @else
-            wire:navigate
-        @endif
-        :class="(selected === '{{ $route }}') ? 'menu-item-active' : 'menu-item-inactive'">
-        {{-- class="menu-item group" --}}
+            
+        @endif --}}
+        {{-- x-init="window.addEventListener('popstate', () => {
+            console.log('URL changed:', window.location.href);
+        });" --}}
+        {{-- x-on:click.outside='console.log($event.target.classList.includes("menu-item"))' --}}
+        {{-- window.location.href --}}
+        {{-- :class="(selected === '{{ $route }}') ? 'menu-item-active' : 'menu-item-inactive'" --}}
+        >
         <svg 
             @class(['menu-item-icon-active' => $current, 'menu-item-icon-inactive' => !$current])
             width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -34,17 +43,12 @@
 
     @if (count($subitems))
         <div class="overflow-hidden transform translate"
-            :class="(selected === '{{ $route }}') ? 'block' :'hidden'">
+            :class="(selected === '{{ $route }}') ? 'block' :'hidden'"
+            >
             <ul :class="sidebarToggle ? 'lg:hidden' : 'flex'"
                 class="flex flex-col gap-1 mt-2 menu-dropdown pl-9">
                 @foreach ($subitems as $item)
                     <x-affiliate.menu-item :route='$item["route"]' :title='$item["title"]' class="menu-dropdown-item group"/>
-                    {{-- <li>
-                        <a href="form-elements.html" 
-                            :class="page === 'formElements' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'">
-                            Form Elements
-                        </a>
-                    </li> --}}
                 @endforeach
             </ul>
         </div>

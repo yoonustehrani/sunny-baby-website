@@ -214,7 +214,6 @@
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     انتخاب شیوه ارسال محصول <span class="text-red-500">*</span>
                 </label>
-                <x-error name="form.carrier_class" />
                 <div x-data="{ isOptionSelected: false }" class="relative z-20 bg-transparent">
                     <select
                         wire:model.live.debounce.300ms='form.carrier_class'
@@ -251,19 +250,34 @@
                         </svg>
                     </span>
                 </div>
+                <x-error name="form.carrier_class" />
                 @endif
             </div>
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                    انتخاب درگاه پرداخت
+                    انتخاب درگاه پرداخت <span class="text-red-500">*</span>
                 </label>
                 <div x-data="{ isOptionSelected: false }" class="relative z-20 bg-transparent">
                     <select
+                        wire:model.live.debounce.300ms='form.payment_gateway'
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                        :class="isOptionSelected &amp;&amp; 'text-gray-800 dark:text-white/90'" @change="isOptionSelected = true">
-                        <option value="" selected disabled class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
-                            زرین پال
+                        {{-- :class="isOptionSelected &amp;&amp; 'text-gray-800 dark:text-white/90'" @change="isOptionSelected = true" --}}
+                        >
+                        <option value="" disabled class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                            انتخاب کنید
                         </option>
+                        @php
+                            $gateways = collect(\App\Facades\Payment::getGateways())
+                                ->map(fn($x) => \App\Facades\Payment::getGateway($x))
+                                ->toArray();
+                            // \Log::alert($gateways);
+                            // dd($gateways);
+                        @endphp
+                        @foreach ($gateways as $gateway)
+                            <option value="{{ $gateway::class }}" class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                                {{ $gateway->getName() }}
+                            </option>
+                        @endforeach
                     </select>
                     <span
                         class="pointer-events-none absolute top-1/2 right-4 z-30 -translate-y-1/2 text-gray-700 dark:text-gray-400">
@@ -274,6 +288,7 @@
                         </svg>
                     </span>
                 </div>
+                <x-error name="form.payment_gateway" />
             </div>
         </div>
         <div class="p-5 border-t border-gray-100 dark:border-gray-800 sm:p-6">

@@ -45,8 +45,12 @@ class ZarinpalGateway extends PaymentGateway
 
     public function getTransactionUrl(): string
     {
-        $user = $this->transaction->user()->first();
         $paymentGateway = $this->getPaymentLib()->paymentGateway();
+        $previousAuth = $this->transaction->meta?->zarinpal?->authority;
+        if ($previousAuth) {
+            return $paymentGateway->getRedirectUrl($previousAuth);
+        }
+        $user = $this->transaction->user()->first();
         $request = new RequestRequest();
         $request->description = 'test';
         $request->amount = $this->transaction->amount * 10;

@@ -70,13 +70,13 @@
                                         <div class="flex items-center">
                                             <p class="text-gray-500 text-theme-sm dark:text-gray-400">
                                                 <span class="block font-medium text-theme-sm">
-                                                    {{ $item->product->isVariant() ? $item->product->parent->title : $item->product->title }}
+                                                    {{ $item->product->title ?: $item->product->parent->title }}
                                                 </span>
-                                                @if ($item->product->isVariant())
+                                                {{-- @if ($item->product->isVariant())
                                                     <span class="block text-gray-500 text-theme-xs dark:text-gray-400">
                                                         {{ $item->product->variant_title }}
                                                     </span>
-                                                @endif
+                                                @endif --}}
                                             </p>
                                         </div>
                                     </td>

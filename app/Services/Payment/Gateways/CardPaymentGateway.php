@@ -44,11 +44,11 @@ class CardPaymentGateway extends PaymentGateway
 
     public function getCardPan(): ?string
     {
-        return $this->transaction?->meta?->trx?->{"Card PAN"};
+        return '';
     }
 
     public function getBankReference(): ?string
     {
-        return (string) $this->transaction?->meta?->trx?->{"Reference ID"};
+        return '';
     }
 }

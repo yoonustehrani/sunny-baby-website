@@ -137,8 +137,8 @@ class OrderService
             $order_item = new OrderItem([
                 'product_id' => $product->getKey(),
                 'quantity' => $quantity,
-                'unit_price' => $product->price,
-                'unit_discount' => $product->discount_amount
+                'unit_price' => $this->cart?->isAffiliate() ? $product->affiliate_price : $product->price,
+                'unit_discount' => $this->cart?->isAffiliate() ? 0 : $product->discount_amount
             ]);
             return $order_item;
         });
@@ -192,16 +192,22 @@ class OrderService
                     'shipping_total' => $cost,
                 ]);
             }
-            $discountControl = DiscountControl::calculateDiscounts($this->order->subtotal, $this->order->shipping_total, $discounts);
-            $calculated = $discountControl['data'];
+            
 
-            $this->order->fill([
-                'total_discount' => $this->order->total_discount + array_sum($calculated),
-                'total' => zero_if_negative($this->order->total - array_sum($calculated)),
-                'shipping_total' => zero_if_negative($this->order->shipping_total - $calculated['shipping_discount'])
-            ]);
+            $discountIds = null;
 
-            $discountIds = $discountControl['discounts']->pluck('id')->toArray();
+            if ($discounts) {
+                $discountControl = DiscountControl::calculateDiscounts($this->order->subtotal, $this->order->shipping_total, $discounts);
+                $calculated = $discountControl['data'];
+
+                $this->order->fill([
+                    'total_discount' => $this->order->total_discount + array_sum($calculated),
+                    'total' => zero_if_negative($this->order->total - array_sum($calculated)),
+                    'shipping_total' => zero_if_negative($this->order->shipping_total - $calculated['shipping_discount'])
+                ]);
+
+                $discountIds = $discountControl['discounts']->pluck('id')->toArray();
+            }
 
             $order = $user->orders()->save($this->order);
 
@@ -213,9 +219,11 @@ class OrderService
                     $order->shipment()->save($shipment);
                 }
                 $order->items()->saveMany($this->getOrderItemsCollection(onlyNewItems: true));
-                $order->discounts()->sync(
-                    collect($discountIds)->mapWithKeys(fn($id) => [$id => ['user_id' => Auth::id()]])->toArray()
-                );
+                if ($discountIds) {
+                    $order->discounts()->sync(
+                        collect($discountIds)->mapWithKeys(fn($id) => [$id => ['user_id' => Auth::id()]])->toArray()
+                    );
+                }
             });
             DB::commit();
             if ($this->cart) {
