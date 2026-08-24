@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\HasAttributeKeyLabels;
+use App\Observers\OrderObserver;
 use App\Services\OrderService;
 use App\Traits\HasUniqueTrackingCode;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +19,7 @@ use Override;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
+#[ObservedBy(OrderObserver::class)]
 class Order extends Model implements HasAttributeKeyLabels
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
@@ -36,48 +39,6 @@ class Order extends Model implements HasAttributeKeyLabels
         return [
             'status' => 'وضعیت'
         ];
-    }
-
-    public static function booted()
-    {
-        self::creating(function(Model $order) {
-            if (! $order->status) {
-                $order->status = OrderStatus::PENDING;
-            }
-        });
-        self::updated(function(Model $order) {
-            if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
-                DB::transaction(function() use($order) {
-                    $items = $order->items()->unpaid()->get();
-                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
-                    activity_log_causer_block($order, function() use($products, $items) {
-                        foreach ($items as $item) {
-                            $product = $products->firstWhere('id', $item->product_id);
-                            $product->decrement('reserved', $item->quantity);
-                        }
-                    });
-                }, 3);
-            }
-            if (in_array($order->status, [OrderStatus::PROCESSING, OrderStatus::SUSPENDED]) && in_array($order->getOriginal('status'), [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
-                DB::transaction(function() use($order) {
-                    $items = $order->items()->unpaid()->get();
-                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
-                    activity_log_causer_block($order, function() use($products, $items) {
-                        foreach ($items as $item) {
-                            $product = $products->firstWhere('id', $item->product_id);
-                            $product->decrement('reserved', $item->quantity);
-                            $product->decrement('stock', $item->quantity);
-                            $item->update([
-                                'is_paid_for' => true
-                            ]);
-                        }
-                    });
-                }, 3);
-            }
-        });
-        // self::deleted(function(Model $order) {
-        //     $order->transactions()->delete();
-        // });
     }
 
     public function casts(): array

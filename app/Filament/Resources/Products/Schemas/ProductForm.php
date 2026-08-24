@@ -93,14 +93,12 @@ class ProductForm
                         ->default(0),
                     TextInput::make('low_stock_count')
                         ->hidden($whenVariable)
-                        ->label('موجودی کم')
-                        ->required()
-                        ->numeric()
-                        ->default(1),
+                        ->label('حداقل موجودی')
+                        ->numeric(),
                     TextInput::make('weight')
                         ->translateLabel()
                         ->integer()
-                        ->suffix('گرم'),
+                        ->suffix('گرم')
                 ])->columns(3),
             self::featuresInputSchema($record),
             Section::make([

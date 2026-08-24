@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Facades\SMS;
 use App\Models\AuthCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -60,7 +61,7 @@ trait LoginMethods
     protected function getFreshAuthCode(): AuthCode
     {
         $code = generate_otp_code();
-        send_otp($this->phone_number, $code);
+        SMS::sendOTP($this->phone_number, $code);
         return AuthCode::query()->updateOrCreate(
             ['phone_number' => $this->phone_number],
             ['code' => $code, 'expires_at' => now()->addMinutes(2)]

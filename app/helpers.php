@@ -5,13 +5,9 @@ use App\Facades\Shipping;
 use App\Models\Address;
 use App\Models\Transaction;
 use App\Services\CartService;
-use App\Services\PaymentService;
 use App\Services\Shipping\Carrier;
-use App\Services\SMSService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\CauserResolver;
@@ -158,16 +154,6 @@ if (! function_exists('dynamic_compare')) {
             default:
                 throw new Exception('Operator does not exists');
         }
-    }
-}
-
-if (! function_exists('send_otp')) {
-    function send_otp(string $phone_number, string $code)
-    {
-        if (config('services.sms.enabled')) {
-            return (new SMSService())->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
-        }
-        Log::alert('code: ' . $code);
     }
 }
 

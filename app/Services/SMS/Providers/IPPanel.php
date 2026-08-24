@@ -1,21 +1,23 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\SMS\Providers;
 
-use Exception;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Override;
 
-class SMSService
+class IPPanel extends SMSProvider
 {
     const BASE_URL = 'https://edge.ippanel.com/v1/api';
-    const CACHE_KEY = 'farazsms-auth-token';
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
+    const CACHE_KEY = 'ippanel-auth-token';
+
+    protected function getAuthToken()
     {
-        //
+        return env('IPPANEL_API_KEY');
+    }
+
+    protected function getOTPPatternCode(): string
+    {
+        return env('IPPANEL_OTP_PATTERN_CODE');
     }
 
     public function sendPattern(string $to, string $pattern, array $data)
@@ -29,12 +31,7 @@ class SMSService
         ]);
     }
 
-    protected function getAuthToken()
-    {
-        return env('FARAZSMS_API_KEY');
-    }
-
-    protected function sendRequest(string $url, array $data = [], $auth = false)
+    protected function sendHTTPRequest(string $url, array $data = [], $auth = false)
     {
         $http = Http::baseUrl(self::BASE_URL)->acceptJson();
         if (! $auth) {

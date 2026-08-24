@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\DiscountManager;
+use App\Notifications\Channels\SMSChannel;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +36,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->extend(ChannelManager::class, function ($manager) {
+            $manager->extend(SMSChannel::class, function ($app) {
+                return $app->make(SMSChannel::class);
+            });
+            $manager->extend(SMSChannel::class, function ($app) {
+                return $app->make(SMSChannel::class);
+            });
+            return $manager;
+        });
+
         Event::listen(Login::class, function (Login $event) {
             if ($event->user->isAdmin()) {
                 activity()

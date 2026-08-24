@@ -29,7 +29,7 @@ return new class extends Migration
 
             $table->integer('stock')->unsigned()->default(0);
             $table->integer('reserved')->unsigned()->default(0);
-            $table->integer('low_stock_count')->default(1);
+            $table->integer('low_stock_count')->unsigned()->nullable();
             $table->integer('weight')->nullable()->unsigned();
 
             $table->boolean('reviews_allowed')->default(true);

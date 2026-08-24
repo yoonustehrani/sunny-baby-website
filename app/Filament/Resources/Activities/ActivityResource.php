@@ -48,10 +48,11 @@ class ActivityResource extends ActivitylogResource
             })
             ->formatStateUsing(function ($state, Model $record) {
                 $modelResource = filament()->getModelResource($state);
-                if ($modelResource) {
+                if ($modelResource && !is_null($record->subject)) {
                     $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
                     return $modelResource::getModelLabel() . ' > ' . $record->subject->{$attr};
                 }
+                
                 /** @var Activity $record */
                 if (! $state) {
                     return '-';

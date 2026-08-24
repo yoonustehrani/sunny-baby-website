@@ -24,15 +24,5 @@ class HamkarSeeder extends Seeder
             'role_type' => UserRoleType::AFFILIATE
         ]);
         $af_user->save();
-        // Order::factory()->affiliate()->complete()->state(['user_id' => $af_user])->create();
-        // Order::factory()->affiliate()->complete()->shipped()->state(['user_id' => $af_user])->create();
-        // $sho2 = Order::factory()->affiliate()->complete()->processing()->state(['user_id' => $af_user])->create();
-        // $sho2->shipment()->save(new Shipment([
-        //     'address_id' => $address->id,
-        //     'carrier_class' => PeykCarrier::class,
-        //     'cost' => null
-        // ]));
-        // Order::factory()->affiliate()->complete()->mutable()->state(['user_id' => $af_user])->create();
-        // Order::factory()->affiliate()->complete()->mutable()->processing()->state(['user_id' => $af_user])->create();
     }
 }

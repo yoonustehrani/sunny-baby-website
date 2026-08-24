@@ -128,10 +128,11 @@ class OrderService
         return Product::whereIn('id', array_keys($this->newItems))->get();
     }
 
-    public function getOrderItemsCollection()
+    public function getOrderItemsCollection(bool $onlyNewItems = false)
     {
         $products = $this->getItemsAsProduct();
-        return collect($this->items)->map(function($quantity, $key) use ($products) {
+        $items = $onlyNewItems ? $this->newItems : $this->items;
+        return collect($items)->map(function($quantity, $key) use ($products) {
             $product = $products->firstWhere('id', $key);
             $order_item = new OrderItem([
                 'product_id' => $product->getKey(),
@@ -211,7 +212,7 @@ class OrderService
                 if ($shipment) {
                     $order->shipment()->save($shipment);
                 }
-                $order->items()->saveMany($this->getOrderItemsCollection());
+                $order->items()->saveMany($this->getOrderItemsCollection(onlyNewItems: true));
                 $order->discounts()->sync(
                     collect($discountIds)->mapWithKeys(fn($id) => [$id => ['user_id' => Auth::id()]])->toArray()
                 );

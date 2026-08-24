@@ -2,26 +2,29 @@
 
 namespace App\Models;
 
+use Override;
 use App\Enums\ProductType;
 use App\HasAttributeKeyLabels;
+use App\Observers\ProductObserver;
 use App\Traits\DiscountMethods;
 use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Laravel\Scout\Searchable;
 use Spatie\Activitylog\LogOptions;
-use Override;
 use Spatie\Activitylog\Traits\LogsActivity;
 
+#[ObservedBy(ProductObserver::class)]
 class Product extends Model implements HasAttributeKeyLabels
 {
     /** @use HasFactory<\Database\Factories\ProductFactory> */
-    use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity;
+    use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity, SoftDeletes;
 
     protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
 
@@ -38,24 +41,30 @@ class Product extends Model implements HasAttributeKeyLabels
         ];
     }
 
-    public static function booted()
-    {
-        static::saving(function(Product $product) {
-            if ($product->type !== ProductType::VARIANT) {
-                if (! $product->slug) {
-                    $product->slug = str_replace(' ', '-', $product->title);
-                }
-            } else {
-                $product->slug = null;
-            }
-        });
-    }
-
     #[Override]
     public function getAttributeKeyLabels(): array
     {
         return [
-            'reserved' => 'موجودی رزرو شده'
+            'id' => 'شناسه',
+            'parent_id' => 'شناسه محصول مادر',
+            'brand_id' => 'شناسه برند',
+            'type' => 'نوع محصول',
+            'sku' => 'کد محصول',
+            'title' => 'عنوان',
+            'slug' => 'شناسه یکتا url',
+            'description' => 'توضیحات',
+            'price' => __('Price'),
+            'discounted_price' => __('Discounted price'),
+            'affiliate_price' => __('Affiliate price'),
+            'weight' => 'وزن',
+            'reviews_allowed' => 'مجوز کامنت',
+            'imported_id' => 'شناسه درون‌ریزی',
+            'is_active' => 'مجوز نمایش',
+            'deleted_at' => 'تاریخ حذف',
+            'created_at' => 'تاریخ ایجاد',
+            'reserved' => 'موجودی رزرو شده',
+            'stock' => __('Stock'),
+            'low_stock_count' => 'حداقل موجودی'
         ];
     }
 

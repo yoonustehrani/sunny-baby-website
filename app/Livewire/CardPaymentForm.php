@@ -27,6 +27,9 @@ class CardPaymentForm extends Component
         if ($transaction->user_id !== Auth::id()) {
             abort(403);
         }
+        if ($transaction->status === TransactionStatus::PAID) {
+            $this->redirectRoute('user-account.orders.show', ['orderId' => $transaction->payable_id]);
+        }
         $this->transaction = $transaction;
     }
 
@@ -59,7 +62,7 @@ class CardPaymentForm extends Component
                 'status' => TransactionStatus::AWAITING_CONFIRMATION
             ]);
             $this->transaction->save();
-            $this->transaction->payable()->update([
+            $this->transaction->payable->update([
                 'status' => OrderStatus::AWAITING_PAYMENT_CONFIRMATION
             ]);
             DB::commit();

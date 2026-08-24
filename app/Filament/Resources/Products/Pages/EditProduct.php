@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductFeature;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -48,6 +49,21 @@ class EditProduct extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    #[Override]
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data) {
+            /** @var Product $product */
+            $product = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($record->getKey());
+
+            $product->update($data);
+
+            return $product->refresh();
+        });
     }
 
     /**

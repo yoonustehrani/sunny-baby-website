@@ -1,6 +1,7 @@
 <?php
 
 use App\BankDetector;
+use App\Events\OrderReceived;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{
     AuthController,
@@ -17,9 +18,16 @@ use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
 use App\Livewire\Pages\{BrandProducts, Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
 use App\Models\Category;
 use App\Models\FeatureVariable;
+use App\Models\Order;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', ShowHomeController::class)->name('home');
+
+Route::get('/test', function() {
+    return Auth::user()->notifications;
+    // OrderReceived::dispatch(Order::latest()->first());
+});
 
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
