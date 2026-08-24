@@ -358,9 +358,7 @@ class CreateProductWizardForm
                                         ->default(0),
                                     TextInput::make('low_stock_count')
                                         ->label('موجودی کم')
-                                        ->required()
-                                        ->numeric()
-                                        ->default(1),
+                                        ->numeric(),
                                     TextInput::make('weight')
                                         ->translateLabel()
                                         ->integer()

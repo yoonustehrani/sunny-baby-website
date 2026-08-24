@@ -13,6 +13,9 @@ class ProductObserver
 
     public function saving(Product $product): void
     {
+        if ($product->low_stock_count == 0) {
+            $product->low_stock_count = null;
+        }
         if ($product->type !== ProductType::VARIANT) {
             if (! $product->slug) {
                 $product->slug = str_replace(' ', '-', $product->title);
