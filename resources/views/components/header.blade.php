@@ -1,4 +1,7 @@
 <header id="header" class="header-default {{ $absolute ? 'header-absolute' : '' }}">
+    @php
+        $headerConfig = \App\Models\Setting::getConfig('header');
+    @endphp
     <div class="px_15 lg-px_40">
         <div class="row wrapper-header align-items-center">
             <div class="col-md-4 col-3 tf-lg-hidden">
@@ -9,9 +12,11 @@
                 </a>
             </div>
             <div class="col-xl-3 col-md-4 col-6 tw:py-2">
-                <a href="{{ route('home') }}" class="logo-header">
-                    <img src="{{ asset('images/logo/sunny-baby-logo-rec.webp') }}" alt="logo" class="logo tw:h-full tw:max-h-16 tw:lg:max-h-20 tw:w-auto">
-                </a>
+                @isset($headerConfig['logo'])
+                    <a href="{{ route('home') }}" class="logo-header">
+                        <img src="{{ asset('storage/' . $headerConfig['logo']) }}" alt="{{ $headerConfig['logo_alt'] ?? 'logo' }}" class="logo tw:h-full tw:max-h-16 tw:lg:max-h-20 tw:w-auto">
+                    </a>
+                @endisset
             </div>
             <div class="col-xl-6 tf-md-hidden">
                 <x-nav />

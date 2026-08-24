@@ -4,6 +4,9 @@
         <path class="tw:fill-[#D9E5BD]" d="M0 122L21.5 129C43 136 86 150 128.8 154.3C171.7 158.7 214.3 153.3 257.2 142.7C300 132 343 116 385.8 114.8C428.7 113.7 471.3 127.3 514.2 132.2C557 137 600 133 642.8 137.2C685.7 141.3 728.3 153.7 771.2 156C814 158.3 857 150.7 878.5 146.8L900 143L900 201L878.5 201C857 201 814 201 771.2 201C728.3 201 685.7 201 642.8 201C600 201 557 201 514.2 201C471.3 201 428.7 201 385.8 201C343 201 300 201 257.2 201C214.3 201 171.7 201 128.8 201C86 201 43 201 21.5 201L0 201Z"></path>
     </svg>
 </div>
+@php
+    $footerConfig = \App\Models\Setting::getConfig('footer');
+@endphp
 <footer id="footer" class="footer md-pb-70 tw:border-0! tw:bg-[#D9E5BD]">
     <div class="footer-wrap">
         <div class="footer-body">
@@ -18,14 +21,20 @@
                                 </a>
                             </div>
                             <ul>
-                                <li>
-                                    <p>آدرس: مشهد - میدان ۱۷ شهریور - مجتمع تجاری رضا - طبقه همکف پلاک ۲۷</p>
-                                </li>
-                                <li>
-                                    <p>شماره تماس: <a href="tel:09155528922" dir="ltr" class="block [direction:ltr]">۰۹۱۵ ۵۵۲ ۸۹۲۲</a></p>
-                                </li>
+                                @isset($footerConfig['address'])
+                                    <li>
+                                        <p>{{ $footerConfig['address'] }}</p>
+                                    </li>
+                                @endisset
+                                @isset($footerConfig['phone'])
+                                    <li>
+                                        <p>شماره تماس: <a href="tel:{{ trim(str_replace(' ', '', $footerConfig['phone'])) }}" dir="ltr" class="block [direction:ltr]">{{ $footerConfig['phone'] }}</a></p>
+                                    </li>
+                                @endisset
                             </ul>
-                            <a href="https://nshn.ir/23rb1FsipJdS35" target="_blank" class="tf-btn btn-line">روی نقشه<i class="icon icon-arrow1-top-left"></i></a>
+                            @isset($footerConfig['map_url'])
+                                <a href="{{ $footerConfig['map_url'] }}" target="_blank" class="tf-btn btn-line">روی نقشه<i class="icon icon-arrow1-top-left"></i></a>
+                            @endisset
                             <ul class="tf-social-icon d-flex gap-10">
                                 <li><a href="index.html#" class="box-icon w_34 round social-facebook social-line"><i class="icon fs-14 icon-fb"></i></a></li>
                                 <li><a href="index.html#" class="box-icon w_34 round social-twiter social-line"><i class="icon fs-12 icon-Icon-x"></i></a></li>

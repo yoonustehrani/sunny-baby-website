@@ -3,6 +3,8 @@
 namespace App\Services\Shipping;
 
 use App\Facades\Cart;
+use App\Models\Setting;
+use Exception;
 
 class PishtazCarrier extends Carrier
 {
@@ -17,29 +19,40 @@ class PishtazCarrier extends Carrier
     {
         $weight = $this->weight;
         $cost = 0;
-		$weight /= 1000;
-		switch (true) {
-			case $weight <= 0.4:
-				$cost = 40;
-				break;
-			case $weight <= 0.8:
-				$cost = 50;
-				break;
-			case $weight <= 1.2:
-				$cost = 60;
-				break;
-			case $weight <= 1.6:
-				$cost = 70;
-				break;
-			case $weight <= 2:
-				$cost = 80;
-				break;
-			case $weight > 2:
-				$cost = 0;
-				break;
-		}
-		return $cost * 1000;
-        return 0;
+
+        $config = Setting::getConfig('pishtaz[weight_prices]');
+        
+        if (! $config) {
+            throw new Exception('نرخ های پست پیشتاز تنظیم نشده اند.');
+        }
+
+        $cost = collect($config)
+            ->sortBy('weight')
+            ->first(fn ($item) => $item['weight'] >= $weight)['price'] ?? 0;
+
+        return $cost;
+		// $weight /= 1000;
+        
+		// switch (true) {
+		// 	case $weight <= 0.4:
+		// 		$cost = 40;
+		// 		break;
+		// 	case $weight <= 0.8:
+		// 		$cost = 50;
+		// 		break;
+		// 	case $weight <= 1.2:
+		// 		$cost = 60;
+		// 		break;
+		// 	case $weight <= 1.6:
+		// 		$cost = 70;
+		// 		break;
+		// 	case $weight <= 2:
+		// 		$cost = 80;
+		// 		break;
+		// 	case $weight > 2:
+		// 		$cost = 0;
+		// 		break;
+		// }
     }
 
     public function getPriceLabel(): string

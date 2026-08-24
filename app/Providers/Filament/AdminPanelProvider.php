@@ -55,13 +55,17 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make()
                     ->label('فروشگاه'),
                 NavigationGroup::make()
-                    ->label('امورمالی'),
+                    ->label('امور مالی')
+                    ->collapsible()
+                    ->collapsed(),
                 NavigationGroup::make()
-                    ->label('کاربران'),
+                    ->label('کاربران')
+                    ->collapsible()
+                    ->collapsed(),
                 NavigationGroup::make()
                     ->label('سیستم')
-                    ->collapsible(false)
-                    ->collapsed(true)
+                    ->collapsible()
+                    ->collapsed()
             ])
             ->assets([
                 Js::make('photo-picker-script', Vite::asset('resources/js/photo-picker.js'))->module(),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Facades\Shipping;
 use App\Traits\HasMetaProperty;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -18,6 +19,11 @@ class Shipment extends Model
         return [
             'shipped_at' => 'datetime'
         ];
+    }
+
+    public function getMethod()
+    {
+        return $this->carrier_class ? Shipping::carrier($this->carrier_class) : null;
     }
 
     public function address()

@@ -42,7 +42,7 @@
                         شماره سفارش : <span>{{ $order->tracking_code ?: $order->getKey() }}</span>
                     </span>
                     <span class="factor-date_times">
-                        تاریخ سفارش : <i>{{ jalali($order->updated_at) }}</i>
+                        تاریخ سفارش : <i>{{ jalali($order->updated_at)->format('Y/m/d') }}</i>
                     </span>
                     {{-- TODO: Barcode --}}
                     {{-- <span class="factor-barcode">
@@ -152,14 +152,10 @@
                             @endforeach
                             @if ($order->type != App\Enums\OrderType::AFFILIATE_ORDER)
                             <tr class="head-dates while">
-                                <th colspan="2">حمل و نقل:</th>
-                                <th colspan="1">
-                                    @if ($order?->shipment?->carrier_class)
-                                        {{ app($order?->shipment?->carrier_class)->getName() }}
-                                    @endif
-                                </th>
-                                <th colspan="2">روش پرداخت:</th>
-                                <th colspan="2">پرداخت امن زرین پال</th>
+                                <th colspan="2">یادداشت سفارش</th>
+                                <th colspan="5">{{ $order->notes }}</th>
+                                {{-- <th colspan="2">روش پرداخت:</th>
+                                <th colspan="2">پرداخت امن زرین پال</th> --}}
                             </tr>
                             <tr class="head-dates grye">
                                 <th colspan="3">مجموع:</th>
@@ -172,6 +168,10 @@
                             <tr class="head-dates grye">
                                 <th colspan="3">قابل پرداخت:</th>
                                 <th colspan="4">{{ format_price($order->total) }}</th>
+                            </tr>
+                            <tr class="head-dates grye">
+                                <th colspan="3">روش حمل و نقل:</th>
+                                <th colspan="4">{{ $order->shipment->getMethod()?->getName() }}</th>
                             </tr>
                             @endif
                         </tbody>

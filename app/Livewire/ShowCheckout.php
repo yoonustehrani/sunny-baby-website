@@ -119,6 +119,16 @@ class ShowCheckout extends Component
                 ]);
             }
 
+            if ($this->form->finalize) {
+                $shipment_cost = $checkoutData['shipping_total'];
+                $shipment = $order->shipment;
+                $shipment->fill([
+                    'carrier_class' => $this->form->carrier_class,
+                    'cost' => $shipment_cost,
+                    'discount' => $checkoutData['shipping_discount'] ?? 0,
+                ]);
+            }
+
             $orderService->setOrderNotes($this->form->note);
 
             // Saving the order (+ items and shipment)
