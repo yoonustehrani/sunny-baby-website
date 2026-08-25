@@ -7,9 +7,9 @@
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">وضعیت فعلی</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ $order->status->getTitleFa() }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">تاریخ ثبت</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ jalali($order->created_at) }} [{{ $order->created_at->format('H:i') }}]</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ jalali($order->created_at)->format('Y/m/d') }} [{{ $order->created_at->format('H:i') }}]</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">آخرین تغییر</p>
-            <p class="tw:bg-gray-200 tw:p-1">{{ jalali($order->updated_at) }} [{{ $order->updated_at->format('H:i') }}]</p>
+            <p class="tw:bg-gray-200 tw:p-1">{{ jalali($order->updated_at)->format('Y/m/d') }} [{{ $order->updated_at->format('H:i') }}]</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">تعداد اقلام</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ $order->items->count() }}</p>
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">مجموع وزن</p>
@@ -57,7 +57,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th class="tw:text-center" colspan="7">تاریخ {{ jalali($items->first()->created_at) }} ساعت {{ $items->first()->created_at->format('H:i') }}</th>
+                        <th class="tw:text-center" colspan="7">تاریخ {{ jalali($items->first()->created_at)->format('Y/m/d') }} ساعت {{ $items->first()->created_at->format('H:i') }}</th>
                     </tr>
                     <tr>
                         <th class="fw-6">@lang('Row')</th>
@@ -122,12 +122,12 @@
                             {{ $trx->status->getTitleFa() }}
                         </td>
                         <td>
-                            <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->created_at) }}</span>
+                            <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->created_at)->format('Y/m/d') }}</span>
                             <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->created_at->format('H:i') }}</span>
                         </td>
                         <td>
                             @if ($trx->paid_at)
-                                <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->paid_at) }}</span>
+                                <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->paid_at)->format('Y/m/d') }}</span>
                                 <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->paid_at->format('H:i') }}</span>
                             @else
                                 <span class="tw:bg-red-100 tw:text-red-500 tw:px-2 tw:rounded-md">پرداخت نشده</span>

@@ -51,7 +51,7 @@ class CartItem extends Component
         if (!$title && $this->product->isVariant()) {
             $title = $this->product->parent->title;
             $title .= ' - ';
-            $title .= implode('، ', $this->product->attribute_options->map(fn($option) => $option->label)->toArray());
+            $title .= implode('، ', $this->product->variables->map(fn($option) => $option->label)->toArray());
         }
         return view('livewire.cart-item', compact('url', 'title'));
     }

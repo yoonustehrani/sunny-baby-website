@@ -190,30 +190,6 @@ class CreateProductWizardForm
                                                     ->label('ویژگی متغیر')
                                                     ->options($combination)
                                             ];
-                                            // $variable_keys = 
-                                            // dd();
-                                            // $parentProduct->load('attribute_options', 'variants.attribute_options');
-                                            // // dd($parentProduct->variants->map(fn($p) => $p->attribute_options->pluck('id')->toArray())->toArray());
-                                            // $attrs = \App\Models\Attribute::whereIn('id', $parentProduct->attribute_options->pluck('attribute_id'))->get();
-
-                                            // return $attrs->map(function ($attr, int $index) use ($parentProduct, $selected) {
-                                            //     $options = $parentProduct->attribute_options->where('attribute_id', $attr->id)->pluck('label', 'id');
-                                            //     return Radio::make("attribute_options.{$attr->id}")->label($attr->label)->options($options)->formatStateUsing(
-                                            //         fn() => $selected ? (
-                                            //             array_values(array_intersect($selected, $options->keys()->toArray()))[0] ?? ''
-                                            //         ) : ''
-                                            //     )->required();
-                                            // })->toArray();
-                                            // $count = $parentProduct->attribute_options->groupBy('attribute_id')->map(fn($item) => $item->count())->reduce(function (?int $carry, int $item) {
-                                            //     return $carry + $item;
-                                            // });
-
-                                            // $items = Arr::crossJoin(...$parentProduct->attribute_options->groupBy('attribute_id')->toArray());
-
-                                            // dd(array_map(fn(array $opts) => array_map(fn(array $opt) => $opt['label'], $opts), $items));
-                                            // return Radio::make('options')->label('ویژگی')->options(
-                                            //     array_map(fn(array $opts) => array_map(fn(array $opt) => $opt['label'], $opts), $items)
-                                            // )->required();
                                     }
                                 }),
                         ])->columns(2),

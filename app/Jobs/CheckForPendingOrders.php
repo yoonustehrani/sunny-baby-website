@@ -37,18 +37,16 @@ class CheckForPendingOrders implements ShouldQueue
             })
             ->with('user')
             ->limit(10)
-            ->unique('user_id')
-            ->get();
+            ->get()
+            ->unique('user_id');
         
         foreach ($pending_orders as $order) {
             if ($order->user->type !== UserRoleType::ADMIN) {
                 $order->user->notify(new PayForYourOrder());
-                $log = new SmsReminderLog([
-                    'remindable_type' => Order::class,
-                    'remindable_id' => $order->getKey(),
+                $log = $order->sms_reminder_log()->save(new SmsReminderLog([
                     'segment' => 'pending-orders',
                     'sent_at' => null
-                ]);
+                ]));
                 $log->save();
             }
         }

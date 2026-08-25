@@ -47,6 +47,11 @@ class OrderObserver
                 case OrderStatus::PROCESSING:
                     OrderReceived::dispatch($order);
                     break;
+                case OrderStatus::SUSPENDED:
+                    if ($order->getOriginal('status') === OrderStatus::AWAITING_PAYMENT_CONFIRMATION) {
+                        OrderReceived::dispatch($order);
+                    }
+                    break;
                 case OrderStatus::SHIPPED:
                     OrderShipped::dispatch($order);
                     break;
@@ -103,6 +108,6 @@ class OrderObserver
      */
     public function forceDeleted(Order $order): void
     {
-        $order->transactions()->get()->forceDelete();
+        $order->transactions()->forceDelete();
     }
 }

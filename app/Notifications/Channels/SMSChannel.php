@@ -3,7 +3,7 @@
 namespace App\Notifications\Channels;
 
 use App\Facades\SMS;
-use App\Notifications\SMSNotificationContract;
+use App\Notifications\Contracts\SMSNotificationContract;
 use Illuminate\Notifications\Notification;
 
 class SMSChannel

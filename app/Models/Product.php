@@ -83,14 +83,6 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->belongsToMany(FeatureVariable::class, 'product_variables', 'product_id', 'feature_variable_id');
     }
 
-    // public function getTitleAttribute()
-    // {
-    //     if ($this->type == ProductType::VARIANT) {
-    //         return $this->attributes['title'] ?: $this->parent->title  . ' - ' . $this->getVariantTitleAttribute();
-    //     }
-    //     return $this->attributes['title'];
-    // }
-
     public function getRealPriceAttribute(): int
     {
         return $this->is_discounted ? $this->discounted_price : $this->price;
@@ -127,11 +119,6 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->belongsTo(Brand::class);
     }
 
-    // public function discount()
-    // {
-    //     return $this->belongsTo(Discount::class)->forProduct()->active()->unexpired();
-    // }
-
     public function reviews()
     {
         return $this->hasMany(Review::class);
@@ -165,22 +152,10 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->hasMany(Product::class, 'parent_id')->whereType(ProductType::VARIANT);
     }
 
-    // public function variables()
-    // {
-    //     return $this->belongsToMany(Variable::class, 'product_variant_attribute')->withPivot(['variable_value_id']);
-    // }
-
     public function featured_products()
     {
         return $this->belongsToMany(Product::class, 'featured_products', 'product_id', 'featured_id');
     }
-
-    // public function attributes()
-    // {
-    //     return $this->belongsToMany(Attribute::class, table: 'attribute_option_product')->using(AttributeOptionProduct::class)->withPivot(['product_id', 'attribute_id', 'attribute_option_id']);
-    // }
-
-    // public function 
 
     #[Scope]
     protected function onlyVariable(Builder $query): void
@@ -243,7 +218,7 @@ class Product extends Model implements HasAttributeKeyLabels
      */
     protected function makeAllSearchableUsing(Builder $query): Builder
     {
-        return $query->with('brand', 'attribute_options.attribute', 'categories');
+        return $query->with('brand', 'variables.feature', 'categories');
     }
 
     /**
@@ -265,14 +240,12 @@ class Product extends Model implements HasAttributeKeyLabels
         
         $array['brand'] = $this->brand?->name;
         $array['categories'] = $this->categories->pluck('name')->implode(',');
-        $array['attributes'] = $this->attribute_options->groupBy('attribute.label')->map(fn($options) => $options->map(fn($x) => $x->label)->implode(','))->toArray();
+        $array['attributes'] = $this->variables->groupBy('variant_features.label')->map(fn($options) => $options->map(fn($x) => $x->label)->implode(','))->toArray();
         
         // ->keyBy('attribute');
         // ->map(fn($x) => $x->label)->toArray()
         // ->toArray();
 
         return \Illuminate\Support\Arr::dot(Arr::except($array, ['updated_at', 'stock', 'reserved', 'price', 'type', 'affiliate_price', 'affiliate_commission_percent', 'weight', 'brand_id', '']));
- 
-        // return $array;
     }
 }
