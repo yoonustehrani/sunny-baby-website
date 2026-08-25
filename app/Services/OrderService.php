@@ -162,7 +162,7 @@ class OrderService
             'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
             'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
             'shipping_total' => $shipping_total,
-            'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() + $shipping_total,
+            'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() + $shipping_total - $total_discount,
             'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
             'status' => OrderStatus::PENDING
         ];
@@ -202,29 +202,34 @@ class OrderService
                 ]);
             }
 
-            $order = $user->orders()->save($this->order);
+            $order = $this->order;
+
+            if (! $order->getKey()) {
+                $order = $user->orders()->save($this->order);
+            }
 
             if ($discounts) {
-                $discountControl = DiscountControl::calculateDiscounts($this->order->subtotal, $this->order->shipping_total, $discounts);
+                $discountControl = DiscountControl::calculateDiscounts($order->subtotal, $order->shipping_total, $discounts);
                 $calculated = $discountControl['data'];
 
-                $this->order->fill([
-                    'total_discount' => $this->order->total_discount + array_sum($calculated),
-                    'total' => zero_if_negative($this->order->total - array_sum($calculated)),
-                    'shipping_total' => zero_if_negative($this->order->shipping_total - $calculated['shipping_discount'])
+                $order->fill([
+                    'total_discount' => $order->total_discount + array_sum($calculated),
+                    'total' => zero_if_negative($order->total - array_sum($calculated)),
+                    'shipping_total' => zero_if_negative($order->shipping_total - $calculated['shipping_discount'])
                 ]);
-                
 
-                $discountIds = $discountControl['discounts']->mapWithKeys(fn($item) => [
+                $order->save();
+
+                $attachableDiscounts = $discountControl['discounts']->mapWithKeys(fn($item) => [
                     $item->id => ['total' => $item->applied_amount, 'user_id' => Auth::id()]
                 ])->toArray();
 
-                if (count($discountIds)) {
-                    $order->discounts()->attach($discounts);
+                if (count($attachableDiscounts)) {
+                    $order->discounts()->attach($attachableDiscounts);
                 }
             }
 
-            activity_log_causer_block($order, function() use($discountIds, $products, $shipment, $order) {
+            activity_log_causer_block($order, function() use($products, $shipment, $order) {
                 foreach ($products as $product) {
                     $product->increment('reserved', $this->newItems[$product->getKey()]);
                 }
@@ -233,6 +238,7 @@ class OrderService
                 }
                 $order->items()->saveMany($this->getOrderItemsCollection(onlyNewItems: true));
             });
+
             DB::commit();
             if ($this->cart) {
                 $this->cart->clear();
@@ -281,6 +287,7 @@ class OrderService
         DB::transaction(function() use($order) {
             $unpaidItems = $order->items()->unpaid()->get();
             $products = Product::whereIn('id', $unpaidItems->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+
             activity_log_causer_block($order, function() use($products, $unpaidItems) {
                 foreach ($unpaidItems as $item) {
                     $product = $products->firstWhere('id', $item->product_id);
@@ -289,10 +296,10 @@ class OrderService
             });
             
             // detaching item discounts
-            $order->discounts()->where('created_at', '>=', $unpaidItems->first()->created_at)->detach();
+            $order->discounts()->wherePivot('created_at', '>=', $unpaidItems->first()->created_at)->detach();
 
             // deleting unpaid items
-            $unpaidItems->delete();
+            $order->items()->unpaid()->delete();
 
             $items = $order->items()->get();
             $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
@@ -310,11 +317,11 @@ class OrderService
                 'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
                 'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
                 'shipping_total' => 0,
-                'total' => $items->map(fn(OrderItem $x) => $x->total)->sum(),
+                'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() - $total_discount,
                 'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
                 'status' => OrderStatus::SUSPENDED,
                 'mutable_until' => $order->created_at->addWeek()->setHour(0)->setMinute(0)->setSecond(0)
-            ])->save();
+            ])->saveQuietly();
         });
     }
 }

@@ -39,13 +39,17 @@ class DiscountsRelationManager extends RelationManager
                     ->badge()
                     ->searchable(),
                 TextColumn::make('value')
-                    ->label('مقدار تخفیف')
+                    ->label('تخفیف اسمی')
                     ->formatStateUsing(function(Model $record, string $state) {
                         return $record->method === DiscountMethod::PERCENTAGE
                             ? $state . '%'
                             : format_price($state);
                     })
                     ->sortable(),
+                TextColumn::make('pivot.total')
+                    ->label('تخفیف اعمال شده')
+                    ->numeric()
+                    ->suffix(' تومان')
             ])
             ->recordUrl(
                 fn ($record) => DiscountResource::getUrl('view', ['record' => $record])

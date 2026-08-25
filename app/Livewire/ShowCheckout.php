@@ -53,6 +53,9 @@ class ShowCheckout extends Component
             case 'form.checkout_type':
                 $this->form->mutable_order_id = null;
                 break;
+            case 'form.mutable_order_id':
+                $this->form->note = Order::find($this->form->mutable_order_id)->notes;
+                break;
         }
     }
 

@@ -62,6 +62,11 @@ class OrderInfolist
                         ->translateLabel()
                         ->numeric()
                         ->afterContent('تومان'),
+                    TextEntry::make('to_be_paid')
+                        ->label('باقی مانده')
+                        ->state(fn(Order $record) => $record->total - $record->total_paid)
+                        ->numeric()
+                        ->afterContent('تومان'),
                 ]),
             Section::make('یادداشت سفارش')
                 ->columnSpanFull()

@@ -32,6 +32,7 @@ class OrderForm
                                 OrderStatus::PACKAGED,
                                 OrderStatus::SHIPPED,
                                 OrderStatus::RETURNED,
+                                // OrderStatus::SUSPENDED
                             ],
                             OrderStatus::PACKAGED => [OrderStatus::SHIPPED],
                             OrderStatus::CANCELLED => [],

@@ -141,14 +141,15 @@
                             <textarea required wire:model.live.blur='form.address' id="address"></textarea>
                             <x-error name='form.address'/>
                         </fieldset>
-                        
-                        <fieldset class="box fieldset">
-                            <label for="note">@lang('Order notes') (@lang('optional'))</label>
-                            <textarea wire:model.live.blur='form.note' id="note"></textarea>
-                            <x-error name='form.note'/>
-                        </fieldset>
                     </div>
                 @endif
+                <div>
+                    <fieldset class="box fieldset">
+                        <label for="note">@lang('Order notes') (@lang('optional'))</label>
+                        <textarea wire:model.live.blur='form.note' id="note"></textarea>
+                        <x-error name='form.note'/>
+                    </fieldset>
+                </div>
             </div>
             <div class="tf-page-cart-footer">
                 <div class="tf-cart-footer-inner">

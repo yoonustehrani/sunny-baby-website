@@ -82,7 +82,7 @@ class Order extends Model implements HasAttributeKeyLabels
 
     public function discounts()
     {
-        return $this->belongsToMany(Discount::class, 'discount_order')->withPivot(['created_at', 'total']);
+        return $this->belongsToMany(Discount::class, 'discount_order')->withPivot(['total', 'user_id', 'created_at']);
     }
 
     public function getIsMutableAttribute(): bool

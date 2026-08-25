@@ -29,7 +29,7 @@ class Discount extends Model
 
     public function usages()
     {
-        return $this->belongsToMany(Order::class, 'discount_order')->withPivot(['user_id', 'created_at']);
+        return $this->belongsToMany(Order::class, 'discount_order');
     }
 
     public function rules()

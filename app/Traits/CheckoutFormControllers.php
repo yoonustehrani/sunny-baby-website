@@ -5,7 +5,10 @@ namespace App\Traits;
 use App\DiscountManager;
 use App\Enums\DiscountRuleType;
 use App\Exceptions\DiscountException;
+use App\Facades\Payment;
+use App\Facades\Shipping;
 use App\Models\Discount;
+use App\Models\Order;
 use App\Services\CartService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
@@ -29,14 +32,17 @@ trait CheckoutFormControllers
             $this->dispatch('alert', type: 'error', message: __("Code already applied"));
             return;
         }
+
+        $prevDiscounts = $this->form->mutable_order_id ? Order::findOrFail($this->form->mutable_order_id)->discounts()->get() : [];
+
         try {
             new DiscountManager()->validateDiscounts(
-                discounts: $this->form->discounts->merge([$discount]),
+                discounts: $this->form->discounts->merge([$discount])->merge($prevDiscounts),
                 cartService: CartService::getInstance(),
-                paymentGateway: $this->form->payment_gateway,
+                paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
                 cityId: $this->form->getAddressForShipment()?->city_id,
                 provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
-                carrier: $this->form->carrier_class
+                carrier: $this->form->carrier_class ? Shipping::carrier($this->form->carrier_class) : null
             );
         } catch(DiscountException $th) {
             $this->addError('discount_code', $th->getMessage());
