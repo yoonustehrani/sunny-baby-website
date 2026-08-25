@@ -1,6 +1,6 @@
 <?php
 
-use App\Jobs\CancelDanglingOrders;
+use App\Jobs\{CancelDanglingOrders, CheckForPendingOrders, FinalizeSuspendedOrdersThatAreDue};
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,4 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Listeners',
     ])->withSchedule(function (Schedule $schedule) {
         $schedule->job(CancelDanglingOrders::class)->everyMinute();
+        $schedule->job(CheckForPendingOrders::class)->everyFiveMinutes();
+        $schedule->job(FinalizeSuspendedOrdersThatAreDue::class)->hourly();
     })->create();

@@ -36,8 +36,6 @@ class OrderObserver
      */
     public function updated(Order $order): void
     {
-        // سفارش هایی که هنوز توسط مشتری بعد از گذشت چند دقیقه پرداخت نشده اند
-        // idpahn8xxis67vn
         if ($order->wasChanged('status')) {
             switch ($order->status) {
                 case OrderStatus::PACKAGED:

@@ -114,13 +114,6 @@
                                         </p>
                                     </div>
                                 </th>
-                                <th class="px-5 py-3 sm:px-6">
-                                    <div class="flex items-center">
-                                        <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                                            اقدامات
-                                        </p>
-                                    </div>
-                                </th>
                             </tr>
                         </thead>
                         <!-- table header end -->
@@ -152,16 +145,6 @@
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <span>{{ jalali($transaction->created_at)->format('Y/m/d H:i') }}</span>
-                                    </td>
-                                    <td class="px-5 py-4 sm:px-6">
-                                        <div class="flex items-center">
-                                            <a
-                                                href="{{ $transaction->getMethod()->getTransactionUrl() }}"
-                                                class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-500 bg-success-50"
-                                                >
-                                                پرداخت
-                                            </a>
-                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
