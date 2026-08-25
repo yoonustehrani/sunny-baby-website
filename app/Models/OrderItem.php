@@ -33,6 +33,12 @@ class OrderItem extends Model
         $query->where('is_paid_for', false);
     }
 
+    #[Scope]
+    protected function scopePaid(Builder $query)
+    {
+        $query->where('is_paid_for', true);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

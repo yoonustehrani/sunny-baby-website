@@ -26,7 +26,7 @@ class DiscountManager
         
     }
 
-    public function validateDiscounts(Collection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, Carrier $carrier = null)
+    public function validateDiscounts(Collection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
         foreach ($discounts as $discount) {
             if ($discount->expires_at?->lt(now())) {
@@ -43,6 +43,10 @@ class DiscountManager
             }
             if ($discounts->where('id', $discount->getKey())->count() > 1) {
                 throw new DiscountException($discount, __("Code already applied"));
+            }
+
+            if ($discount->target === DiscountTargetType::SHIPPING && !$carrier) {
+                throw new DiscountException($discount, 'شیوه ارسال محصول تعیین نشده است.');
             }
 
             foreach ($discount->rules as $rule) {

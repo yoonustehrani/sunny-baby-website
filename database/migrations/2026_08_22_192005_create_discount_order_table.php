@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignIdFor(Discount::class);
             $table->foreignIdFor(User::class);
             $table->timestamp('created_at')->useCurrent();
+            $table->bigInteger('total')->default(0);
             $table->primary(['order_id', 'discount_id']);
         });
     }

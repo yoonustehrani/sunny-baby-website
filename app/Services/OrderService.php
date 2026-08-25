@@ -151,9 +151,16 @@ class OrderService
         $get_product = fn($id) => $products->firstWhere('id', $id);
 
         $shipping_total = 0;
+
+        $total_discount = 0;
+
+        if ($this->order->getKey()) {
+            $total_discount = $this->order->discounts()->get()->map(fn($d) => $d->pivot->total)->sum();
+        }
+
         return [
             'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
-            'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum(),
+            'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
             'shipping_total' => $shipping_total,
             'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() + $shipping_total,
             'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
@@ -174,7 +181,7 @@ class OrderService
         if ($this->order->mutable_until) {
             throw new Error('The order is already mutable');
         }
-        $this->order->mutable_until = now()->addWeek()->setHour(0)->setMinute(0);
+        $this->order->mutable_until = now()->addWeek()->setHour(0)->setMinute(0)->setSecond(0);
         return $this;
     }
 
@@ -183,8 +190,10 @@ class OrderService
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->newItems))->lockForUpdate()->get();
+
             $this->checkQuantity();
             $this->order->fill($this->getOrderState());
+
             if ($shipment) {
                 $cost = $shipment->total ?: 0;
                 $this->order->fill([
@@ -192,9 +201,8 @@ class OrderService
                     'shipping_total' => $cost,
                 ]);
             }
-            
 
-            $discountIds = null;
+            $order = $user->orders()->save($this->order);
 
             if ($discounts) {
                 $discountControl = DiscountControl::calculateDiscounts($this->order->subtotal, $this->order->shipping_total, $discounts);
@@ -205,11 +213,16 @@ class OrderService
                     'total' => zero_if_negative($this->order->total - array_sum($calculated)),
                     'shipping_total' => zero_if_negative($this->order->shipping_total - $calculated['shipping_discount'])
                 ]);
+                
 
-                $discountIds = $discountControl['discounts']->pluck('id')->toArray();
+                $discountIds = $discountControl['discounts']->mapWithKeys(fn($item) => [
+                    $item->id => ['total' => $item->applied_amount, 'user_id' => Auth::id()]
+                ])->toArray();
+
+                if (count($discountIds)) {
+                    $order->discounts()->attach($discounts);
+                }
             }
-
-            $order = $user->orders()->save($this->order);
 
             activity_log_causer_block($order, function() use($discountIds, $products, $shipment, $order) {
                 foreach ($products as $product) {
@@ -219,11 +232,6 @@ class OrderService
                     $order->shipment()->save($shipment);
                 }
                 $order->items()->saveMany($this->getOrderItemsCollection(onlyNewItems: true));
-                if ($discountIds) {
-                    $order->discounts()->sync(
-                        collect($discountIds)->mapWithKeys(fn($id) => [$id => ['user_id' => Auth::id()]])->toArray()
-                    );
-                }
             });
             DB::commit();
             if ($this->cart) {
@@ -234,5 +242,79 @@ class OrderService
             DB::rollBack();
             throw $th;
         }
+    }
+
+    public static function cancelOrder(Order $order)
+    {
+        DB::transaction(function() use($order) {
+            $items = $order->items()->unpaid()->get();
+            $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+            activity_log_causer_block($order, function() use($products, $items) {
+                foreach ($items as $item) {
+                    $product = $products->firstWhere('id', $item->product_id);
+                    $product->decrement('reserved', $item->quantity);
+                }
+            });
+        }, 3);
+    }
+
+    public static function approveOrder(Order $order)
+    {
+        DB::transaction(function() use($order) {
+            $items = $order->items()->unpaid()->get();
+            $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+            activity_log_causer_block($order, function() use($products, $items) {
+                foreach ($items as $item) {
+                    $product = $products->firstWhere('id', $item->product_id);
+                    $product->decrement('reserved', $item->quantity);
+                    $product->decrement('stock', $item->quantity);
+                    $item->update([
+                        'is_paid_for' => true
+                    ]);
+                }
+            });
+        }, 3);
+    }
+
+    public static function retractMutableOrder(Order $order)
+    {
+        DB::transaction(function() use($order) {
+            $unpaidItems = $order->items()->unpaid()->get();
+            $products = Product::whereIn('id', $unpaidItems->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+            activity_log_causer_block($order, function() use($products, $unpaidItems) {
+                foreach ($unpaidItems as $item) {
+                    $product = $products->firstWhere('id', $item->product_id);
+                    $product->decrement('reserved', $item->quantity);
+                }
+            });
+            
+            // detaching item discounts
+            $order->discounts()->where('created_at', '>=', $unpaidItems->first()->created_at)->detach();
+
+            // deleting unpaid items
+            $unpaidItems->delete();
+
+            $items = $order->items()->get();
+            $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
+            $get_product = fn($id) => $products->firstWhere('id', $id);
+
+            $total_discount = $order->discounts()->get()->map(fn($d) => $d->pivot->total)->sum();
+
+            $order->shipment()->update([
+                'carrier_class' => null,
+                'cost' => null,
+                'discount' => null
+            ]);
+
+            $order->fill([
+                'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
+                'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
+                'shipping_total' => 0,
+                'total' => $items->map(fn(OrderItem $x) => $x->total)->sum(),
+                'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
+                'status' => OrderStatus::SUSPENDED,
+                'mutable_until' => $order->created_at->addWeek()->setHour(0)->setMinute(0)->setSecond(0)
+            ])->save();
+        });
     }
 }

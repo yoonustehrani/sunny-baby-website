@@ -104,6 +104,7 @@ class DiscountForm
                                 ->relationship('rules')
                                 ->hiddenLabel()
                                 ->columns(3)
+                                ->defaultItems(0)
                                 ->schema([
                                     Select::make('type')
                                         ->label('شرط')

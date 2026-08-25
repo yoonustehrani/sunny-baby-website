@@ -66,7 +66,8 @@
                         <th class="fw-6">@lang('Unit discount')</th>
                         <th class="fw-6">@lang('Quantity')</th>
                         <th class="fw-6">@lang('Total')</th>
-                        <th class="fw-6"></th>
+                        <th class="fw-6">وضعیت تسویه</th>
+                        {{-- <th class="fw-6"></th> --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -91,6 +92,7 @@
                             <td>
                                 {{ format_price($item->total) }}
                             </td>
+                            <td>{{ $item->is_paid_for ? 'تسویه شده' : 'تسویه نشده' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

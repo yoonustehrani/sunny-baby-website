@@ -9,6 +9,7 @@ use App\Events\OrderReceived;
 use App\Events\OrderShipped;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\OrderService;
 use Illuminate\Support\Facades\DB;
 
 class OrderObserver
@@ -47,42 +48,21 @@ class OrderObserver
                 case OrderStatus::PROCESSING:
                     OrderReceived::dispatch($order);
                     break;
-                case OrderStatus::SUSPENDED:
-                    if ($order->getOriginal('status') === OrderStatus::AWAITING_PAYMENT_CONFIRMATION) {
-                        OrderReceived::dispatch($order);
-                    }
-                    break;
+                // case OrderStatus::SUSPENDED:
+                //     if ($order->getOriginal('status') === OrderStatus::AWAITING_PAYMENT_CONFIRMATION) {
+                //         OrderReceived::dispatch($order);
+                //     }
+                //     break;
                 case OrderStatus::SHIPPED:
                     OrderShipped::dispatch($order);
                     break;
             }
             if ($order->status === OrderStatus::CANCELLED && $order->getOriginal('status') !== OrderStatus::CANCELLED) {
-                DB::transaction(function() use($order) {
-                    $items = $order->items()->unpaid()->get();
-                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
-                    activity_log_causer_block($order, function() use($products, $items) {
-                        foreach ($items as $item) {
-                            $product = $products->firstWhere('id', $item->product_id);
-                            $product->decrement('reserved', $item->quantity);
-                        }
-                    });
-                }, 3);
+                OrderService::cancelOrder($order);
             }
+
             if (in_array($order->status, [OrderStatus::PROCESSING, OrderStatus::SUSPENDED]) && in_array($order->getOriginal('status'), [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
-                DB::transaction(function() use($order) {
-                    $items = $order->items()->unpaid()->get();
-                    $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
-                    activity_log_causer_block($order, function() use($products, $items) {
-                        foreach ($items as $item) {
-                            $product = $products->firstWhere('id', $item->product_id);
-                            $product->decrement('reserved', $item->quantity);
-                            $product->decrement('stock', $item->quantity);
-                            $item->update([
-                                'is_paid_for' => true
-                            ]);
-                        }
-                    });
-                }, 3);
+                OrderService::approveOrder($order);
             }
         }
     }
