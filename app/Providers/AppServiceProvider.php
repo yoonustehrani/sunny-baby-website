@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\DiscountManager;
 use App\Notifications\Channels\SMSChannel;
+use App\Policies\ActivityPolicy;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Activity::class, ActivityPolicy::class);
+
+        FilamentShield::prohibitDestructiveCommands($this->app->environment('production'));
+
         $this->app->extend(ChannelManager::class, function ($manager) {
             $manager->extend(SMSChannel::class, function ($app) {
                 return $app->make(SMSChannel::class);

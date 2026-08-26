@@ -30,7 +30,7 @@ class ActivityResource extends ActivitylogResource
     }
 
     #[Override]
-    public static function canCreate(): bool
+    public static function shouldSkipAuthorization(): bool
     {
         return false;
     }

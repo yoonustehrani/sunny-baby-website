@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Setting;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
@@ -29,7 +30,7 @@ use UnitEnum;
 
 class Settings extends Page implements HasForms
 {
-    use InteractsWithForms;
+    use InteractsWithForms, HasPageShield;
 
     public ?array $data = [];
 
@@ -42,6 +43,8 @@ class Settings extends Page implements HasForms
     protected static ?string $navigationLabel = 'تنظیمات';
 
     protected static ?string $title = 'تنظیمات وبسایت';
+
+    protected static ?int $navigationSort = 2;
 
     public function mount(): void
     {
@@ -129,8 +132,9 @@ class Settings extends Page implements HasForms
                         FileUpload::make('header.logo')
                             ->label('لوگو')
                             ->image()
-                            ->maxSize(512)
-                            ->required(),
+                            ->maxSize(200)
+                            ->required()
+                            ->preserveFilenames(),
                         TextInput::make('header.logo_alt')
                             ->label('متن جایگزین لوگو'),
                     ]),

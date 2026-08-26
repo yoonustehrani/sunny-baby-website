@@ -4,13 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Traits\FilamentPageTranslationMethods;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 class FileManager extends Page
 {
-    use FilamentPageTranslationMethods;
+    use FilamentPageTranslationMethods, HasPageShield;
 
     protected string $view = 'filament.pages.file-manager';
 
@@ -18,8 +19,5 @@ class FileManager extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
 
-    public static function canAccess(): bool
-    {
-        return true;
-    }
+    protected static ?int $navigationSort = 4;
 }

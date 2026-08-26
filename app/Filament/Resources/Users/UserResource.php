@@ -18,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 use Override;
 use UnitEnum;
 
@@ -51,7 +52,8 @@ class UserResource extends Resource
                     'filters[role_type][value]' => UserRoleType::ADMIN->value,
                 ]))
                 ->group('کاربران')
-                ->icon('heroicon-o-shield-check'),
+                ->icon('heroicon-o-shield-check')
+                ->visible(fn() => Auth::user()->hasRole('مدیر سایت')),
         ];
     }
 

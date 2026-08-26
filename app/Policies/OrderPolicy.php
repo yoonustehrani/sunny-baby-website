@@ -1,66 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Order;
-use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class OrderPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    use HandlesAuthorization;
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->isAdmin();
+        return $authUser->can('ViewAny:Order');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Order $order): bool
+    public function view(AuthUser $authUser, Order $order): bool
     {
-        return $user->isAdmin() || $user->getKey() === $order->user_id;
+        return $authUser->can('View:Order');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return true;
+        return $authUser->can('Create:Order');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Order $order): bool
+    public function update(AuthUser $authUser, Order $order): bool
     {
-        return $user->isAdmin() || $user->getKey() === $order->user_id;
+        return $authUser->can('Update:Order');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Order $order): bool
+    public function delete(AuthUser $authUser, Order $order): bool
     {
-        return $user->isAdmin();
+        return $authUser->can('Delete:Order');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    // public function restore(User $user, Order $order): bool
-    // {
-    //     return false;
-    // }
+    public function deleteAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('DeleteAny:Order');
+    }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    // public function forceDelete(User $user, Order $order): bool
-    // {
-    //     return false;
-    // }
+    public function restore(AuthUser $authUser, Order $order): bool
+    {
+        return $authUser->can('Restore:Order');
+    }
+
+    public function forceDelete(AuthUser $authUser, Order $order): bool
+    {
+        return $authUser->can('ForceDelete:Order');
+    }
+
+    public function forceDeleteAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('ForceDeleteAny:Order');
+    }
+
+    public function restoreAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('RestoreAny:Order');
+    }
+
+    public function replicate(AuthUser $authUser, Order $order): bool
+    {
+        return $authUser->can('Replicate:Order');
+    }
+
+    public function reorder(AuthUser $authUser): bool
+    {
+        return $authUser->can('Reorder:Order');
+    }
+
 }
