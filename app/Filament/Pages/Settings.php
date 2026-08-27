@@ -147,12 +147,22 @@ class Settings extends Page implements HasForms
                 Section::make('فوتر')
                     ->columns(3)
                     ->schema([
+                        FileUpload::make('footer.logo')
+                            ->label('لوگو')
+                            ->image()
+                            ->maxSize(200)
+                            ->required()
+                            ->preserveFilenames(),
+                        TextInput::make('footer.logo_alt')
+                            ->label('متن جایگزین لوگو'),
                         TextInput::make('footer.phone')
                             ->prefixIcon(Heroicon::Phone)
                             ->extraAttributes([
                                 'dir' => 'ltr'
                             ])
                             ->label('شماره تلفن'),
+                        Textarea::make('footer.phone_description')
+                            ->label('ساعات کاری'),
                         TextInput::make('footer.map_url')
                             ->prefixIcon(Heroicon::MapPin)
                             ->extraAttributes([
@@ -160,14 +170,13 @@ class Settings extends Page implements HasForms
                             ])
                             ->label('لینک آدرس روی مپ'),
                         Textarea::make('footer.address')
-                            ->rows(3)
                             ->label('آدرس'),
-                        // CodeEditor::make('footer.enamad')
-                        //     ->extraAttributes([
-                        //         'dir' => 'ltr'
-                        //     ])
-                        //     ->language(Language::Html)
-                        //     ->label('کد نماد'),
+                        TextInput::make('footer.enamad_url')
+                            ->extraAttributes([
+                                'dir' => 'ltr'
+                            ])
+                            ->url()
+                            ->label('لینک مخصوص نماد'),
                         // Repeater::make('footer.social')
                         //     ->schema([
                         //         TextInput::make('title')

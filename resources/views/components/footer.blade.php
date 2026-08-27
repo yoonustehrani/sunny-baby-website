@@ -15,20 +15,26 @@
                     <div class="col-xl-3 col-md-6 col-12">
                         <div class="footer-infor">
                             <div class="tw:w-48">
-                                {{-- footer-logo --}}
-                                <a href="{{ route('home') }}">
-                                    <img src="{{ asset('images/logo/sunny-baby-logo.webp') }}" alt="">
-                                </a>
+                                @isset($footerConfig['logo'])
+                                    <a href="{{ route('home') }}" class="logo-header">
+                                        <img src="{{ asset('storage/' . $footerConfig['logo']) }}" alt="{{ $footerConfig['logo_alt'] ?? 'logo' }}">
+                                    </a>
+                                @endisset
                             </div>
                             <ul>
-                                @isset($footerConfig['address'])
-                                    <li>
-                                        <p>{{ $footerConfig['address'] }}</p>
-                                    </li>
-                                @endisset
                                 @isset($footerConfig['phone'])
                                     <li>
-                                        <p>شماره تماس: <a href="tel:{{ trim(str_replace(' ', '', $footerConfig['phone'])) }}" dir="ltr" class="block [direction:ltr]">{{ $footerConfig['phone'] }}</a></p>
+                                        <p><strong>شماره تماس: </strong><a href="tel:{{ trim(str_replace(' ', '', $footerConfig['phone'])) }}" dir="ltr" class="block [direction:ltr]">{{ $footerConfig['phone'] }}</a></p>
+                                    </li>
+                                @endisset
+                                @isset($footerConfig['phone_description'])
+                                    <li>
+                                        <p>{{ $footerConfig['phone_description'] }}</p>
+                                    </li>
+                                @endisset
+                                @isset($footerConfig['address'])
+                                    <li>
+                                        <p><strong>آدرس: </strong> {{ $footerConfig['address'] }}</p>
                                     </li>
                                 @endisset
                             </ul>
@@ -98,12 +104,14 @@
                         </ul>
                     </div>
                     <div class="col-xl-3 col-md-6 col-12">
-                        <a referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=480265&amp;Code=cnt7CHEqfsvVriqVZMkrhgtLpu4zwMjv">
-                            <img referrerpolicy="origin" src="{{ asset('images/footer/enamad-one-star.png') }}" alt="نماد اعتماد الکترونیکی" class="tw:cursor-pointer">
-                            <noscript>
-                                <img referrerpolicy='origin' src='{{ asset('images/footer/enamad-one-star.png') }}' alt='نماد اعتماد الکترونیکی' class="tw:cursor-pointer" >
-                            </noscript>
-                        </a>
+                        @isset($footerConfig['enamad_url'])
+                            <a referrerpolicy="origin" target="_blank" href="{{ $footerConfig['enamad_url'] }}">
+                                <img referrerpolicy="origin" src="{{ asset('images/footer/enamad-one-star.png') }}" alt="نماد اعتماد الکترونیکی" class="tw:cursor-pointer">
+                                <noscript>
+                                    <img referrerpolicy='origin' src='{{ asset('images/footer/enamad-one-star.png') }}' alt='نماد اعتماد الکترونیکی' class="tw:cursor-pointer" >
+                                </noscript>
+                            </a>
+                        @endisset
                         {{-- <div class="footer-newsletter footer-col-block">
                             <div class="footer-heading footer-heading-desktop">
                                 <h6>Sign Up for Email</h6>

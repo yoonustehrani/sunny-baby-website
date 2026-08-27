@@ -13,6 +13,10 @@ class OrdersNumberChart extends ChartWidget
 
     protected ?string $heading = 'نمودار تعداد سفارش';
 
+    protected int|string|array $columnSpan = 'full';
+
+    protected ?string $maxHeight = '200px';
+
     protected function getType(): string
     {
         return 'line';
