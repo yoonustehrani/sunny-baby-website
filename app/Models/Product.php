@@ -229,6 +229,11 @@ class Product extends Model implements HasAttributeKeyLabels
         return ! $this->isVariant() && $this->is_active;
     }
 
+    public function order_items()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     /**
      * Get the indexable data array for the model.
      *

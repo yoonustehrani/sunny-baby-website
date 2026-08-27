@@ -259,3 +259,16 @@ if (! function_exists('zero_if_negative')) {
         return $number < 0 ? 0 : $number;
     }
 }
+
+if (! function_exists('get_transparent_oklch')) {
+    function get_transparent_oklch(string $oklch, int $percentage)
+    {
+        if (! str_starts_with($oklch, 'oklch')) {
+            $oklch = "oklch({$oklch})";
+        }
+
+        $bgValue = preg_replace('/(?=\)$)/', " / $percentage%", $oklch);
+
+        return $bgValue;
+    }
+}

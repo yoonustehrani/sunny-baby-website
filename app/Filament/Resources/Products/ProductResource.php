@@ -2,27 +2,20 @@
 
 namespace App\Filament\Resources\Products;
 
-use App\Filament\Resources\Products\Pages\CreateProduct;
-use App\Filament\Resources\Products\Pages\CreateProductVariant;
-use App\Filament\Resources\Products\Pages\EditProduct;
-use App\Filament\Resources\Products\Pages\EditProductVariant;
-use App\Filament\Resources\Products\Pages\ListProducts;
-use App\Filament\Resources\Products\Pages\ViewProduct;
-use App\Filament\Resources\Products\RelationManagers\FeaturesRelationManager;
+use App\Filament\Resources\Products\Pages\{CreateProduct, EditProduct, ListProducts, ProductStats, ViewProduct};
 use App\Filament\Resources\Products\RelationManagers\SubProductsRelationManager;
-use App\Filament\Resources\Products\Schemas\ProductForm;
-use App\Filament\Resources\Products\Schemas\ProductInfolist;
+use App\Filament\Resources\Products\Schemas\{ProductForm, ProductInfolist};
 use App\Filament\Resources\Products\Tables\ProductsTable;
 use App\Filament\Resources\Products\Widgets\ProductsOverview;
 use App\Models\Product;
 use App\Traits\TranslatableFilamentModelLabels;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Override;
 use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
+use BackedEnum;
+use Override;
 use UnitEnum;
 
 class ProductResource extends Resource
@@ -70,7 +63,7 @@ class ProductResource extends Resource
             'create' => CreateProduct::route('/create'),
             'edit' => EditProduct::route('/{record}/edit'),
             'view' => ViewProduct::route('/{record}'),
-
+            'stats' => ProductStats::route('/{record}/stats'),
             // 'create-variant' => CreateProductVariant::route('/{record}/variants/create'),
             // 'edit-variant' => EditProductVariant::route('/{parent}/variants/{record}/edit'),
         ];
