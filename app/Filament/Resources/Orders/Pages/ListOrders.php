@@ -3,8 +3,12 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Widgets\OrderListStatsOverview;
+use App\Models\Order;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Override;
 
 class ListOrders extends ListRecords
 {
@@ -14,6 +18,18 @@ class ListOrders extends ListRecords
     {
         return [
             CreateAction::make(),
+            Action::make('show-stats')
+                ->color('gray')
+                ->label('مشاهده آمار')
+                ->url(filament()->getResourceUrl(Order::class, 'stats', [])),
+        ];
+    }
+    
+    #[Override]
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            OrderListStatsOverview::class
         ];
     }
 }

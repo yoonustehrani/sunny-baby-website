@@ -149,8 +149,8 @@ class AdminPanelProvider extends PanelProvider
                         'status' => 'وضعیت',
                         $label => $label,
                     })
-            ])
-            ->databaseNotifications()
-            ->databaseNotificationsPolling('30s');
+            ]);
+            // ->databaseNotifications()
+            // ->databaseNotificationsPolling('30s');
     }
 }
