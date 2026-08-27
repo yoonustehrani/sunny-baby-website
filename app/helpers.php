@@ -4,6 +4,7 @@ use App\Enums\ComparingOperatorType;
 use App\Facades\Shipping;
 use App\Models\Address;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Services\CartService;
 use App\Services\Shipping\Carrier;
 use Illuminate\Database\Eloquent\Collection;

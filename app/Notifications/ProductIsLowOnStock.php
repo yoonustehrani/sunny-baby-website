@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Product;
+use App\Models\Setting;
 use App\Notifications\Channels\FilamentChannel;
 use App\Notifications\Channels\SMSChannel;
 use App\Notifications\Contracts\FilamentNotificationContract;
@@ -62,7 +63,13 @@ class ProductIsLowOnStock extends Notification implements ShouldQueue, SMSNotifi
      */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return $this->product->stock != 0 && $this->product->stock <= $this->product->low_stock_count;
+        if ($channel === SMSChannel::class) {
+            $config = Setting::getConfig('sms');
+            if (isset($config['low_on_stock']) && !$config['low_on_stock']) {
+                return false;
+            }
+        }
+        return $this->product->stock != 0 && $this->product->stock <= $this->product->low_stock_count;   
     }
 
     public function toFilament(object $notifiable): FilamentNotification

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\UserRoleType;
 use App\Models\Setting;
+use App\Models\User;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
@@ -10,8 +12,10 @@ use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Infolists\Components\TextEntry;
@@ -22,6 +26,7 @@ use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
@@ -67,6 +72,7 @@ class Settings extends Page implements HasForms
                     ->tabs([
                         self::generalTab(),
                         self::shippingTab(),
+                        self::smsTab(),
                         // Tab::make('فروشگاه')
                         //     ->icon(Heroicon::ShoppingCart)
                         //     ->schema([
@@ -211,6 +217,51 @@ class Settings extends Page implements HasForms
                             ])->reorderable(false),
                         self::saveButton()
                     ])
+            ]);
+    }
+
+    protected static function smsTab(): Tab
+    {
+        return Tab::make('پیامک')
+            ->key('sms')
+            ->icon(Heroicon::ChatBubbleLeft)
+            ->schema([
+                Section::make([
+                    Toggle::make('sms.enabled')
+                        ->label('پیامک ها ارسال شوند')
+                        ->afterStateUpdated(function (Set $set, bool $state) {
+                            if ($state == false) {
+                                $set('sms.out_of_stock', false);
+                                $set('sms.low_on_stock', false);
+                            }
+                        })
+                        ->reactive(),
+                    Toggle::make('sms.out_of_stock')
+                        ->label('پیامک کمبود موجودی محصول'),
+                    Toggle::make('sms.low_on_stock')
+                        ->label('پیامک اتمام موجودی محصول'),
+                    Select::make('sms.managers')
+                        ->multiple()
+                        ->label('مدیران انبار')
+                        ->searchable()
+                        ->options(
+                            User::query()
+                                ->where('role_type', UserRoleType::ADMIN)
+                                ->pluck('name', 'id')
+                        ),
+                    // Repeater::make('sms.managers')
+                    //     ->label('مدیران انبار')
+                    //     ->belowLabel('پیامک های اخطار موجودی به این افراد ارسال شود.')
+                    //     ->schema([
+                    //         TextInput::make('phone_number')
+                    //             ->translateLabel()
+                    //             ->extraAttributes([
+                    //                 'dir' => 'ltr'
+                    //             ])
+                    //     ])
+                    //     ->columnSpan(1),
+                    self::saveButton()
+                ])->columns(3),
             ]);
     }
 }

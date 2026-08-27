@@ -2,6 +2,7 @@
 
 namespace App\Services\SMS\Providers;
 
+use App\Models\Setting;
 use Illuminate\Support\Facades\Log;
 
 abstract class SMSProvider
@@ -17,7 +18,8 @@ abstract class SMSProvider
 
     protected function sendRequest(string $url, array $data = [], $auth = false)
     {
-        if (config('services.sms.enabled')) {
+        $config = Setting::getConfig('sms');
+        if (isset($config['enabled']) && $config['enabled']) {
             return $this->sendHTTPRequest($url, $data, $auth);
         }
         Log::info('NEW SMS Request');

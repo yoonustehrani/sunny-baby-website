@@ -2,12 +2,13 @@
 
 namespace App\Listeners;
 
-use App\Enums\UserRoleType;
 use App\Events\ProductLowStock;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ProductIsLowOnStock;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Notification;
 
 class SendProductLowStockNotification implements ShouldQueue
 {
@@ -26,9 +27,11 @@ class SendProductLowStockNotification implements ShouldQueue
      */
     public function handle(ProductLowStock $event): void
     {
-        $admins = User::whereRoleType(UserRoleType::ADMIN)->get();
-        foreach ($admins as $admin) {
-            $admin->notify(
+        $smsConfig = Setting::getConfig('sms');
+
+        if (isset($smsConfig['managers'])) {
+            Notification::send(
+                User::whereIn('id', $smsConfig['managers'])->get(),
                 new ProductIsLowOnStock($event->product->getKey())
             );
         }

@@ -53,7 +53,7 @@ class UserResource extends Resource
                 ]))
                 ->group('کاربران')
                 ->icon('heroicon-o-shield-check')
-                ->visible(fn() => Auth::user()->hasRole('مدیر سایت')),
+                ->visible(fn() => Auth::user()->hasRole('مدیرکل سایت')),
         ];
     }
 

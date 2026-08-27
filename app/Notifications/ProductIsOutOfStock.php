@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Product;
+use App\Models\Setting;
 use App\Notifications\Channels\FilamentChannel;
 use App\Notifications\Channels\SMSChannel;
 use App\Notifications\Contracts\FilamentNotificationContract;
@@ -62,6 +63,12 @@ class ProductIsOutOfStock extends Notification implements ShouldQueue, SMSNotifi
      */
     public function shouldSend(object $notifiable, string $channel): bool
     {
+        if ($channel === SMSChannel::class) {
+            $config = Setting::getConfig('sms');
+            if (isset($config['out_of_stock']) && !$config['out_of_stock']) {
+                return false;
+            }
+        }
         return $this->product->stock == 0;
     }
 
