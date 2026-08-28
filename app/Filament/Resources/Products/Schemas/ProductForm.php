@@ -100,6 +100,7 @@ class ProductForm
                         ->translateLabel()
                         ->integer()
                         ->suffix('گرم')
+                        ->visible(fn(Product $record) => $record->type !== ProductType::VARIABLE)
                 ])->columns(3),
             self::featuresInputSchema($record),
             Section::make([

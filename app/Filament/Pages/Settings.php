@@ -134,6 +134,7 @@ class Settings extends Page implements HasForms
             ->icon(Heroicon::Cog6Tooth)
             ->schema([
                 Section::make('هدر')
+                    ->icon(Heroicon::DocumentArrowUp)
                     ->columns(3)
                     ->schema([
                         FileUpload::make('header.logo')
@@ -147,6 +148,7 @@ class Settings extends Page implements HasForms
                     ]),
                 Section::make('فوتر')
                     ->columns(3)
+                    ->icon(Heroicon::DocumentArrowDown)
                     ->schema([
                         FileUpload::make('footer.logo')
                             ->label('لوگو')

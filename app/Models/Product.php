@@ -176,7 +176,7 @@ class Product extends Model implements HasAttributeKeyLabels
             $q->where($type, ProductType::SIMPLE)->orWhere(function (Builder $q2) use($type) {
                 $q2->where($type, ProductType::VARIABLE)->whereHas('variants');
             });
-        });
+        })->where($query->qualifyColumn('is_active'), true);
     }
 
     #[Scope]
