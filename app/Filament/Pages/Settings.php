@@ -12,6 +12,7 @@ use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -200,6 +201,10 @@ class Settings extends Page implements HasForms
             ->key('shipping')
             ->icon(Heroicon::Truck)
             ->schema([
+                Section::make([
+                    RichEditor::make('product_page[shipping_description]')
+                        ->label('شرایط ارسال (صفحه محصول)')
+                ])->columns(2),
                 Section::make('پست پیشتاز')
                     ->schema([
                         Repeater::make('pishtaz[weight_prices]')

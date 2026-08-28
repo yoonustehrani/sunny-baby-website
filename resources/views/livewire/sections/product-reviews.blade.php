@@ -58,6 +58,9 @@
         {{ $reviews->onEachSide(2)->links() }}
     </div>
     <div class="tw:mt-4">
+        @guest
+            <p class="tw:text-center tw:font-bold">برای نظر دادن باید وارد حساب کاربری شوید.</p>
+        @endguest
         @auth
             <div>
             @if (is_null($reviewId))

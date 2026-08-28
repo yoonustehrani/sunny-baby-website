@@ -3,6 +3,7 @@
 use App\Enums\ComparingOperatorType;
 use App\Facades\Shipping;
 use App\Models\Address;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\CartService;
@@ -271,5 +272,12 @@ if (! function_exists('get_transparent_oklch')) {
         $bgValue = preg_replace('/(?=\)$)/', " / $percentage%", $oklch);
 
         return $bgValue;
+    }
+}
+
+if (! function_exists('get_config')) {
+    function get_config(string $key)
+    {
+        return Setting::getConfig($key);
     }
 }

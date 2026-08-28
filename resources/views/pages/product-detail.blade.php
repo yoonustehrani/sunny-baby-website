@@ -232,11 +232,16 @@
                                 <span class="inner">شرایط ارسال</span>
                             </li>
                         </ul>
-                        <div class="widget-content-tab">
-                            <div class="widget-content-inner active">
-                                <p>ارسال داخل مشهد: از طریق اسنپ پیک، 2 روز کاری، تسویه قبل ارسال<br>ارسال به شهرستان ها: از طریق پست و تیپاکس، 7 تا 10 روز کاری، تسویه قبل ارسال</p>
+                        @php
+                            $shippingDescription = get_config('product_page[shipping_description]');
+                        @endphp
+                        @if(!is_null($shippingDescription))
+                            <div class="widget-content-tab">
+                                <div class="widget-content-inner active">
+                                    {!! $shippingDescription !!}
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

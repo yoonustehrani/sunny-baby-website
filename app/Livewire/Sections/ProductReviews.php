@@ -82,6 +82,9 @@ class ProductReviews extends Component
         if ($this->product->type === ProductType::VARIABLE) {
             $ids = $this->product->variants()->pluck('id');
         }
+        if (! Auth::check()) {
+            return false;
+        }
         return Auth::user()->orders()->whereHas('items', fn($q) => $q->paid()->whereIn('product_id', $ids))->exists();
     }
 
