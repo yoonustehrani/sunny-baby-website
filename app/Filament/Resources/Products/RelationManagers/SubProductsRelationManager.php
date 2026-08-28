@@ -23,7 +23,7 @@ class SubProductsRelationManager extends RelationManager
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
-        return 'متغیر های محصول ' . $ownerRecord->title;
+        return 'محصولات متغیر';
     }
 
     public function isReadOnly(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\RelationManagers;
 
+use App\Enums\ProductType;
 use App\Models\ProductDescriptor;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
@@ -32,6 +33,11 @@ class DescriptorsRelationManager extends RelationManager
     protected static ?string $pluralModelLabel = 'توصیف کننده ها';
 
     protected static ?string $title = 'توصیف کننده ها';
+
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return $ownerRecord->type !== ProductType::VARIANT;
+    }
 
     public function form(Schema $schema): Schema
     {

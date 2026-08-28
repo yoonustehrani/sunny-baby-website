@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Products;
 
 use App\Filament\Resources\Products\Pages\{CreateProduct, EditProduct, ListProducts, ProductStats, ViewProduct};
 use App\Filament\Resources\Products\RelationManagers\DescriptorsRelationManager;
+use App\Filament\Resources\Products\RelationManagers\FeaturedProductsRelationManager;
 use App\Filament\Resources\Products\RelationManagers\SubProductsRelationManager;
 use App\Filament\Resources\Products\Schemas\{ProductForm, ProductInfolist};
 use App\Filament\Resources\Products\Tables\ProductsTable;
@@ -55,6 +56,7 @@ class ProductResource extends Resource
             'variants' => SubProductsRelationManager::class,
             DescriptorsRelationManager::class,
             ActivitylogRelationManager::class,
+            FeaturedProductsRelationManager::class
         ];
     }
 
