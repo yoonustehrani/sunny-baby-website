@@ -372,7 +372,7 @@ class Settings extends Page implements HasForms
 
                                 DB::transaction(function () use ($settingsData) {
                                     foreach ($settingsData as $key => $value) {
-                                        DB::table('settings')->updateOrInsert(['name' => $key], ['value' => serialize($value)]);
+                                        Setting::updateOrCreate(['name' => $key], ['value' => $value]);
                                     }
                                 });
 
