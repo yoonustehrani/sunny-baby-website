@@ -6,6 +6,7 @@ use App\CSVReader;
 use App\Enums\OptionContentType;
 use App\Enums\ProductType;
 use App\Models\Category;
+use App\Models\Descriptor;
 use App\Models\Feature;
 use App\Models\FeatureVariable;
 use App\Models\File;
@@ -112,6 +113,8 @@ class ProductSeeder extends Seeder
             throw $th;
         }
 
+        $this->command->line('Clearing Cache');
+        Artisan::call('cache:clear');
         // $this->command->line('Processing Laravel Scout import', 'info');
         // Artisan::call("scout:flush", ['model' => 'App\Models\Product']);
         // Artisan::call("scout:import", ['model' => 'App\Models\Product']);
@@ -273,6 +276,7 @@ class ProductSeeder extends Seeder
         $product->categories()->sync($categories);
 
         $sp['features'] = $sp['attribute_options'];
+
         if ($sp['type'] === ProductType::VARIABLE) {
             $variable_attrs = collect($sp['variants'])->map(fn($x) => array_map(fn($z) => $z['attribute'], $x['attribute_options']))->flatten()->unique()->toArray();
             $item_variable_attrs = array_filter($sp['attribute_options'], function ($y) use($variable_attrs) {
@@ -297,9 +301,14 @@ class ProductSeeder extends Seeder
         }
 
         if ($sp['type'] !== ProductType::VARIANT) {
+            $sp['descriptors'] = array_filter($sp['attribute_options'], fn($option) => !$option['global'] && !str_contains($option['option_value'], ','));
+
+            foreach ($sp['descriptors'] as $option) {
+                $product->descriptors()->create(['label' => trim(str_replace(':', '', $option['attribute'])),'content' => $option['option_value']]);
+            }
+
             $sp['features'] = array_filter($sp['features'], fn($option) => $option['global'] && !str_contains($option['option_value'], ','));
         }
-        // TODO: descriptions
 
         foreach (collect($sp['features'])->groupBy('attribute') as $attribute => $options) {
             $feature = Feature::firstOrCreate(

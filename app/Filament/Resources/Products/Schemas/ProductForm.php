@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
 use App\Filament\Forms\Components\PhotoPicker;
-use App\Models\{Brand, Category, Feature, FeatureVariable, Product};
+use App\Models\{Brand, Category, Descriptor, Feature, FeatureVariable, Product};
 use Filament\Forms\Components\{TextInput, Toggle, Select, CheckboxList, Radio, Repeater, RichEditor};
 use Filament\Schemas\Components\{Grid, Section};
 use Filament\Schemas\Components\Utilities\{Get, Set};
@@ -14,6 +14,7 @@ use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class ProductForm
 {

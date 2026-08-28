@@ -36,7 +36,7 @@ class Setting extends Model
                 $key = "sitesettings.{$setting->name}";
                 Cache::forget($key);
                 Cache::rememberForever($key, function() use($setting) {
-                    return self::query()->whereName($setting->name)->first()->value ?: null;
+                    return self::query()->whereName($setting->name)->first()?->value ?: null;
                 });
             }
         });
@@ -45,7 +45,7 @@ class Setting extends Model
     public static function getConfig(string $name)
     {
         return Cache::rememberForever("sitesettings.{$name}", function() use($name) {
-            return self::query()->whereName($name)->first()->value ?: null;
+            return self::query()->whereName($name)->first()?->value ?: null;
         });
     }
 }

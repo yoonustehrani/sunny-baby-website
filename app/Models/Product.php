@@ -144,6 +144,11 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->belongsToMany(Category::class);
     }
 
+    public function descriptors()
+    {
+        return $this->hasMany(ProductDescriptor::class);
+    }
+
     /**
      * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Product, $this>
      */

@@ -202,9 +202,17 @@
                                     <tbody>
                                         @foreach ($product->variables->groupBy('feature.label') as $group => $options)
                                             <tr class="tf-attr-pa-color">
-                                                <th class="tf-attr-label">{{ $group }}</th>
+                                                <th class="tf-attr-label">{{ $group }} *</th>
                                                 <td class="tf-attr-value">
                                                     <p>{{ implode('، ', $options->sortBy('id')->map(fn($x) => $x->label)->toArray()) }}</p>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        @foreach ($product->descriptors as $item)
+                                            <tr class="tf-attr-pa-color">
+                                                <th class="tf-attr-label">{{ $item->label }}</th>
+                                                <td class="tf-attr-value">
+                                                    <p>{!! $item->content !!}</p>
                                                 </td>
                                             </tr>
                                         @endforeach

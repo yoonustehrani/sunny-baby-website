@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Descriptor extends Model
+class ProductDescriptor extends Model
 {
-    /** @use HasFactory<\Database\Factories\DescriptorFactory> */
-    use HasFactory;
+    protected $fillable = ['label', 'content'];
+
+    public $timestamps = false;
 }
