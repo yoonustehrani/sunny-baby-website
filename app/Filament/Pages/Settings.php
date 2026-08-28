@@ -32,7 +32,12 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
 use UnitEnum;
+use ZipArchive;
 
 class Settings extends Page implements HasForms
 {
@@ -55,7 +60,7 @@ class Settings extends Page implements HasForms
     public function mount(): void
     {
         $settings = Setting::all()
-            ->mapWithKeys(fn (Setting $setting) => [
+            ->mapWithKeys(fn(Setting $setting) => [
                 $setting->name => $setting->value,
             ])
             ->toArray();
@@ -74,12 +79,7 @@ class Settings extends Page implements HasForms
                         self::generalTab(),
                         self::shippingTab(),
                         self::smsTab(),
-                        // Tab::make('فروشگاه')
-                        //     ->icon(Heroicon::ShoppingCart)
-                        //     ->schema([
-                        //         // fields...
-                        //     ]),
-
+                        self::importExportTab(),
                         // Tab::make('پرداخت')
                         //     ->icon(Heroicon::CurrencyDollar)
                         //     ->schema([
@@ -92,7 +92,7 @@ class Settings extends Page implements HasForms
                         //         // fields...
                         //     ]),
                     ])->contained(false),
-                    //->vertical()
+                //->vertical()
             ]);
     }
 
@@ -105,7 +105,7 @@ class Settings extends Page implements HasForms
             $setting->value = $value;
             $setting->save();
         }
-        
+
         Notification::make()
             ->title('تنظیمات ذخیره شد')
             ->success()
@@ -140,7 +140,8 @@ class Settings extends Page implements HasForms
                             ->label('لوگو')
                             ->image()
                             ->maxSize(200)
-                            ->preserveFilenames(),
+                            ->preserveFilenames()
+                            ->directory('settings'),
                         TextInput::make('header.logo_alt')
                             ->label('متن جایگزین لوگو'),
                     ]),
@@ -151,6 +152,7 @@ class Settings extends Page implements HasForms
                             ->label('لوگو')
                             ->image()
                             ->maxSize(200)
+                            ->directory('settings')
                             ->preserveFilenames(),
                         TextInput::make('footer.logo_alt')
                             ->label('متن جایگزین لوگو'),
@@ -275,5 +277,128 @@ class Settings extends Page implements HasForms
                     self::saveButton()
                 ])->columns(3),
             ]);
+    }
+
+    protected static function importExportTab(): Tab
+    {
+        return Tab::make('درون و برونریزی')
+            ->key('import-export')
+            ->icon(Heroicon::ArrowsUpDown)
+            ->schema([
+                Section::make([
+                    TextEntry::make('export-description')
+                        ->label('توجه')
+                        ->state('با کلیک روی دکمه زیر می توانید فایل خروجی تنظیمات را دریافت کنید.'),
+                    Action::make('export-settings')
+                        ->label('برون ریزی تنظیمات')
+                        ->icon(Heroicon::ArrowUp)
+                        ->color('gray')
+                        ->action(function () {
+                            $jsonContent = Setting::all()->toJson(JSON_PRETTY_PRINT);
+                            $zipFileName = 'settings-export-' . now()->format('Y-m-d-His') . '.zip';
+                            $tempDir = storage_path('app/temp-exports');
+                            if (!File::exists($tempDir)) {
+                                File::makeDirectory($tempDir, 0755, true);
+                            }
+                            $zipPath = $tempDir . '/' . $zipFileName;
+                            $zip = new ZipArchive();
+                            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+                                $zip->addFromString('settings.json', $jsonContent);
+                                $zip->addFromString('README.txt', 'Exported on: ' . now()->toDateTimeString());
+                                $directoryToZip = storage_path('app/public/settings');
+                                if (File::exists($directoryToZip)) {
+                                    $files = File::allFiles($directoryToZip);
+                                    foreach ($files as $file) {
+                                        $filePathOnServer = $file->getRealPath();
+                                        $relativePathInZip = 'settings/' . $file->getRelativePathname();
+
+                                        $zip->addFile($filePathOnServer, $relativePathInZip);
+                                    }
+                                }
+                                $zip->close();
+                            }
+                            return response()->download($zipPath, $zipFileName, [
+                                'Content-Type' => 'application/zip',
+                            ])->deleteFileAfterSend(true);
+                        })
+                ])->columnSpan(1),
+                Section::make([
+                    TextEntry::make('import-description')
+                        ->label('توجه')
+                        ->state('با کلیک روی دکمه زیر می توانید فایلی که قبلا برون ریزی کرده بودید را وارد کنید.'),
+                    Action::make('import-settings')
+                        ->label('درون ریزی تنظیمات')
+                        ->icon(Heroicon::ArrowDown)
+                        ->color('gray')
+                        ->modal()
+                        ->modalHeading('درون ریزی تنظیمات از فایل')
+                        ->schema([
+                            FileUpload::make('imported_file')
+                                ->label('فایل تنظیمات')
+                                ->disk('local') // Use a non-public disk for security
+                                ->directory('temp-imports')
+                                ->rules(['required', 'file', 'mimes:zip'])
+                                ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed']),
+                        ])
+                        ->action(function (array $data) {
+                            // 1. Get the uploaded zip path from the form payload
+                            $relativeZipPath = $data['imported_file'];
+                            $disk = Storage::disk('local');
+                            $fullZipPath = $disk->path($relativeZipPath);
+
+                            // 2. Prepare a temporary extraction directory
+                            $extractPath = storage_path('app/temp-imports/extracted_' . time());
+
+                            $zip = new ZipArchive();
+
+                            if ($zip->open($fullZipPath) !== true) {
+                                Notification::make()
+                                    ->title('خطا در باز کردن فایل زیپ')
+                                    ->danger()
+                                    ->send();
+                                return;
+                            }
+
+                            // 3. Extract the ZIP contents
+                            $zip->extractTo($extractPath);
+                            $zip->close();
+
+                            // 4. Run your custom database procedure (Example: reading settings.json)
+                            $jsonFilePath = $extractPath . '/settings.json';
+
+                            if (file_exists($jsonFilePath)) {
+                                $settingsData = collect(json_decode(file_get_contents($jsonFilePath), true))
+                                    ->mapWithKeys(fn($item) => [$item['name'] => $item['value']]);
+
+                                DB::transaction(function () use ($settingsData) {
+                                    foreach ($settingsData as $key => $value) {
+                                        DB::table('settings')->updateOrInsert(['name' => $key], ['value' => serialize($value)]);
+                                    }
+                                });
+
+                                Notification::make()
+                                    ->title('تنظیمات با موفقیت درون ریزی شدند. صفحه را رفرش کنید.')
+                                    ->success()
+                                    ->send();
+                            } else {
+                                Notification::make()
+                                    ->title('فایل تنظیمات معتبر در زیپ یافت نشد')
+                                    ->warning()
+                                    ->send();
+                            }
+
+                            if (!File::exists(storage_path('app/public/settings'))) {
+                                File::makeDirectory(storage_path('app/public/settings'), 0755, true);
+                            }
+
+                            File::copyDirectory($extractPath . '/settings', storage_path('app/public/settings'));
+
+                            // 5. Cleanup temporary extracted files and the original uploaded ZIP
+                            File::deleteDirectory($extractPath);
+                            $disk->delete($relativeZipPath);
+                        })
+
+                ])->columnSpan(1)
+            ])->columns(2);
     }
 }
