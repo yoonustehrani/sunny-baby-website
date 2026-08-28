@@ -44,7 +44,7 @@
     </section>
     <!-- /map -->
     <!-- form -->
-    <section class="bg_grey-7 flat-spacing-9">
+    {{-- <section class="bg_grey-7 flat-spacing-9">
         <div class="container">
             <div class="flat-title">
                 <span class="title">فرم تماس با ما</span>
@@ -69,6 +69,6 @@
                 </form>
             </div>
         </div>
-    </section>
+    </section> --}}
     <!-- /form -->
 </x-layouts.main>

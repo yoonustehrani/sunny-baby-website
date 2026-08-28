@@ -139,7 +139,6 @@ class Settings extends Page implements HasForms
                             ->label('لوگو')
                             ->image()
                             ->maxSize(200)
-                            ->required()
                             ->preserveFilenames(),
                         TextInput::make('header.logo_alt')
                             ->label('متن جایگزین لوگو'),
@@ -151,7 +150,6 @@ class Settings extends Page implements HasForms
                             ->label('لوگو')
                             ->image()
                             ->maxSize(200)
-                            ->required()
                             ->preserveFilenames(),
                         TextInput::make('footer.logo_alt')
                             ->label('متن جایگزین لوگو'),

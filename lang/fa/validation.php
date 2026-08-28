@@ -105,7 +105,7 @@ return [
     'min' => [
         'array' => ':attribute field must have at least :min items.',
         'file' => ':attribute field must be at least :min kilobytes.',
-        'numeric' => ':attribute field must be at least :min.',
+        'numeric' => ':attribute باید حداقل :min باشد.',
         'string' => ':attribute می بایست حداقل :min حرف باشد.',
     ],
     'min_digits' => ':attribute field must have at least :min digits.',
@@ -209,7 +209,10 @@ return [
         'brand_name' => 'نام برند',
         'support_phone_number' => 'شماره تلفن پشتیبانی',
         'discount_code' => 'کد تخفیف',
-        'payment_gateway' => 'شیوه پرداخت'
+        'payment_gateway' => 'شیوه پرداخت',
+        'name' => 'نام',
+        'comment' => 'متن کامنت',
+        'rating' => 'امتیازدهی'
     ],
 
 ];

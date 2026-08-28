@@ -7,6 +7,7 @@ use App\Models\Feature;
 use App\Models\FeatureVariable;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\Transaction;
 use App\Models\User;
 
@@ -19,5 +20,6 @@ return [
     Feature::class => 'ویژگی|ویژگی‌ها',
     FeatureVariable::class => 'متغیر|متغیرها',
     Category::class => 'دسته‌بندی|دسته‌بندی‌ها',
-    Discount::class => 'تخفیف|تخفیف‌ها'
+    Discount::class => 'تخفیف|تخفیف‌ها',
+    Review::class => 'نظر|نظرات'
 ];

@@ -242,6 +242,8 @@
             </div>
         </div>
     </section>
-    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='همچنین ممکن است دوست داشته باشید'/>
-    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط'/>
+    <div>
+    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='همچنین ممکن است دوست داشته باشید' lazy/>
+    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط' lazy/>
+    <livewire:sections.product-reviews wire:key='livewire-product-reviews' :$product lazy/>
 </x-layouts.main>
