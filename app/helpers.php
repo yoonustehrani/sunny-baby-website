@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Milon\Barcode\Facades\DNS1DFacade;
 use Spatie\Activitylog\Facades\CauserResolver;
 
 if (! function_exists('farsi_numbers')) {
@@ -279,5 +280,17 @@ if (! function_exists('get_config')) {
     function get_config(string $key)
     {
         return Setting::getConfig($key);
+    }
+}
+
+if (! function_exists('generate_barcode')) {
+    function generate_barcode(string $text)
+    {
+        return DNS1DFacade::getBarcodeSVG(
+            code: $text,
+            type: 'C128',
+            h: 26,
+            showCode: false
+        );
     }
 }

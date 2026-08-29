@@ -20,6 +20,7 @@
         "laravel/tinker": "^2.10.1",
         "livewire/livewire": "^3.6",
         "meilisearch/meilisearch-php": "^1.16",
+        "milon/barcode": "^13.1",
         "morilog/jalali": "3.*",
         "predis/predis": "^3.2",
         "rmsramos/activitylog": "^3.0",

@@ -11,6 +11,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -79,6 +80,7 @@ class Settings extends Page implements HasForms
                         self::generalTab(),
                         self::shippingTab(),
                         self::smsTab(),
+                        self::invoiceTab(),
                         self::importExportTab(),
                         // Tab::make('پرداخت')
                         //     ->icon(Heroicon::CurrencyDollar)
@@ -230,7 +232,7 @@ class Settings extends Page implements HasForms
                                     ->prefix('تومان')
                                     ->extraAttributes(['dir' => 'ltr'])
                                     ->required()
-                            ])->reorderable(false),
+                            ]),
                         self::saveButton()
                     ])
             ]);
@@ -278,6 +280,35 @@ class Settings extends Page implements HasForms
                     //     ->columnSpan(1),
                     self::saveButton()
                 ])->columns(3),
+            ]);
+    }
+
+    protected static function invoiceTab(): Tab
+    {
+        return Tab::make('فاکتور')
+            ->key('invoice')
+            ->icon(Heroicon::DocumentCurrencyDollar)
+            ->schema([
+                Section::make('')
+                    ->columns(2)
+                    ->schema([
+                        FileUpload::make('invoice.logo')
+                            ->label('لوگو')
+                            ->image()
+                            ->maxSize(200)
+                            ->preserveFilenames()
+                            ->directory('settings'),
+                        Textarea::make('invoice.footnote')
+                            ->label('پاورقی')
+                            ->autosize()
+                            ->hint('این بخش زیر هر برچسب/فاکتور ذکر می شود.'),
+                        KeyValue::make('invoice.address')
+                            ->label('آدرس فرستنده/فروشنده')
+                            ->reorderable()
+                            ->hint('اجزای آدرس را به شکل عنوان و محتوا وارد کنید')
+                            ->columnSpanFull(),
+                        self::saveButton()
+                    ])
             ]);
     }
 
