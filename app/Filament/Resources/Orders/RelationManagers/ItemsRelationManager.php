@@ -58,7 +58,8 @@ class ItemsRelationManager extends RelationManager
                     ->url(fn ($record) => route(
                         'filament.admin.resources.products.view',
                         $record->product_id
-                    )),
+                    ))
+                    ->color('info'),
                     // ->getStateUsing(fn(Model $record) => $record->product->parent_id ? $record->product->parent->title . ' | ' . $record->product->variant_title: $record->product->title),
                 TextColumn::make('unit_price')
                     ->translateLabel()

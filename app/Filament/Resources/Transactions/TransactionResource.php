@@ -90,7 +90,8 @@ class TransactionResource extends Resource
                                         })
                                         ->url(function ($state, Model $record) {
                                             return filament()->getResourceUrl($state, 'view', ['record' => $record->payable_id]);
-                                        }),
+                                        })
+                                        ->color('info'),
                                     TextEntry::make('status')
                                         ->label('وضعیت')
                                         ->badge(),

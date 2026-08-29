@@ -29,7 +29,7 @@
         </div> --}}
     </div>
     <!-- default -->
-    <section class="flat-spacing-4 pt_0">
+    <section class="tw:px-3 flat-spacing-4 pt_0">
         <div class="tf-main-product section-image-zoom">
             <div class="container">
                 <div class="row">

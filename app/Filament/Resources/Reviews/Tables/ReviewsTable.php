@@ -28,10 +28,12 @@ class ReviewsTable
                     ->searchable(),
                 TextColumn::make('user.phone_number')
                     ->label('کاربر')
-                    ->url(fn(Review $record) => UserResource::getUrl('view', ['record' => $record->user_id])),
+                    ->url(fn(Review $record) => UserResource::getUrl('view', ['record' => $record->user_id]))
+                    ->color('info'),
                 TextColumn::make('product.title')
                     ->label('محصول')
-                    ->url(fn(Review $record) => ProductResource::getUrl('view', ['record' => $record->product_id])),
+                    ->url(fn(Review $record) => ProductResource::getUrl('view', ['record' => $record->product_id]))
+                    ->color('info'),
                 IconColumn::make('is_buyer')
                     ->label('خریدار')
                     ->boolean(),
@@ -67,7 +69,8 @@ class ReviewsTable
                 Action::make('approve')
                     ->label('تایید')
                     ->icon(Heroicon::Check)
-                    ->action(fn(Review $record) => $record->update(['is_approved' => true])),
+                    ->action(fn(Review $record) => $record->update(['is_approved' => true]))
+                    ->hidden(fn(Review $record) => $record->is_approved),
                 DeleteAction::make(),
                 // EditAction::make(),
             ])

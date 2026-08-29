@@ -3,6 +3,9 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Resources\Activities\ActivityResource;
+use App\Filament\Widgets\DashboardLatestReviews;
+use App\Filament\Widgets\DashboardTodaySalesStats;
+use App\Filament\Widgets\LatestProcessingOrders;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use App\Http\Controllers\ApiMediaController;
 use Filament\FontProviders\LocalFontProvider;
@@ -86,6 +89,9 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
+                DashboardTodaySalesStats::class,
+                LatestProcessingOrders::class,
+                DashboardLatestReviews::class,
                 // FilamentInfoWidget::class,
             ])
             ->middleware([

@@ -50,6 +50,7 @@ class ProductInfolist
                             ->icon(Heroicon::Link)
                             ->color('primary')
                             ->url(fn(Product $record) => filament()->getResourceUrl(Product::class, 'view', ['record' => $record->parent_id]))
+                            ->color('info')
                             ->visible(fn(Model $record) => $record->type === ProductType::VARIANT),
                         TextEntry::make('variants_count')
                             ->label('تعداد متغیرها')

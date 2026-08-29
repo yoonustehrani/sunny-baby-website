@@ -91,14 +91,20 @@ class Order extends Model implements HasAttributeKeyLabels
     }
 
     #[Scope]
-    public function mutable(Builder $builder)
+    protected function mutable(Builder $builder)
     {
         $builder->whereNotNull('mutable_until')->where('mutable_until', '>', now());
     }
 
     #[Scope]
-    public function suspended(Builder $builder)
+    protected function suspended(Builder $builder)
     {
         $builder->where('status', OrderStatus::SUSPENDED);
+    }
+
+    #[Scope]
+    protected function paid(Builder $q)
+    {
+        $q->whereRaw($q->qualifyColumn('total_paid') . ' = ' . $q->qualifyColumn('total'));
     }
 }

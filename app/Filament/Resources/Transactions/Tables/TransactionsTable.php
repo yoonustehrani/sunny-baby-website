@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Transactions\Tables;
 
 use App\Enums\TransactionStatus;
+use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -11,6 +12,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class TransactionsTable
 {
@@ -20,12 +22,9 @@ class TransactionsTable
             ->columns([
                 TextColumn::make('user.phone_number')
                     ->translateLabel()
-                    ->searchable(),
-                    // ->url(fn ($record) => route(
-                    //     'filament.admin.resources.users.edit',
-                    //     $record->user
-                    // ))
-                    // ->openUrlInNewTab(),
+                    ->searchable()
+                    ->url(fn ($record) => UserResource::getUrl('view', ['record' => $record->user_id]))
+                    ->color('info'),
                 TextColumn::make('tracking_code')
                     ->translateLabel()
                     ->searchable(),
@@ -38,8 +37,18 @@ class TransactionsTable
                     ->numeric()
                     ->suffix(' تومان')
                     ->sortable(),
-                // TextColumn::make('payable_type')
-                //     ->searchable(),
+                TextColumn::make('payable')
+                    ->label('بابت')
+                    ->formatStateUsing(function (Model $record) {
+                        $modelResource = filament()->getModelResource($record->payable_type);
+                        if ($modelResource && !is_null($record->payable)) {
+                            $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
+                            return $modelResource::getModelLabel() . ' > ' . $record->payable->{$attr};
+                        }
+                        return '-';
+                    })
+                    ->url(fn(Model $record) => filament()->getResourceUrl($record->payable_type, 'view', ['record' => $record->payable_id]))
+                    ->color('info'),
                 // TextColumn::make('payable_id')
                 //     ->numeric()
                 //     ->sortable(),

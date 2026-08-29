@@ -97,7 +97,8 @@ class OrderInfolist
                         ->url(fn ($record) => route(
                             'filament.admin.resources.users.view',
                             $record->user_id
-                        )),
+                        ))
+                        ->color('info'),
                     TextEntry::make('type')
                         ->label('ثبت توسط')
                         ->badge(),

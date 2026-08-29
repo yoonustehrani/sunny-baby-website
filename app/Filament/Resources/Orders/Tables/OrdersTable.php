@@ -47,6 +47,7 @@ class OrdersTable
                         'filament.admin.resources.users.view',
                         $record->user
                     ))
+                    ->color('info')
                     ->openUrlInNewTab(),
                 TextColumn::make('status')
                     ->translateLabel()

@@ -46,6 +46,7 @@ class ActivityResource extends ActivitylogResource
             ->url(function ($state, Model $record) {
                 return filament()->getResourceUrl($state, 'view', ['record' => $record->subject_id]);
             })
+            ->color('info')
             ->formatStateUsing(function ($state, Model $record) {
                 $modelResource = filament()->getModelResource($state);
                 if ($modelResource && !is_null($record->subject)) {
@@ -102,7 +103,8 @@ class ActivityResource extends ActivitylogResource
                         return filament()->getResourceUrl($record->causer::class, 'view', ['record' => $record->causer_id]);
                     }
                     return false;
-                }),
+                })
+                ->color('info'),
             static::getPropertiesColumnComponent(),
             static::getCreatedAtColumnComponent(),
             parent::getLogNameColumnComponent()
