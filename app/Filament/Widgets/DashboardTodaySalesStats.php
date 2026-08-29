@@ -31,8 +31,8 @@ class DashboardTodaySalesStats extends StatsOverviewWidget
         $sums = array_map('intVal', $sums);
 
         return [
-            Stat::make('سفارشات', number_format($sums['count'])),
-            Stat::make('دریافتی ناخالص امروز', format_price($sums['sum_total_paid'])),
+            Stat::make('تعداد سفارش', number_format($sums['count'])),
+            Stat::make('دریافتی ناخالص', format_price($sums['sum_total_paid'])),
             Stat::make('هزینه ارسال', format_price($sums['sum_shipping_total'])),
             Stat::make('دریافتی خالص', format_price($sums['sum_total_paid'] - $sums['sum_shipping_total']))
         ];

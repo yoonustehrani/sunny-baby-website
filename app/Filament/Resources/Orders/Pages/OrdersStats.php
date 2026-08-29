@@ -7,6 +7,7 @@ use App\Enums\OrderType;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Widgets\OrdersNumberChart;
 use App\Filament\Resources\Orders\Widgets\OrdersRevenueChart;
+use App\Filament\Resources\Orders\Widgets\OrdersSalesOverview;
 use App\Filament\Resources\Orders\Widgets\OrderStatusesPieChart;
 use App\Filament\Resources\Orders\Widgets\OrderTypesPieChart;
 use App\Filament\Resources\Orders\Widgets\OrderTypesRevenuePieChart;
@@ -80,6 +81,7 @@ class OrdersStats extends Page
     protected function getHeaderWidgets(): array
     {
         return [
+            OrdersSalesOverview::class,
             OrderTypesPieChart::class,
             OrderStatusesPieChart::class,
             OrderTypesRevenuePieChart::class,
