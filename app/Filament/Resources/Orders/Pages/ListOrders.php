@@ -8,6 +8,7 @@ use App\Models\Order;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
 use Override;
 
 class ListOrders extends ListRecords
@@ -21,6 +22,7 @@ class ListOrders extends ListRecords
             Action::make('show-stats')
                 ->color('gray')
                 ->label('مشاهده آمار')
+                ->icon(Heroicon::OutlinedChartPie)
                 ->url(filament()->getResourceUrl(Order::class, 'stats', [])),
         ];
     }

@@ -250,7 +250,18 @@ class ProductForm
                                 ->preload(),
                         ])
                         // 2. Custom modal title (optional)
-                        ->createOptionModalHeading('ایجاد دسته بندی جدید'),
+                        ->createOptionModalHeading('ایجاد دسته بندی جدید')
+                        ->saveRelationshipsUsing(function (Product $record, $state) {
+                            DB::transaction(function() use ($record, $state) {
+                                if ($record->variants()->count()) {
+                                    $children = $record->variants()->get();
+                                    foreach ($children as $child) {
+                                        $child->categories()->sync($state);
+                                    }    
+                                }
+                                $record->categories()->sync($state);
+                            });
+                        }),
 
                     Select::make('brand_id')
                         ->hiddenJs(function (Get $get) {

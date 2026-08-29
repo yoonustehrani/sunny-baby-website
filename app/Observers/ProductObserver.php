@@ -29,7 +29,9 @@ class ProductObserver
      */
     public function created(Product $product): void
     {
-        //
+        if ($product->isVariant()) {
+            $product->categories()->sync($product->parent()->first()->categories()->pluck('id'));
+        }
     }
 
     /**
@@ -47,6 +49,11 @@ class ProductObserver
             if ($product->type === ProductType::VARIANT) {
                 RecountVariableProductStock::dispatch($product->parent_id);
             }
+        }
+        if ($product->wasChanged('brand_id')) {
+            $product->variants()->update([
+                'brand_id' => $product->brand_id,
+            ]);
         }
     }
 

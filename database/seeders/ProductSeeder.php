@@ -107,6 +107,14 @@ class ProductSeeder extends Seeder
             $this->command->line('done.', 'comment');
             unset($bar);
 
+            $this->command->line('Assigning categories to product variants.', 'info');
+            $variableProducts = Product::whereType(ProductType::VARIABLE)->with('variants', 'categories')->get();
+            foreach ($variableProducts as $v) {
+                foreach ($v->variants as $p) {
+                    $p->categories()->sync($v->categories->pluck('id'));
+                }
+            }
+            $this->command->line('done.', 'comment');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

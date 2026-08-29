@@ -2,7 +2,8 @@
 
 namespace App\Filament\Resources\Products;
 
-use App\Filament\Resources\Products\Pages\{CreateProduct, EditProduct, ListProducts, ProductStats, ViewProduct};
+use App\Filament\Resources\Products\Pages\{CreateProduct, EditProduct, ListProducts, ProductListStats, ProductStats, ViewProduct};
+use App\Filament\Resources\Products\RelationManagers\CategoriesRelationManager;
 use App\Filament\Resources\Products\RelationManagers\DescriptorsRelationManager;
 use App\Filament\Resources\Products\RelationManagers\FeaturedProductsRelationManager;
 use App\Filament\Resources\Products\RelationManagers\ReviewsRelationManager;
@@ -55,10 +56,11 @@ class ProductResource extends Resource
     {
         return [
             'variants' => SubProductsRelationManager::class,
+            CategoriesRelationManager::class,
             DescriptorsRelationManager::class,
             ActivitylogRelationManager::class,
             FeaturedProductsRelationManager::class,
-            ReviewsRelationManager::class
+            ReviewsRelationManager::class,
         ];
     }
 
@@ -67,6 +69,7 @@ class ProductResource extends Resource
         return [
             'index' => ListProducts::route('/'),
             'create' => CreateProduct::route('/create'),
+            'all-stats' => ProductListStats::route('/stats'),
             'edit' => EditProduct::route('/{record}/edit'),
             'view' => ViewProduct::route('/{record}'),
             'stats' => ProductStats::route('/{record}/stats'),

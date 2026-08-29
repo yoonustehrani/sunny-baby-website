@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
+use App\Filament\Resources\Brands\BrandResource;
 use App\Models\Product;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
@@ -14,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
 class ProductInfolist
 {
@@ -45,6 +47,10 @@ class ProductInfolist
                         TextEntry::make('type')
                             ->translateLabel()
                             ->badge(),
+                        TextEntry::make('brand.name')
+                            ->label('نام برند')
+                            ->placeholder('-'),
+                            // ->url(fn(Product $record) => BrandResource::getUrl('view', ['record' => $record->brand_id])),
                         TextEntry::make('parent.title')
                             ->label('محصول مادر')
                             ->icon(Heroicon::Link)

@@ -26,7 +26,7 @@ class Product extends Model implements HasAttributeKeyLabels
     /** @use HasFactory<\Database\Factories\ProductFactory> */
     use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity, SoftDeletes;
 
-    protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price'];
+    protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price', 'brand_id'];
 
     #[Override]
     public function getActivitylogOptions(): LogOptions

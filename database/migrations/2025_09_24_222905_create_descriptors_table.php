@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('label');
             $table->text('content');
-            $table->foreignIdFor(Product::class)->constrained();
+            $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
         });
     }
 

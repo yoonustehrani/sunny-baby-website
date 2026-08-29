@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Filament\Resources\Products\Widgets\General;
+
+use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\Products\Widgets\Traits\HasGenralBaseQuery;
+use App\Models\Product;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+use Illuminate\Database\Eloquent\Builder;
+
+class ProductSalesTable extends TableWidget
+{
+    use HasGenralBaseQuery;
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected static ?string $heading = 'محصولات فروخته شده';
+
+    public function table(Table $table): Table
+    {
+        return ProductResource::table($table)
+            ->description('آمار فروش این بخش فقط مربوط به آیتم های سفارش بوده و کدهای تخفیف استفاده شده روی سفارش ها در این بخش محاسبه نمی شود.')
+            ->columns([
+                TextColumn::make('title')
+                    ->translateLabel()
+                    ->url(fn(Product $record) => ProductResource::getUrl('view', ['record' => $record->getKey()]))
+                    ->color('info'),
+                TextColumn::make('total_quantity')
+                    ->label('تعداد فروش')
+                    ->numeric()
+                    ->sortable(),
+                TextColumn::make('total_price')
+                    ->label('ارزش مالی')
+                    ->numeric()
+                    ->suffix(' تومان')
+                    ->sortable(),
+                TextColumn::make('total_discount_sum')
+                    ->label('مجموع تخفیف')
+                    ->numeric()
+                    ->suffix(' تومان')
+                    ->sortable(),
+                TextColumn::make('total_revenue')
+                    ->label('فروش')
+                    ->numeric()
+                    ->suffix(' تومان')
+                    ->sortable(),
+            ])
+            ->defaultSort('total_revenue', 'desc')
+            ->query(function() {
+                return Product::query()->joinSub(
+                    $this->getBaseQueryClone()
+                        ->groupBy('product_id')
+                        ->selectRaw('product_id, SUM(quantity) as total_quantity,
+                            SUM(unit_price * quantity) as total_price,
+                            SUM(unit_discount * quantity) as total_discount_sum,
+                            SUM((unit_price - unit_discount) * quantity) as total_revenue'),
+                    'p',
+                    function ($join) {
+                        $join->on(
+                            'products.id',
+                            '=',
+                            'p.product_id'
+                        );
+                    }
+                )
+                ->groupBy('products.id');
+            })
+            // ->filters([])
+            ->recordActions([
+                ViewAction::make()
+                    ->url(fn(Product $record) => ProductResource::getUrl('view', ['record' => $record->getKey()]))
+            ]);
+    }
+}

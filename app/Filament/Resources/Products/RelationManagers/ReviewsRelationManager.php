@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\RelationManagers;
 
 use App\Enums\ProductType;
+use App\Filament\Resources\Products\Pages\ViewProduct;
 use App\Filament\Resources\Reviews\ReviewResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -18,7 +19,7 @@ class ReviewsRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return $ownerRecord->type !== ProductType::VARIANT;
+        return $ownerRecord->type !== ProductType::VARIANT && $pageClass === ViewProduct::class;
     }
 
     public function table(Table $table): Table

@@ -1,4 +1,11 @@
 <tr class="tf-cart-item file-delete">
+    @php
+        $item = $product->parent_id ? $product->parent : $product;
+        $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+        if(!$image && $product->parent_id) {
+            $image = $item->cover_images->first();
+        }
+    @endphp
     <td class="tf-cart-item_product">
         <a href="{{ $url }}" class="img-box tw:ml-3">
             @if($image?->file)

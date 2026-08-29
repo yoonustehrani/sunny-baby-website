@@ -15,6 +15,9 @@ class CategoriesTable
     {
         return $table
             ->columns([
+                TextColumn::make('id')
+                    ->label('شناسه')
+                    ->searchable(),
                 TextColumn::make('name')
                     ->label(__('Name'))
                     ->searchable(),
