@@ -6,17 +6,24 @@ use App\Services\Payment\PaymentGateway;
 
 class PaymentService
 {
-    protected PaymentGateway $gateway;
+    // protected PaymentGateway $gateway;
     /**
      * Create a new class instance.
      */
-    public function __construct(string $gatewayClass)
+    public function __construct(
+        protected array $gateways = []
+    )
     {
-        $this->gateway = app($gatewayClass);
+        
     }
 
-    public function getGateway(): PaymentGateway
+    public function getGateways()
     {
-        return $this->gateway;
+        return $this->gateways;
+    }
+
+    public function getGateway(string $gatewayClass): PaymentGateway
+    {
+        return app($gatewayClass);
     }
 }

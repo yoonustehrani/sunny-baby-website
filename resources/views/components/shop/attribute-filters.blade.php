@@ -4,10 +4,10 @@
         <span>{{ $attribute->label }}</span>
         <span class="icon icon-arrow-up"></span>
     </div>
-    @if ($attribute->options->count())
+    @if ($attribute->variables->count())
         <div id="attr-filter-{{ md5($attribute->label) }}" class="collapse show">
             <ul class="tf-filter-group filter-color current-scrollbar mb_36">
-                @foreach ($attribute->options as $option)
+                @foreach ($attribute->variables as $option)
                     <li class="list-item">
                         <label for="attr-op-{{ $option->id }}" class="label d-flex align-items-center tw:gap-2">
                         @switch($attribute->option_content_type)

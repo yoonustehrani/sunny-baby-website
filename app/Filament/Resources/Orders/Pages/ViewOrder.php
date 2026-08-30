@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -13,7 +16,12 @@ class ViewOrder extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            // EditAction::make(),
+            EditAction::make(),
+            Action::make('Invoice')->translateLabel()
+                    ->url(fn(Order $record) => route('label.single', ['order' => $record->getKey()]))
+                    ->button()
+                    ->openUrlInNewTab()
+                    ->hidden(fn(Order $record) => !in_array($record->status, [OrderStatus::SHIPPED, OrderStatus::PACKAGED, OrderStatus::PROCESSING])),
         ];
     }
 }

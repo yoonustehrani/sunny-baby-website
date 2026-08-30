@@ -1,5 +1,5 @@
 <div>
-    <section>
+    <section class="tw:px-3">
         <div class="container flat-spacing-1 pt_0">
             <div class="flat-title">
                 <span class="title">{{ $title }}</span>

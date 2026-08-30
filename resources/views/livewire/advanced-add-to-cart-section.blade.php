@@ -1,30 +1,46 @@
 <div>
     @if ($product->isVariable())
-        <div class="tf-product-info-variant-picker tw:mb-5">
+        <div class="tf-product-info-variant-picker tw:mb-6">
             @foreach ($features as $attr)
-                <div class="variant-picker-item">
-                    <div class="variant-picker-label">
-                        {{ $attr->label }}
-                        {{-- : <span class="fw-6 variant-picker-label-value">Beige</span> --}}
-                    </div>
+                <div>
+                    <p class="tw:font-bold tw:mb-3 tw:relative tw:w-fit">
+                        {{ $attr->feature->label }} <span class="tw:absolute tw:-top-2 tw:-left-4 tw:text-red-500">*</span>
+                    </p>
                     <div class="variant-picker-values">
-                        @if ($attr->isColor())
-                            @foreach ($attr->available_options as $option)
-                                <input @disabled($option->disabled) wire:model.live='selectedOptions.{{ $attr->id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->id }}" value="{{ $option->id }}">
-                                <label @if($selectedOptions[$attr->id] == $option->id) wire:click='setOptionAsNull({{ $attr->id }})' @endif @class(['hover-tooltip radius-60', 'tw:border-0' => $option->disabled]) for="attr-option-{{ $option->id }}" data-value="{{ $option->label }}">
-                                    <span class="btn-checkbox tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};">
-                                        <span class="tw:size-fit tw:absolute {{ $option->disabled ?: 'tw:hidden' }}" style="scale: 250%;margin-top: 10px !important;">X</span>
-                                    </span>
-                                    <span class="tooltip">{{ $option->label }}</span>
-                                </label>
-                            @endforeach
+                        @if ($attr->feature->isColor())
+                            <div class="tw:flex tw:flex-wrap tw:gap-2">
+                                @foreach ($attr->variables as $option)
+                                    @php
+                                        $disabled = !in_array($option->id, $enabled_variables);
+                                    @endphp
+                                    <div>
+                                        <input class="tw:hidden" @disabled($disabled) wire:model.live='selectedOptions.{{ $attr->feature_id }}' id="attr-option-{{ $option->id }}" type="radio" name="attr-{{ $attr->feature_id }}" value="{{ $option->id }}">
+                                        <label 
+                                            for="attr-option-{{ $option->id }}"
+                                            data-value="{{ $option->label }}"
+                                            @class([
+                                                "tw:font-normal tw:border tw:duration-300 tw:border-black/10 tw:py-2 tw:px-3 tw:rounded-md tw:flex tw:items-center tw:gap-3 tw:justify-between",
+                                                'tw:border-black/80 tw:bg-white' => $selectedOptions[$attr->feature_id] == $option->id,
+                                                'tw:cursor-not-allowed tw:text-gray-300 tw:line-through' => $disabled,
+                                                'tw:cursor-pointer tw:hover:border-black/40' => !$disabled
+                                            ])
+                                            @if($selectedOptions[$attr->feature_id] == $option->id)
+                                                wire:click='setOptionAsNull({{ $attr->feature_id }})'
+                                            @endif
+                                        >
+                                            <span class="tw:size-5 tw:rounded-full tw:border tw:border-gray-300 tw:relative tw:flex tw:items-center tw:justify-center" style="background-color: {{ $option->content }};"></span>
+                                            <span>{{ $option->label }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
                         @else
                         <div class="tw:relative tw:w-fit tw:flex tw:items-center">
-                            <select class="tw:appearance-none tw:pl-10 tw:pr-3 tw:py-2 tw:border tw:border-gray-300 tw:bg-white" wire:model.live='selectedOptions.{{ $attr->id }}'>
+                            <select class="tw:appearance-none tw:pl-10 tw:pr-3 tw:py-2 tw:border tw:border-gray-300 tw:bg-white" wire:model.live='selectedOptions.{{ $attr->feature_id }}'>
                                 <option value="">انتخاب کنید</option>
-                                @foreach ($attr->available_options as $option)
-                                    <option @disabled($option->disabled) value="{{ $option->id }}">
-                                        {{ $option->label }} {{ $option->disabled ? '(غیرفعال)' : '' }}
+                                @foreach ($attr->variables as $option)
+                                    <option @disabled(!in_array($option->id, $enabled_variables)) value="{{ $option->id }}">
+                                        {{ $option->label }} {{ !in_array($option->id, $enabled_variables) ? '(غیرفعال)' : '' }}
                                     </option>
                                 @endforeach
                             </select>
@@ -46,11 +62,11 @@
             @if ($product->isVariable())
                 @if (!is_null($variant))
                     @lang('Stock'):
-                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->stock }}</span>
+                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->available_stock }}</span>
                 @endif
             @else
                 @lang('Stock'):
-                <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->stock }}</span>
+                <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->available_stock }}</span>
             @endif
         </p>
     </div>
@@ -74,11 +90,11 @@
         <div class="container">
             <div class="tf-height-observer w-100 d-flex align-items-center">
                 <div class="tf-sticky-atc-product d-flex align-items-center">
-                    @if ($product->main_image)
+                    @isset ($product->cover_images[0])
                         <div class="tf-sticky-atc-img">
-                            <img class="lazyloaded" data-src="{{ asset($product->main_image->url) }}" alt="" src="{{ asset($product->main_image->thumbnail_url) }}">
+                            <img class="lazyloaded" data-src="{{ asset($product->cover_images[0]->file->url) }}" alt="" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}">
                         </div>
-                    @endif
+                    @endisset
                     <div class="tf-sticky-atc-title fw-5 d-xl-block d-none">{{ $product->title }}</div>
                 </div>
                 <div class="tf-sticky-atc-infos">
@@ -109,16 +125,16 @@
                                 @if ($product->isVariable())
                                     @if (!is_null($variant))
                                         @lang('Stock'):
-                                        <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->stock }}</span>
+                                        <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $variant->available_stock }}</span>
                                     @endif
                                 @else
                                     @lang('Stock'):
-                                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->stock }}</span>
+                                    <span class="tw:py-1 tw:px-2 tw:rounded-md tw:bg-gray-200">{{ $product->available_stock }}</span>
                                 @endif
                             </p>
                             <div class="tw:w-full">
                                 @if ($product->isVariable())
-                                    <x-buttons.add-to-cart :$n class='tw:w-full! tw:lg:w-fit!' :product='$variant' :disabled='is_null($variant) || $variant->stock == 0'/>
+                                    <x-buttons.add-to-cart :$n class='tw:w-full! tw:lg:w-fit!' :product='$variant' :disabled='is_null($variant) || $variant->available_stock == 0'/>
                                 @else
                                     <x-buttons.add-to-cart :$n :$product />
                                 @endif

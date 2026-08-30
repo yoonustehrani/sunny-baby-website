@@ -6,10 +6,7 @@ use App\Enums\ProductType;
 use App\Exceptions\ProductStockUnavailable;
 use App\Models\Product;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Livewire;
 
 class CartService
 {
@@ -46,7 +43,7 @@ class CartService
         }
         static $products;
         if (! $products) {
-            $products = Product::with('attribute_options.attribute', 'images', 'parent')->whereIn('id', $this->items->keys())->get()->keyBy('id');
+            $products = Product::with('variables.feature', 'cover_image', 'cover_images', 'parent')->whereIn('id', $this->items->keys())->get()->keyBy('id');
         }
         
         return $this->items->map(function(int $quantity, $productId) use(&$products) {
@@ -149,6 +146,11 @@ class CartService
     {
         $this->meta[$key] = $value;
         $this->saveCartToSession();
+    }
+
+    public function isAffiliate()
+    {
+        return $this->is_affiliate;
     }
 
     public function toArray(): array

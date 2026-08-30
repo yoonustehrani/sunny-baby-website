@@ -2,7 +2,7 @@
     <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div class="px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between">
             <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
-                @lang('My Orders')
+                {{ 'تراکنش های من' }}
             </h3>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 {{-- <form>
@@ -134,49 +134,18 @@
                                         <span>{{ format_price($transaction->amount) }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6 flex flex-col justify-center gap-2">
-                                        @php
-                                            $method = $transaction->getMethod();
-                                        @endphp
-                                        @if ($method->getLogoUrl())
-                                            <img class="w-20 h-auto" src="{{ asset($method->getLogoUrl()) }}" alt="">
-                                        @endif
-                                        <span>{{ $method->getName() }}</span>
+                                        <span>{{ $transaction->getMethod()->getName() }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         @if ($transaction->paid_at)
-                                            <span>{{ jalali($transaction->paid_at) }}<br>{{ $transaction->paid_at->format('H:i:s') }}</span>
+                                            <span>{{ jalali($transaction->paid_at)->format('Y/m/d H:i') }}</span>
+                                        @else
+                                            <span>-</span>
                                         @endif
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
-                                        @if ($transaction->paid_at)
-                                            <span>{{ jalali($transaction->created_at) }}<br>{{ $transaction->created_at->format('H:i:s') }}</span>
-                                        @endif
+                                        <span>{{ jalali($transaction->created_at)->format('Y/m/d H:i') }}</span>
                                     </td>
-                                    {{-- 
-                                    <td class="px-5 py-4 sm:px-6">
-                                        <span>{{ format_price($order->total_paid) }}</span>
-                                    </td>
-                                    <td class="px-5 py-4 sm:px-6">
-                                        <span>{{ jalali($order->created_at) }}<br>{{ $order->created_at->format('H:i:s') }}</span>
-                                    </td> --}}
-                                    {{-- <td class="px-5 py-4 sm:px-6">
-                                        <div class="flex items-center">
-                                            @if ($order->is_pending)
-                                                <a
-                                                    href="{{ route('orders.pay', ['order' => $order->getKey(), 'gateway' => 'zp']) }}"
-                                                    class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-500 bg-success-50"
-                                                    >
-                                                    پرداخت
-                                                </a>
-                                            @endif
-                                            <a
-                                                href="{{ route('affiliate.orders.show', ['order' => $order->getKey()]) }}"
-                                                class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-warning-700 dark:bg-warning-500/15 dark:text-warning-500 bg-warning-50"
-                                                >
-                                                مشاهده
-                                            </a>
-                                        </div>
-                                    </td> --}}
                                 </tr>
                             @endforeach
                         </tbody>

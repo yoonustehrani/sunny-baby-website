@@ -23,7 +23,7 @@ class DiscountFactory extends Factory
         return [
             'name' => fake()->colorName(),
             'method' => $method,
-            'target' => DiscountTargetType::PRODUCT,
+            'target' => DiscountTargetType::ORDER,
             'value' => $amount,
             'expires_at' => fake()->randomElement([null, now()->addDays(random_int(1, 7))]),
             // 'max_usage' => fake()->numberBetween(1, 3),

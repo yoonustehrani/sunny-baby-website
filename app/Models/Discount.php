@@ -9,11 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
+use Illuminate\Support\Facades\Auth;
 
 class Discount extends Model
 {
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
     use HasFactory;
+
+    protected $fillable = ['name', 'code', 'method', 'target', 'value', 'max_discount_amount', 'is_active', 'is_exclusive', 'activates_at', 'expires_at', 'max_usage', 'max_user_usage'];
 
     public function casts(): array
     {
@@ -26,7 +29,7 @@ class Discount extends Model
 
     public function usages()
     {
-        return $this->hasMany(DiscountUsage::class);
+        return $this->belongsToMany(Order::class, 'discount_order');
     }
 
     public function rules()
@@ -34,19 +37,11 @@ class Discount extends Model
         return $this->hasMany(DiscountRule::class);
     }
 
-    public function isApplicable(): CastsAttribute
-    {
-        return CastsAttribute::make(
-            get: function() {
-                if ($this->max_usage && $this->usages()->count() >= $this->max_usage) {
-                    return false;
-                }
-                if ($this->max_user_usage && $this->usages()->whereUserId()->count() >= $this->max_user_usage) {
-                    return false;
-                }
-            }
-        );
-    }
+    // public function getIsApplicableAttribute(): bool
+    // {
+        
+    //     return true;
+    // }
 
     #[Scope]
     public function unexpired(Builder $query)
@@ -59,12 +54,22 @@ class Discount extends Model
     #[Scope]
     public function active(Builder $query)
     {
-        $query->where('is_active', true)->where('activates_at', '<=', now());
+        $query->where('is_active', true)->orWhere(function (Builder $q) {
+            $q->whereNull('activates_at')->orWhere('activates_at', '<=', now());
+        });
     }
 
-    #[Scope]
-    public function forProduct(Builder $query)
+    public function getValueLabelAttribute(): string
     {
-        $query->where('target', DiscountTargetType::PRODUCT);
+        if ($this->method === DiscountMethod::PERCENTAGE) {
+            return $this->value . '%';
+        }
+        return format_price($this->value);
     }
+
+    // #[Scope]
+    // public function forProduct(Builder $query)
+    // {
+    //     $query->where('target', DiscountTargetType::PRODUCT);
+    // }
 }

@@ -56,14 +56,14 @@
                 <div class="toolbar-label">@lang('Categories')</div>
             </a>
         </div>
-        {{-- <div class="toolbar-item">
-            <a href="index.html#canvasSearch" data-bs-toggle="offcanvas" aria-controls="offcanvasLeft">
+        <div class="toolbar-item">
+            <a href="{{ route('orders.tracking') }}">
                 <div class="toolbar-icon">
                     <i class="icon-search"></i>
                 </div>
-                <div class="toolbar-label">@lang('Search')</div>
+                <div class="toolbar-label tw:text-center">پیگیری سفارش</div>
             </a>
-        </div> --}}
+        </div>
         <x-toolbar-item route="user-account.dashboard">
             <div x-data="{ loggedIn: @json(auth()->check()) }"
             x-on:user-logged-in.window="loggedIn = true;"
@@ -320,7 +320,7 @@
     <!-- /modal compare -->
     
     <!-- modal quick_add -->
-    <div class="modal fade modalDemo" id="quick_add">
+    {{-- <div class="modal fade modalDemo" id="quick_add">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="header">
@@ -416,11 +416,11 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
     <!-- /modal quick_add -->
 
     <!-- modal quick_view -->
-    <div class="modal fade modalDemo" id="quick_view">
+    {{-- <div class="modal fade modalDemo" id="quick_view">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="header">
@@ -548,11 +548,11 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
     <!-- /modal quick_view -->
 
     <!-- modal find_size -->
-    <div class="modal fade modalDemo tf-product-modal" id="find_size">
+    {{-- <div class="modal fade modalDemo tf-product-modal" id="find_size">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="header">
@@ -630,13 +630,13 @@
                             </p>
                         </div>
                         <div>
-                            {{-- <img class="sizechart lazyload" data-src="images/shop/products/size_chart2.jpg" src="images/shop/products/size_chart2.jpg" alt=""> --}}
+                            <img class="sizechart lazyload" data-src="images/shop/products/size_chart2.jpg" src="images/shop/products/size_chart2.jpg" alt="">
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
     <!-- /modal find_size -->
     {{-- <livewire:alert /> --}}
     <!-- auto popup  -->

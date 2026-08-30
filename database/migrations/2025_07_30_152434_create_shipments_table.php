@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Order::class);
             $table->foreignIdFor(Address::class);
-            $table->string('carrier_class');
+            $table->string('carrier_class')->nullable();
             $table->string('tracking_number')->nullable();
             $table->bigInteger('cost')->unsigned()->nullable();
             $table->timestamp('shipped_at')->nullable();

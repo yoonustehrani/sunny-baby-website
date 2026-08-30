@@ -3,84 +3,236 @@
 namespace App\Console\Commands;
 
 use App\CSVReader;
-use App\Models\Image;
+use App\Enums\FileType;
+use App\Models\File;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class DownloadListOfFiles extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'app:download-list-of-files';
+    protected $signature = 'app:download-list-of-files
+                            {--concurrency=20 : Number of URLs to download concurrently}
+                            {--timeout=30 : HTTP timeout in seconds}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Command description';
+    protected $description = 'Downloads the list of images specified in seeders/data/images.csv';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
-        $csv = new CSVReader(database_path('seeders/data/images.csv'), [])
+        $csv = (new CSVReader(database_path('seeders/data/images.csv'), []))
             ->read();
-        $urls = array_map(fn($r) => $r['url'], $csv->getData());
-        $this->output->write("Processing " . count($urls) . " urls", true);
+
+        $urls = array_map(
+            fn ($row) => $row['url'],
+            $csv->getData()
+        );
+
+        $total = count($urls);
+
+        $this->info("Processing {$total} URLs");
+
         if (! Storage::directoryExists('imported')) {
             Storage::makeDirectory('imported');
         }
-        $bar = $this->output->createProgressBar(count($urls));
-        foreach ($urls as $url) {
-            $path = get_url_path($url);
-            $filename = substr(str_replace('/', '-', $path), 1, strlen($path));
-            if (Storage::fileExists('imported/' . $filename)) {
-                $this->output->write('existed.', true);
-                usleep(300);
-                $this->remove_upper_line();
-                if (Image::where('url', 'like', '%imported/' . $filename)->limit(1)->exists()) {
-                    $this->output->write('skipping ...', true);
-                    usleep(300);
-                    $this->remove_upper_line(); 
-                } else {
-                    $this->output->write('inserting to DB ...', true);
-                    new Image([
-                        'url' => 'storage/imported/' . $filename,
-                        'thumbnail_url' => 'storage/imported/' . preg_replace('/(\.[^.]+)$/', '_thumb.webp', $filename)
-                    ])->save();
-                    usleep(300);
-                    $this->remove_upper_line(); 
-                }
-                $bar->advance();
-                continue;
-            }
-            $this->output->write('downloading ...', true);
-            $response = Http::get($url);
-            if ($response->ok()) {
-                Storage::put('imported/' . $filename, $response->body());
-                usleep(300);
-                $this->remove_upper_line();
-                $bar->advance();
-            } else {
-                $this->remove_upper_line();
-                $this->output->write('failed.', true);
-                usleep(300);
-                $this->remove_upper_line();
-            }
+
+        $bar = $this->output->createProgressBar($total);
+        $bar->start();
+
+        $concurrency = max(1, (int) $this->option('concurrency'));
+        $timeout = max(1, (int) $this->option('timeout'));
+
+        /*
+         * Process URLs in batches.
+         *
+         * Using batches instead of sending all requests at once prevents
+         * thousands of simultaneous connections when the CSV is large.
+         */
+        foreach (array_chunk($urls, $concurrency) as $batch) {
+            $this->processBatch($batch, $timeout, $bar);
         }
+
         $bar->finish();
         $this->newLine();
     }
 
-    protected function remove_upper_line()
+    protected function processBatch(array $urls, int $timeout, $bar): void
     {
-        $this->output->write("\033[1A");  // Move cursor up one line
-        $this->output->write("\033[2K");
+        $downloads = [];
+        $filenames = [];
+
+        /*
+         * First determine which files already exist.
+         */
+        foreach ($urls as $url) {
+            try {
+                $filename = $this->getFilename($url);
+
+                $filenames[$url] = $filename;
+
+                if (Storage::fileExists('imported/' . $filename)) {
+                    $this->handleExistingFile($filename);
+                    $bar->advance();
+
+                    continue;
+                }
+
+                $downloads[$url] = $filename;
+            } catch (Throwable $e) {
+                $this->warn("\nFailed to prepare {$url}: {$e->getMessage()}");
+                $bar->advance();
+            }
+        }
+
+        if (empty($downloads)) {
+            return;
+        }
+
+        /*
+         * Download all missing files in this batch concurrently.
+         */
+        $responses = Http::pool(function (Pool $pool) use ($downloads, $timeout) {
+            $requests = [];
+
+            foreach ($downloads as $url => $filename) {
+                $requests[$url] = $pool
+                    ->timeout($timeout)
+                    ->get($url);
+            }
+
+            return $requests;
+        });
+
+        /*
+         * Process the responses.
+         */
+        $filesToInsert = [];
+
+        foreach ($downloads as $url => $filename) {
+            try {
+                $response = $responses[$url];
+
+                if (! $response->successful()) {
+                    $this->warn(
+                        "\nFailed downloading {$url} (HTTP {$response->status()})"
+                    );
+
+                    $bar->advance();
+
+                    continue;
+                }
+
+                Storage::put(
+                    'imported/' . $filename,
+                    $response->body()
+                );
+
+                /*
+                 * We only need to insert into the database if the record
+                 * doesn't already exist.
+                 *
+                 * The existence check is done here because multiple CSV
+                 * entries may point to the same filename.
+                 */
+                $filesToInsert[] = [
+                    'directory' => 'storage/imported',
+                    'filename' => $filename,
+                    'thumbnail' => preg_replace(
+                        '/(\.[^.]+)$/',
+                        '_thumb.webp',
+                        $filename
+                    ),
+                    'original_name' => $filename,
+                    'type' => FileType::Image,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                $bar->advance();
+            } catch (Throwable $e) {
+                $this->warn(
+                    "\nFailed processing {$url}: {$e->getMessage()}"
+                );
+
+                $bar->advance();
+            }
+        }
+
+        /*
+         * Insert all new DB records with one query.
+         *
+         * unique() prevents duplicate filenames inside the same batch.
+         */
+        if (! empty($filesToInsert)) {
+            $filesToInsert = collect($filesToInsert)
+                ->unique('filename')
+                ->values()
+                ->all();
+
+            /*
+             * Re-check the database because another process/batch may
+             * already have inserted one of these records.
+             */
+            $existing = File::query()
+                ->where('directory', 'storage/imported')
+                ->whereIn(
+                    'filename',
+                    array_column($filesToInsert, 'filename')
+                )
+                ->pluck('filename')
+                ->all();
+
+            if (! empty($existing)) {
+                $filesToInsert = array_values(
+                    array_filter(
+                        $filesToInsert,
+                        fn ($file) => ! in_array(
+                            $file['filename'],
+                            $existing,
+                            true
+                        )
+                    )
+                );
+            }
+
+            if (! empty($filesToInsert)) {
+                File::insert($filesToInsert);
+            }
+        }
+    }
+
+    protected function handleExistingFile(string $filename): void
+    {
+        $existsInDatabase = File::query()
+            ->where('directory', 'storage/imported')
+            ->where('filename', $filename)
+            ->exists();
+
+        if (! $existsInDatabase) {
+            File::create([
+                'directory' => 'storage/imported',
+                'filename' => $filename,
+                'thumbnail' => preg_replace(
+                    '/(\.[^.]+)$/',
+                    '_thumb.webp',
+                    $filename
+                ),
+                'original_name' => $filename,
+                'type' => FileType::Image,
+            ]);
+        }
+    }
+
+    protected function getFilename(string $url): string
+    {
+        $path = get_url_path($url);
+
+        return substr(
+            str_replace('/', '-', $path),
+            1,
+            strlen($path)
+        );
     }
 }

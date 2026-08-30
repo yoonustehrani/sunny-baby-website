@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Image;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -18,7 +17,7 @@ return new class extends Migration
             $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
             $table->string('support_phone_number');
             $table->string('brand_name');
-            $table->foreignIdFor(Image::class)->nullable();
+            // $table->foreignIdFor(Image::class)->nullable();
         });
     }
 

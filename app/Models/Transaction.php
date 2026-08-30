@@ -3,15 +3,17 @@
 namespace App\Models;
 
 use App\Enums\TransactionStatus;
+use App\Facades\Payment;
 use App\Services\Payment\PaymentGateway;
 use App\Services\PaymentService;
 use App\Traits\HasMetaProperty;
+use App\Traits\HasUniqueTrackingCode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class Transaction extends Model
 {
-    use HasMetaProperty;
+    use HasMetaProperty, HasUniqueTrackingCode;
 
     protected $fillable = ['method', 'payable', 'status', 'amount', 'paid_at'];
 
@@ -35,7 +37,7 @@ class Transaction extends Model
 
     public function getMethod(): PaymentGateway
     {
-        return new PaymentService($this->method)->getGateway();
+        return Payment::getGateway($this->method)->setTransaction($this);
     }
 
     public function markAsPaid()
@@ -63,5 +65,10 @@ class Transaction extends Model
         $this->addToMeta('reason', $reason);
         $this->status = TransactionStatus::ERROR;
         $this->save();
+    }
+
+    public function getGateWay()
+    {
+        return get_payment_gateway($this->method, $this);
     }
 }

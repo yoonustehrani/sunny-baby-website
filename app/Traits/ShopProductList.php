@@ -4,8 +4,7 @@ namespace App\Traits;
 
 use App\Models\Brand;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\Cursor;
-use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\{Cursor, CursorPaginator};
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 
@@ -44,7 +43,7 @@ trait ShopProductList
         $this->products = isset($this->products) ? $this->products->push(...$products->items()) : $products->getCollection();
         $this->nextCursor = $products->nextCursor()?->encode();
         $this->hasMorePages = $products->hasMorePages();
-        $this->products->load(['variants', 'images']);
+        $this->products->load(['variants', 'cover_images.file']);
     }
 
     public function unsetBrand()
@@ -55,10 +54,28 @@ trait ShopProductList
 
     public function getBrands()
     {
-        return Brand::with('image')->select('brands.*', DB::raw('COUNT(p.id) as results_count'))
-            ->joinSub($this->baseProductQuery(), 'p', function($join) {
-                $join->on('brands.id', '=', 'p.brand_id');
-            })
+        $filteredProducts = $this->productFilterQuery()
+            ->select([
+                'products.id',
+                'products.brand_id',
+            ]);
+
+        return Brand::with('logo.file')
+            ->select(
+                'brands.*',
+                DB::raw('COUNT(p.id) as results_count')
+            )
+            ->joinSub(
+                $filteredProducts,
+                'p',
+                function ($join) {
+                    $join->on(
+                        'brands.id',
+                        '=',
+                        'p.brand_id'
+                    );
+                }
+            )
             ->groupBy('brands.id')
             ->get();
     }

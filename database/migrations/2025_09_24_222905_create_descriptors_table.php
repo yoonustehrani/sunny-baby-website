@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Descriptor;
 use App\Models\Product;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,11 +13,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('descriptors', function (Blueprint $table) {
+        Schema::create('product_descriptors', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
             $table->string('label');
-            $table->string('content');
+            $table->text('content');
+            $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
         });
     }
 
@@ -26,5 +27,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('descriptors');
+        Schema::dropIfExists('descriptor_product');
     }
 };

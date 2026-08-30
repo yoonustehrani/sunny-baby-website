@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AffiliateBusiness extends Model
 {
-    protected $fillable = ['brand_name', 'support_phone_number', 'user_id'];
+    protected $fillable = ['brand_name', 'support_phone_number', 'user_id', 'logo'];
 
     public $timestamps = false;
 
@@ -19,10 +19,5 @@ class AffiliateBusiness extends Model
     public function address()
     {
         return $this->morphOne(Address::class, 'relatable');
-    }
-
-    public function logo()
-    {
-        return $this->belongsTo(Image::class, 'image_id');
     }
 }

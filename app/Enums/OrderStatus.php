@@ -16,8 +16,12 @@ enum OrderStatus: string implements HasLabel, HasColor
     #[BadgeColor('warning')]
     case PENDING = 'PE';
 
+    #[TitleFa('در انتظار تایید پرداخت')]
+    #[BadgeColor('pink')]
+    case AWAITING_PAYMENT_CONFIRMATION = 'AC';
+
     #[TitleFa('سبد خرید')]
-    #[BadgeColor('primary')]
+    #[BadgeColor('secondary')]
     case SUSPENDED = 'SP';
 
     #[TitleFa('در حال انجام')]
@@ -29,7 +33,7 @@ enum OrderStatus: string implements HasLabel, HasColor
     case CANCELLED = 'CA';
 
     #[TitleFa('بسته بندی شده')]
-    #[BadgeColor('success')]
+    #[BadgeColor('orange')]
     case PACKAGED = 'PK';
 
     #[TitleFa('ارسال شده')]

@@ -100,7 +100,7 @@ class Profile extends Component
          * @var \App\Models\User $user
          */
         $user = Auth::user();
-        if (! $this->businessForm->image && (! $user->business || ! $user->business->image_id)) {
+        if (! $this->businessForm->image && (! $user->business || ! $user->business->logo)) {
             $this->businessForm->addError('image', __('validation.required', ['attribute' => __('Logo')]));
             return;
         }
@@ -118,12 +118,9 @@ class Profile extends Component
             ]);
             if ($this->businessForm->image) {
                 $image_path = $this->businessForm->image->storePublicly('business', 'public');
-                $image = new Image([
-                    'url' => 'storage/' . $image_path,
-                    'thumbnail_url' => $image_path
+                $business->fill([
+                    'logo' => 'storage/' . $image_path
                 ]);
-                $image->save();
-                $business->logo()->associate($image);
             }
             $business->save();
             DB::commit();
@@ -143,9 +140,7 @@ class Profile extends Component
          * @var \App\Models\User $user
          */
         $user = Auth::user();
-        $user->load(['business' => function($q) {
-            $q->with('logo', 'address');
-        }]);
+        $user->load(['business.address']);
         return view('livewire.affiliate.profile', compact('user'))->title(__('Profile'));
     }
 }

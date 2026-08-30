@@ -37,6 +37,9 @@ class AffiliateCheckoutForm extends Form
     public string $carrier_class = '';
 
     #[Session]
+    public string $payment_gateway = '';
+
+    #[Session]
     public ?Discount $discount;
 
     #[Session]
@@ -56,6 +59,7 @@ class AffiliateCheckoutForm extends Form
         if ($this->selectedAddress) {
             return [
                 'carrier_class' => 'required',
+                'payment_gateway' => 'required'
             ];
         }
         return [
@@ -67,6 +71,7 @@ class AffiliateCheckoutForm extends Form
             'provinceId' => 'required|exists:provinces,id',
             'cityId' => 'required|exists:cities,id',
             'carrier_class' => [Rule::requiredIf(fn() => !is_null($this->provinceId) && !is_null($this->cityId) )],
+            'payment_gateway' => 'required'
             // && $this->finalize == true
             // 'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
             // 'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]

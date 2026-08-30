@@ -10,8 +10,12 @@ use App\Enums\ProductType;
 use App\Models\Attribute;
 use App\Models\AttributeOption;
 use App\Models\Category;
-use App\Models\Image;
+use App\Models\Feature;
+use App\Models\FeatureVariable;
+use App\Models\File;
+use App\Models\Mediable;
 use App\Models\Product;
+use App\Models\ProductFeature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
@@ -24,7 +28,7 @@ class WordpressImportController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $csv = new CSVReader(database_path('seeders/data/wc-product-export.csv'), [])
+        $csv = (new CSVReader(database_path('seeders/data/wc-product-export.csv'), []))
             ->read();
         $data = $csv->getData();
         $keys = $this->getKeys();
@@ -180,9 +184,10 @@ class WordpressImportController extends Controller
 
     protected function insertProduct(array $sp) {
         /**
-         * @var Product $p
+         * @var \App\Models\Product $product
          */
         $product = Product::where('imported_id', $sp['id'])->first() ?: new Product();
+
         $product->fill([
             'title' => $sp['title'],
             'sku' => $sp['sku'] ?: null,
@@ -208,13 +213,37 @@ class WordpressImportController extends Controller
         }
         $product->save();
 
-        $image_urls = array_map(fn(string $url) => 'storage/imported/' . str_replace('/', '-', $url), $sp['images']);
-        $images = Image::whereIn('url', $image_urls)->get();
-        $product->images()->detach($images);
-        $main = $images->first();
-        $images->shift();
-        $product->images()->attach($main, ['is_main' => true]);
-        $product->images()->attach($images);
+        $image_names = array_map(fn(string $url) => basename($url), $sp['images']);
+        $images = File::where('directory', 'storage/imported')->whereIn('filename', $image_names)->get();
+        if ($product->type === ProductType::VARIANT) {
+            if (isset($images[0])) {
+                $file = $images[0];
+                $product->cover_image()->save(new Mediable([
+                    'file_id' => $file->id,
+                    'collection' => 'cover-image',
+                    'title' => $product->title,
+                    'alt' => $product->title
+                ]));
+            }
+        } else {
+            for ($i=0; $i < count($images); $i++) { 
+                $file = $images[$i];
+                if ($i < 2) {
+                    $product->cover_images()->save(new Mediable([
+                        'file_id' => $file->id,
+                        'collection' => 'cover-images',
+                        'title' => $product->title,
+                        'alt' => $product->title
+                    ]));
+                }
+                $product->gallery()->save(new Mediable([
+                    'file_id' => $file->id,
+                    'collection' => 'gallery',
+                    'title' => $product->title,
+                    'alt' => $product->title
+                ]));
+            }
+        }
 
         $categories = Category::whereIn('name', $sp['categories'])->get();
         $product->categories()->sync($categories);
@@ -228,7 +257,7 @@ class WordpressImportController extends Controller
                 if (in_array($attribute_option['attribute'], $variable_attrs)) {
                     foreach (explode(', ', $attribute_option['option_value']) as $sub_option) {
                         $sp['attribute_options'][] = [
-                            'attribute' => $attribute_option['attribute'],
+                            'attribute' => $this->filterAttribute($attribute_option['attribute']),
                             'option_value' => $sub_option,
                             'display' => true,
                             'global' => true
@@ -239,37 +268,48 @@ class WordpressImportController extends Controller
             $sp['attribute_options'] = array_filter($sp['attribute_options'], fn($option) => $option['global']);
         }
 
-        foreach ($sp['attribute_options'] as $option) {
-            $attribute = Attribute::firstOrCreate(
-                ['label' => $option['attribute']],
+        foreach (collect($sp['attribute_options'])->groupBy('attribute') as $attribute => $options) {
+            $feature = Feature::firstOrCreate(
+                ['label' => $attribute],
                 ['option_content_type' => OptionContentType::SIMPLE, 'can_be_filtered' => false]
             );
-            if ($option['global'] || $sp['type'] == ProductType::VARIANT) {
-                if ($option['option_value'] == 'ابی') {
-                    $option['option_value'] = 'آبی';
-                }
-                if ($option['option_value'] == 'مشکی') {
-                    $option['option_value'] = 'سیاه';
-                }
-                if ($option['option_value'] == 'سورمه ای') {
-                    $option['option_value'] = 'سرمه ای';
-                }
-                $attribute_option = AttributeOption::firstOrCreate(
-                    [
-                        'attribute_id' => $attribute->id,
-                        'label' => $option['option_value']
-                    ],
-                    [
-                        'content' => $option['option_value'],
-                        'content_hash' => trim(sha1($option['option_value']))
-                    ]
+            $pf = null;
+            if ($sp['type'] === ProductType::VARIABLE) {
+                $pf = $product->features()->firstOrCreate(
+                    ['feature_id' => $feature->id],
+                    ['use_for_variants' => count($options) > 1 ? true : false]
                 );
-                try {
-                    $product->attribute_options()->attach($attribute_option, ['attribute_id' => $attribute->id]);
-                } catch (\Throwable $th) {
-                    dd($sp['attribute_options'], $attribute_option->toArray());
-                }
             }
+            foreach ($sp['attribute_options'] as $option) {
+                if ($option['global'] || $sp['type'] == ProductType::VARIANT) {
+                    if ($option['option_value'] == 'ابی') {
+                        $option['option_value'] = 'آبی';
+                    }
+                    if ($option['option_value'] == 'مشکی') {
+                        $option['option_value'] = 'سیاه';
+                    }
+                    if ($option['option_value'] == 'سورمه ای') {
+                        $option['option_value'] = 'سرمه ای';
+                    }
+                    $attribute_option = FeatureVariable::firstOrCreate(
+                        [
+                            'feature_id' => $feature->id,
+                            'label' => $option['option_value']
+                        ],
+                        [
+                            'content' => $option['option_value']
+                        ]
+                    );
+                    try {
+                        $product->variables()->attach($attribute_option);
+                        if ($pf) {
+                            $pf->variables()->attach($attribute_option);
+                        }
+                    } catch (\Throwable $th) {
+                        dd($sp['attribute_options'], $attribute_option->toArray());
+                    }
+                }
+            }   
         }
 
         if (isset($sp['variants'])) {
@@ -277,5 +317,13 @@ class WordpressImportController extends Controller
                 $this->insertProduct($variant_product);
             }
         }
+    }
+
+    protected function filterAttribute(string $attr)
+    {
+        if (str_contains($attr, 'pa_')) {
+            return str_replace('pa_', '', $attr);
+        }
+        return $attr;
     }
 }

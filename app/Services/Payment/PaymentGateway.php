@@ -5,6 +5,7 @@ namespace App\Services\Payment;
 use App\Enums\TransactionStatus;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Payment\Gateways\ZarinpalGateway;
 use App\Traits\ServiceGeneralMethods;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,16 +16,29 @@ abstract class PaymentGateway
     abstract public function isActive(): bool;
     abstract public function getTransactionUrl(): string;
     abstract public function validateTransaction(): bool;
+    abstract public function getCardPan(): ?string;
+    abstract public function getBankReference(): ?string;
 
     public function __construct(public Transaction $transaction)
     {
         
     }
 
+    public function setTransaction(Transaction $transaction)
+    {
+        $this->transaction = $transaction;
+        return $this;
+    }
+
+    public static function boot(): void
+    {
+
+    }
+
     public static function createTransaction(int $amount, User $user, Model $payable)
     {
         $transaction = new Transaction([
-            'method' => ZarinpalGateway::class,
+            'method' => static::class,
             'amount' => $amount,
             'status' => TransactionStatus::PENDING
         ]);

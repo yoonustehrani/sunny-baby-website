@@ -12,7 +12,7 @@ class PrintLabelController extends Controller
     public function single(Order $order)
     {
         $order->load(['shipment.address.city.province', 'items.product' => function($query) {
-            $query->with('attribute_options', 'parent');
+            $query->with('variables', 'parent');
         }]);
         if ($order->type == OrderType::AFFILIATE_ORDER) {
             $order->load('user.business.logo');
@@ -32,7 +32,7 @@ class PrintLabelController extends Controller
         ]);
         $orders = Order::whereIn('id', explode(',', $request->orders))->whereIn('status', [OrderStatus::PROCESSING, OrderStatus::PACKAGED])->get();
         $orders->load(['shipment.address.city.province', 'items.product' => function($query) {
-            $query->with('attribute_options', 'parent');
+            $query->with('variables', 'parent');
         }]);
         $orders->load('user.business.logo');
         return view('admin.orders.print-label', compact('orders'));

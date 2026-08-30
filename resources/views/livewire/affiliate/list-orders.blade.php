@@ -125,7 +125,7 @@
                                         <span>{{ $loop->index + 1 }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
-                                        <span>#{{ $order->id }}</span>
+                                        <span>#{{ $order->tracking_code }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <span>{{ $order->status->getTitleFa() }}</span>
@@ -137,13 +137,13 @@
                                         <span>{{ format_price($order->total_paid) }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
-                                        <span>{{ jalali($order->created_at) }}<br>{{ $order->created_at->format('H:i:s') }}</span>
+                                        <span>{{ jalali($order->created_at)->format('Y/m/d H:i') }}</span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <div class="flex items-center">
                                             @if ($order->is_pending)
                                                 <a
-                                                    href="{{ route('orders.pay', ['order' => $order->getKey(), 'gateway' => 'zp']) }}"
+                                                    href="{{ route('orders.pay', ['order' => $order->getKey()]) }}"
                                                     class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-500 bg-success-50"
                                                     >
                                                     پرداخت

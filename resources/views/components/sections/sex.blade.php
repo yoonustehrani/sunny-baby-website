@@ -8,13 +8,15 @@
             </div>
         </div>
         <div class="tw:-mt-6 tw:w-full tw:px-1 tw:md:px-4 tw:md:w-4/5 tw:mx-auto tw:flex-wrap tw:flex tw:items-center tw:justify-center tw:gap-4 tw:md:gap-12 tw:py-6">
-            @foreach ($attribute->options as $option)
-                <x-rec-item href="{{ urldecode(route('pages.shop', ['filters' => [$attribute->id => [$option->id]] ])) }}" key="sex-{{ $option->id }}">
-                    <img class="tw:size-12 tw:md:size-16" height="50px" width="50px" loading="lazy" src="{{ asset($option->content) }}"
-                        alt="baby boy icon">
-                    <span class="tw:text-base tw:md:text-xl">{{ $option->label }}</span>
-                </x-rec-item>
-            @endforeach
+            @isset($attribute->variables)
+                @foreach ($attribute->variables as $option)
+                    <x-rec-item href="{{ urldecode(route('pages.shop', ['filters' => [$attribute->id => [$option->id]] ])) }}" key="sex-{{ $option->id }}">
+                        <img class="tw:size-12 tw:md:size-16" height="50px" width="50px" loading="lazy" src="{{ asset($option->content) }}"
+                            alt="baby boy icon">
+                        <span class="tw:text-base tw:md:text-xl">{{ $option->label }}</span>
+                    </x-rec-item>
+                @endforeach
+            @endisset
         </div>
     </div>
 </section>

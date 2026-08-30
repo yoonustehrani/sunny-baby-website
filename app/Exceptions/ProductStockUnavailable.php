@@ -7,7 +7,7 @@ use Exception;
 
 class ProductStockUnavailable extends Exception
 {
-    public function __construct(Product $product)
+    public function __construct(public Product $product)
     {
         $title = $product->title ?: $product->parent->title;
 

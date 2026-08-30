@@ -9,46 +9,43 @@
     <link rel="stylesheet" href="{{ asset('css/label.min.css') }}">
 </head>
 <body>
+    @php
+        $invoiceConfig = get_config('invoice');
+    @endphp
     @foreach ($orders as $order)
     <div data-id="factors" class="min-factor page-break" dir="rtl">
         <header class="header-factor">
-            <div class="flex-center">
+            <div class="flex-header">
 
                 <!-- نمایش لوگو -->
-                <div class="factor-logo">
+                <div class="">
                     @if ($order->type == \App\Enums\OrderType::AFFILIATE_ORDER)
                         @if ($order?->user?->business && $order?->user?->business?->logo)
                             <img 
-                                style="height: 80px;width: auto;"
+                                style="height: 60px;width: auto;"
                                 src="{{ asset($order?->user?->business?->logo->url) }}"
                                 alt="logo">
                         @endif
                     @else
-                        <img 
-                            style="height: 80px;width: auto;"
-                            src="{{ asset('images/logo/sunny-baby-logo.webp') }}"
-                            alt="logo">
+                        @isset($invoiceConfig['logo'])
+                            <img 
+                                style="height: 60px;width: auto;"
+                                src="{{ asset('storage/' . $invoiceConfig['logo']) }}"
+                                alt="logo">
+                        @endisset
                     @endif
                 </div>
-
-                <!-- نمایش عنوان فاکتور -->
-                <div class="factor-title">
-                </div>
-
                 <!-- نمایش تاریخ و بارکد -->
-                <div class="factor-dates">
-
+                <div class="dates">
                     <span class="factor-number">
-                        شماره سفارش : <span>{{ $order->getKey() }}</span>
+                        شماره سفارش : <span>{{ $order->tracking_code ?: $order->getKey() }}</span>
                     </span>
                     <span class="factor-date_times">
-                        تاریخ سفارش : <i>{{ jalali($order->updated_at) }}</i>
+                        تاریخ سفارش : <i>{{ jalali($order->updated_at)->format('Y/m/d') }}</i>
                     </span>
-                    {{-- TODO: Barcode --}}
-                    {{-- <span class="factor-barcode">
-                        <img alt="87407"
-                            src="https://www.sunnybaby.ir/wp-content/themes/parskala/inc/factor-pars/template/factor-barcode.php?text=87407">
-                    </span> --}}
+                </div>
+                <div class="my-barcode">
+                    {!! generate_barcode($order->tracking_code ?: strVal($order->getKey())) !!}
                 </div>
             </div>
         </header>
@@ -78,7 +75,7 @@
                                             <span><i>کد پستی:</i> {{ $address->zip }}</span>
                                             <span><i>شماره تماس:</i> {{ $address->phone_number }}</span>
                                             <!-- <span><i>ایمیل:</i> </span> -->
-                                            <span class="bloked"><i>نشانی:</i> تهرانپارس خ نقدی پلاک۱۶</span>
+                                            <span class="bloked"><i>نشانی:</i> {{ $address->text }}</span>
                                         @endif
                                     @endif
                                 </th>
@@ -87,19 +84,24 @@
                                     @if ($order->type == \App\Enums\OrderType::AFFILIATE_ORDER)
                                         @if ($order?->user?->business && $order?->user?->business?->logo)
                                             <span class="mleft"><i>نام:</i> {{ $order->user->business->brand_name }}</span>
-                                            <span><i>استان:</i> خراسان رضوی</span>
-                                            <span><i>شهر:</i> مشهد</span>
-                                            <span><i>کد پستی:</i>9167911939</span>
                                             <span><i>تلفن:</i> {{ $order->user->business->support_phone_number }}</span>
-                                            <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span>
                                         @endif
+                                        <span><i>استان:</i> خراسان رضوی</span>
+                                        <span><i>شهر:</i> مشهد</span>
+                                        <span><i>کد پستی:</i>9167911939</span>
+                                        <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span>
                                     @else
-                                        <span class="mleft"><i>نام:</i> فروشگاه سانی بی بی</span>
+                                        @isset($invoiceConfig['address'])
+                                            @foreach ($invoiceConfig['address'] as $k => $x)
+                                            <span @class(['mleft' => $loop->first, 'bloked' => $loop->last])><strong>{{ $k }}:</strong> {{ $x }}</span>
+                                            @endforeach
+                                        @endisset
+                                        {{-- <span class="mleft"><i>نام:</i> فروشگاه سانی بی بی</span>
                                         <span><i>استان:</i> خراسان رضوی</span>
                                         <span><i>شهر:</i> مشهد</span>
                                         <span><i>کد پستی:</i>9167911939</span>
                                         <span><i>تلفن:</i> 09155528922</span>
-                                        <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span>
+                                        <span class="bloked"><i>نشانی:</i> میدان 17 شهریور مجتمع تجاری رضا همکف پلاک 27</span> --}}
                                     @endif
                                 </th>
                             </tr>
@@ -152,14 +154,10 @@
                             @endforeach
                             @if ($order->type != App\Enums\OrderType::AFFILIATE_ORDER)
                             <tr class="head-dates while">
-                                <th colspan="2">حمل و نقل:</th>
-                                <th colspan="1">
-                                    @if ($order?->shipment?->carrier_class)
-                                        {{ app($order?->shipment?->carrier_class)->getName() }}
-                                    @endif
-                                </th>
-                                <th colspan="2">روش پرداخت:</th>
-                                <th colspan="2">پرداخت امن زرین پال</th>
+                                <th colspan="2">یادداشت سفارش</th>
+                                <th colspan="5">{{ $order->notes ?: '---' }}</th>
+                                {{-- <th colspan="2">روش پرداخت:</th>
+                                <th colspan="2">پرداخت امن زرین پال</th> --}}
                             </tr>
                             <tr class="head-dates grye">
                                 <th colspan="3">مجموع:</th>
@@ -173,11 +171,14 @@
                                 <th colspan="3">قابل پرداخت:</th>
                                 <th colspan="4">{{ format_price($order->total) }}</th>
                             </tr>
+                            <tr class="head-dates grye">
+                                <th colspan="3">روش حمل و نقل:</th>
+                                <th colspan="4">{{ $order->shipment->getMethod()?->getName() }}</th>
+                            </tr>
                             @endif
                         </tbody>
                     </table>
-                    <div class="factor-note">
-                        ممنون از این که سانی بی بی رو برای خرید سیسمونی کوچولوتون انتخاب کردید ❤ </div>
+                    <div class="factor-note">{{ $invoiceConfig['footnote'] ?? '' }}</div>
                     <!-- مهر و امضای فروشگاه و فروشنده -->
                 </div>
             </section>

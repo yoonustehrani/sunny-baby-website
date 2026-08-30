@@ -3,19 +3,21 @@
 namespace App\Livewire;
 
 use App\Facades\Cart;
+use App\Facades\Swal;
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Collection;
+use App\Traits\LivewireAlerts;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Log;
-use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class AdvancedAddToCartSection extends Component
 {
+    use LivewireAlerts;
+
     public Product $product;
     public ?Product $variant = null;
     public SupportCollection $variableAttributes;
     public array $selectedOptions;
+    public array $enabled_variables;
 
     // #[Validate('required|integer|min:1')]
     public int $n = 1;
@@ -23,12 +25,12 @@ class AdvancedAddToCartSection extends Component
     public function mount()
     {
         if ($this->product->isVariable()) {
-            $this->variableAttributes = $this->getVariableAttributes();
             $keys = [];
-            $this->variableAttributes->pluck('id')->values()->each(function($id) use(&$keys) {
+            $this->product->features()->forVariants()->pluck('feature_id')->values()->each(function($id) use(&$keys) {
                 $keys[$id] = null;
             });
             $this->selectedOptions = $keys;
+            $this->enabled_variables = $this->getPossibleVariables();
         }
     }
 
@@ -40,9 +42,9 @@ class AdvancedAddToCartSection extends Component
     public function updatedSelectedOptions()
     {
         $variant = $this->product->variants->first(function ($variant) {
-            $variantOptions = $variant->attribute_options->pluck('id', 'attribute_id')->toArray();
-
-            foreach ($this->selectedOptions as $attrId => $optionId) {
+            $variantOptions = $variant->variables->pluck('id', 'feature_id')->toArray();
+            $selectedOptions = array_map('intVal', $this->selectedOptions);
+            foreach ($selectedOptions as $attrId => $optionId) {
                 if (!isset($variantOptions[$attrId]) || $variantOptions[$attrId] != $optionId) {
                     return false;
                 }
@@ -69,11 +71,8 @@ class AdvancedAddToCartSection extends Component
 
     public function render()
     {
-        // dd(
-            // $this->getVariableAttributesAndOptions()->first()->available_options->toArray()
-        // );
         return view('livewire.advanced-add-to-cart-section', [
-            'features' => $this->product->isVariable() ? $this->getVariableAttributesAndOptions() : collect([])
+            'features' => $this->product->isVariable() ? $this->product->variant_features : collect([]),
         ]);
     }
 
@@ -85,45 +84,12 @@ class AdvancedAddToCartSection extends Component
 
     protected function getVariableAttributes()
     {
-        return $this->product->variants->map(fn(Product $p) => $p->attribute_options->pluck('attribute'))
-            ->flatten()
-            ->unique('id');
+        return $this->product->variant_features()->get();
     }
 
-    protected function getVariableAttributesAndOptions()
+    protected function getPossibleVariables()
     {
-        // $possibleVariants = $this->product->variants;
-        // $selectedOptions = collect($this->selectedOptions)->filter();
-        // if (! $selectedOptions->isEmpty()) {
-        //     $possibleVariants = $possibleVariants->filter(function ($variant) use($selectedOptions) {
-        //         $variantOptions = collect($variant['attribute_options'])
-        //             ->pluck('id', 'attribute_id');
-        //         foreach ($variantOptions as $attrId => $optionId) {
-        //             if (isset($selectedOptions[$attrId]) && !is_null($selectedOptions[$attrId]) && $selectedOptions[$attrId] != $optionId) {
-        //                 return false; // not compatible
-        //             }
-        //         }
-        //         return true;
-        //     });
-        // }
-        
-        // $enabledOptions = $possibleVariants
-        //     ->pluck('attribute_options')
-        //     ->flatten()
-        //     ->pluck('id')
-        //     ->unique();
-        return $this->variableAttributes->each(function($attribute) use (&$enabledOptions) {
-            $attribute->available_options = $this->product->variants
-                ->pluck('attribute_options')
-                ->flatten()
-                ->where('attribute_id', $attribute->id)
-                ->unique('id');
-                // ->each(function ($option) use (&$enabledOptions) {
-                //     if ($this->variableAttributes->count() > 1) {
-                //         $option->disabled = !$enabledOptions->contains($option['id']);
-                //     }
-                // });
-        });
+        return $this->product->variants->map(fn(Product $p) => $p->variables->pluck('id'))->flatten()->unique()->toArray();
     }
 
     public function addToCart(string|int $productId)
@@ -132,10 +98,10 @@ class AdvancedAddToCartSection extends Component
             Cart::add($productId, $this->n);
             $this->dispatch('cart-updated');
             $this->dispatch('cart-updated-product.'. $productId);
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->alert(Swal::success(__("Added to cart")));
             $this->n = 1;
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->alert(Swal::error($th->getMessage()));
         }
     }
 }

@@ -15,9 +15,8 @@ class Orders extends Component
 
     public function render()
     {
-        
         return view('livewire.user-account.orders')
-            ->with('orders', Auth::user()->orders()->withCount('items')->paginate(10))
+            ->with('orders', Auth::user()->orders()->latest()->withCount('items')->paginate(10))
             ->title(__('My Orders'));
     }
 }

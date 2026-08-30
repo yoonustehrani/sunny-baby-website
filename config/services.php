@@ -36,6 +36,6 @@ return [
     ],
     
     'sms' => [
-        'enabled' => true
+        'enabled' => !!!env('SMS_DEBUG', false)
     ]
 ];

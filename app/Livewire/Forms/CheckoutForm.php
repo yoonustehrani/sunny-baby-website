@@ -6,6 +6,8 @@ use App\Enums\CheckoutType;
 use App\Models\Address;
 use App\Models\Discount;
 use App\Models\Order;
+use App\Models\Shipment;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
@@ -39,7 +41,10 @@ class CheckoutForm extends Form
     public ?string $carrier_class = null;
 
     #[Session]
-    public ?Discount $discount;
+    public ?string $payment_gateway = null;
+
+    #[Session]
+    public ?Collection $discounts;
 
     #[Session]
     public bool $finalize = false;
@@ -48,26 +53,50 @@ class CheckoutForm extends Form
     public CheckoutType $checkout_type = CheckoutType::DEFAULT;
 
     #[Session]
-    public ?int $mutable_order_id;
+    public ?int $mutable_order_id = null;
 
     protected function rules()
     {
-        return [
-            'fullname' => 'required|string|min:3',
-            'phone' => 'required|numeric|regex:/09[0-9]{9}/',
-            'address' => 'required|string|min:6',
-            'zip' => 'numeric|digits:10',
-            'note' => 'string|min:3',
-            'provinceId' => 'required|exists:provinces,id',
-            'cityId' => 'required|exists:cities,id',
-            'carrier_class' => [Rule::requiredIf(fn() => !is_null($this->provinceId) && !is_null($this->cityId) && $this->finalize == true)],
+        $basic = [
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
             'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
         ];
+        if (! $this->isAddressRequired()) {
+            return $basic;
+        }
+        return array_merge(
+            $basic,
+            [
+                'fullname' => 'required|string|min:3',
+                'phone' => 'numeric|regex:/09[0-9]{9}/',
+                'address' => 'required|string|min:6',
+                'zip' => 'numeric|digits:10',
+                'note' => 'string|min:3',
+                'provinceId' => 'required|exists:provinces,id',
+                'cityId' => 'required|exists:cities,id',
+                'carrier_class' => [Rule::requiredIf(function () {
+                    switch ($this->checkout_type) {
+                        case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                            return $this->finalize;
+                            break;
+                        case CheckoutType::MUTABLE_ORDER:
+                            return false;
+                            break;
+                        default:
+                            return true;
+                            break;
+                    }
+                })],
+                'payment_gateway' => 'required'
+            ]
+        );
     }
 
     public function getAddressForShipment(): ?Address
     {
+        if (! is_null($this->mutable_order_id)) {
+            return Shipment::whereOrderId($this->mutable_order_id)->first()->address;
+        }
         if ($this->provinceId && $this->cityId) {
             return new Address([
                 'city_id' => $this->cityId
@@ -83,10 +112,21 @@ class CheckoutForm extends Form
             return null;
         }
         return $address->fill([
-            'zip'=> $this->zip ?: null,
+            'zip'=> $this->zip ?: '1111111111',
             'phone_number'=> $this->phone,
             'fullname'=> $this->fullname,
             'text' => $this->address
         ]);
+    }
+
+    public function isAddressRequired()
+    {
+        switch ($this->checkout_type) {
+            case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                return false;
+            default:
+                return true;
+                break;
+        }
     }
 }

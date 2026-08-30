@@ -27,10 +27,10 @@
                         @if ($products->count() > 0)
                             @foreach ($products as $product)
                             <div class="tf-loop-item">
-                                @if ($product->main_image)
+                                @if ($product->cover_images->first()?->file)
                                 <div class="image">
                                     <a href="{{ route('products.show', ['slug' => $product->slug]) }}">
-                                        <img src="{{ asset($product->main_image->url) }}" alt="">
+                                        <img src="{{ asset($product->cover_images->first()?->file->url) }}" alt="">
                                     </a>
                                 </div>
                                 @endif

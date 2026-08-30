@@ -1,11 +1,11 @@
 <div {{ $attributes->merge(['class' => 'card-product']) }}>
     <div class="card-product-wrapper">
         <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="product-img">
-            @isset($product->images[0])
-                <img class="lazyload img-product" data-src="{{ asset($product->images[0]->url) }}" src="{{ asset($product->images[0]->thumbnail_url) }}" alt="image-product">    
+            @isset($product->cover_images[0]->file)
+                <img class="lazyload img-product" data-src="{{ asset($product->cover_images[0]->file->url) }}" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}" alt="image-product">
             @endisset
-            @isset($product->images[1])
-                <img class="lazyload img-hover" data-src="{{ asset($product->images[1]->url) }}" src="{{ asset($product->images[1]->thumbnail_url) }}" alt="image-product">
+            @isset($product->cover_images[1]->file)
+                <img class="lazyload img-hover" data-src="{{ asset($product->cover_images[1]->file->url) }}" src="{{ asset($product->cover_images[1]->file->thumbnail_url) }}" alt="image-product">
             @endisset
         </a>
         {{-- <div class="list-product-btn column-right">
@@ -25,11 +25,11 @@
             </a>
         </div> --}}
         @if ($product->is_discounted)
-            @unless(is_null($product->discount->expires_at))
+            {{-- @unless(is_null($product->discount->expires_at))
             <div class="countdown-box">
                 <div x-init='launchCountdown($el)' class="js-countdown" dir="rtl" data-timer="{{ $product->discount->expires_at->timestamp - now()->timestamp }}" data-labels="d :,h :,m"></div>
             </div>
-            @endunless
+            @endunless --}}
             <div class="on-sale-wrap text-end">
                 <div class="on-sale-item" dir="ltr">-{{ $product->discount_in_percent }}%</div>
             </div>
@@ -43,7 +43,7 @@
         <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="link tw:text-sm tw:md:text-base tw:mx-auto tw:font-normal">{{ $product->title }}</a>
         <x-product-price :$product/>
         @if ($product->isVariable())
-            <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="tw:block tw:w-full tw:md:w-auto tw:text-sm tw:text-center tw:rounded-md tw:shadow-sm tw:border tw:border-transparent tw:duration-300 tw:hover:border-gray-700 tw:bg-dun tw:px-2 tw:lg:px-3 tw:py-1 tw:mb-3 tw:mt-1 tw:mx-auto">@lang('View')</a>
+            <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="tw:h-fit tw:block tw:w-full tw:md:w-auto tw:text-sm tw:text-center tw:rounded-md tw:shadow-sm tw:border tw:border-transparent tw:duration-300 tw:hover:border-gray-700 tw:bg-dun tw:px-2 tw:lg:px-3 tw:py-1 tw:mb-3 tw:mt-1 tw:mx-auto">@lang('View')</a>
         @else
             <livewire:add-to-cart-button :key="'add-to-cart-main-' . $product->id" :$product/>
         @endif

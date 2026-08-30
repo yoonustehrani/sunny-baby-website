@@ -1,5 +1,7 @@
 <?php
 
+use App\BankDetector;
+use App\Events\OrderReceived;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{
     AuthController,
@@ -13,13 +15,19 @@ use App\Http\Controllers\{
 };
 use App\Http\Middleware\{CheckIfUserRoleIsAffiliate, RedirectToAffiliateDashboardIfAuthenticated};
 use App\Livewire\{ShowCheckout, UserAccount, Affiliate};
-use App\Livewire\Pages\{Shop, CategoryProducts, ShowCart, ShowLogin};
+use App\Livewire\Pages\{BrandProducts, Shop, CategoryProducts, ShowCart, ShowLogin, TrackingOrder};
+use App\Models\Category;
+use App\Models\FeatureVariable;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', ShowHomeController::class)->name('home');
 
 // Route::get('/import', WordpressImportController::class)->name('import');
 Route::get('/search', SearchPageController::class)->name('search');
 
+Route::get('/orders/tracking', TrackingOrder::class)->name('orders.tracking');
 
 Route::get('/orders/{order}/print-label', [PrintLabelController::class, 'single'])->name('label.single');
 Route::get('/orders/print-label', [PrintLabelController::class, 'bulk'])->name('label.bulk');
@@ -31,6 +39,7 @@ Route::name('pages.')->group(function() {
 });
 
 Route::get('categories/{slug}/products', CategoryProducts::class)->name('categories.show');
+Route::get('brands/{slug}/products', BrandProducts::class)->name('brands.show');
 
 Route::get('/checkout', ShowCheckout::class)->name('checkout');
 Route::get('/cart', ShowCart::class)->name('cart');
@@ -42,6 +51,7 @@ Route::get('/login', ShowLogin::class)->name('login')->middleware('guest');
 Route::middleware(['auth'])->name('user-account.')->prefix('/my-account')->group(function() {
     Route::get('/', UserAccount\Dashboard::class)->name('dashboard');
     Route::get('/orders', UserAccount\Orders::class)->name('orders');
+    Route::get('/orders/{orderId}', UserAccount\ShowOrder::class)->name('orders.show');
     Route::get('/addresses', UserAccount\Addresses::class)->name('addresses');
 });
 

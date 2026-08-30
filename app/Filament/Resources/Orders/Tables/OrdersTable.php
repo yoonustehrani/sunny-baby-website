@@ -7,11 +7,15 @@ use App\Enums\OrderType;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\CheckboxColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -20,7 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Tables\Enums\FiltersLayout;
 use Illuminate\Database\Eloquent\Collection;
-
+use Rmsramos\Activitylog\Actions\ActivityLogTimelineTableAction;
 
 class OrdersTable
 {
@@ -28,57 +32,73 @@ class OrdersTable
     {
         return $table
             ->columns([
-                TextColumn::make('index')
-                    ->rowIndex() // <-- built-in Filament helper
-                    ->label('#')
-                    ->getStateUsing(fn ($record, $rowLoop) => $rowLoop->iteration),
-                TextColumn::make('user.phone_number')
+                TextColumn::make('row')
+                    ->rowIndex()
                     ->translateLabel(),
+                    // ->getStateUsing(fn ($record, $rowLoop) => $rowLoop->iteration),
+                TextColumn::make('tracking_code')
+                    ->label('شناسه پیگیری')
+                    ->searchable(),
+                TextColumn::make('user.phone_number')
+                    ->searchable()
+                    ->label('Customer')
+                    ->translateLabel()
+                    ->url(fn ($record) => route(
+                        'filament.admin.resources.users.view',
+                        $record->user
+                    ))
+                    ->color('info')
+                    ->openUrlInNewTab(),
                 TextColumn::make('status')
                     ->translateLabel()
                     ->badge()
                     ->searchable(),
-                CheckboxColumn::make('mutable_until')
-                    ->label('سبد خرید')
-                    ->disabled()
-                    ->getStateUsing(fn(Model $record) => ! is_null($record->mutable_until)),
-                TextColumn::make('subtotal')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->subtotal))
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('total_discount')
-                    ->label('Total Discount')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->total_discount))
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('total')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->total))
-                    ->sortable(),
-                TextColumn::make('total_paid')
-                    ->label('Total Paid')
-                    ->translateLabel()
-                    ->getStateUsing(fn(Model $record) => format_price($record->total_paid))
-                    ->sortable(),
-                TextColumn::make('deleted_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('type')
                     ->label('توسط')
                     ->translateLabel()
-                    ->badge()
-                    ->searchable(),
+                    ->badge(),
+                // CheckboxColumn::make('mutable_until')
+                //     ->label('سبد خرید')
+                //     ->disabled()
+                //     ->getStateUsing(fn(Model $record) => ! is_null($record->mutable_until)),
+                // TextColumn::make('subtotal')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->subtotal))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('total_discount')
+                //     ->label('Total Discount')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->total_discount))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('total')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->total))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('total_paid')
+                //     ->label('Total Paid')
+                //     ->translateLabel()
+                //     ->getStateUsing(fn(Model $record) => format_price($record->total_paid))
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('deleted_at')
+                //     ->dateTime()
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->jalaliDateTime()
+                    ->sortable()
+                    ->translateLabel(),
+                    // ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->jalaliDateTime()
+                    ->sortable()
+                    ->translateLabel()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                
+                    // ->searchable(),
             ])
             ->filters([
                 SelectFilter::make('status')->translateLabel()->options(OrderStatus::class),
@@ -91,21 +111,87 @@ class OrdersTable
                     ->url(fn(Model $record) => route('label.single', ['order' => $record->getKey()]))
                     ->button()
                     ->openUrlInNewTab()
-                    ->hidden(fn(Model $record) => !in_array($record->status, [OrderStatus::PACKAGED, OrderStatus::PROCESSING]))
-                // EditAction::make(),
+                    ->hidden(fn(Model $record) => !in_array($record->status, [OrderStatus::PACKAGED, OrderStatus::PROCESSING])),
+                DeleteAction::make()
+                    ->disabled(fn(Model $record) => $record->type !== OrderType::ADMIN_ORDER),
+                // ActivityLogTimelineTableAction::make('Activities')
+                //     ->label('تغییرات')
+                //     ->timelineIconColors([
+                //         'created' => 'success',
+                //         'updated' => 'warning',
+                //         'deleted' => 'danger'
+                //     ])
+                    // EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('Group Invoice')
+                        ->label('پرینت گروهی فاکتور')
+                        ->action(function (Collection $records, \Livewire\Component $livewire) {
+                            $url = route('label.bulk', ['orders' => implode(
+                                ',', $records->map(fn($r) => $r->getKey())->toArray()
+                            )]);
+                            $jsCode = "window.open('{$url}', '_blank');";
+                            $livewire->js($jsCode);
+                            // $this->js($jsCode);
+                        })
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('changeStatus')
+                        ->label('تغییر وضعیت گروهی')
+                        ->schema(fn(Collection $records) => [
+                            Grid::make(2)->schema([
+                                Select::make('status')
+                                    ->label('وضعیت جدید')
+                                    ->belowContent('وضعیت فعلی' . ': ' . $records->first()?->status->getLabel())
+                                    ->options(function () use($records) {
+                                        $currentStatus = $records->first()?->status;
+
+                                        $statusOptions = match ($currentStatus) {
+                                            OrderStatus::PENDING => [ OrderStatus::PROCESSING, OrderStatus::CANCELLED],
+                                            OrderStatus::SUSPENDED => [OrderStatus::PROCESSING],
+                                            OrderStatus::PROCESSING => [
+                                                OrderStatus::PACKAGED,
+                                                OrderStatus::SHIPPED,
+                                                OrderStatus::RETURNED,
+                                            ],
+                                            OrderStatus::PACKAGED => [OrderStatus::SHIPPED],
+                                            OrderStatus::CANCELLED => [],
+                                            default => null
+                                        };
+                                        
+                                        return is_null($statusOptions)
+                                            ? OrderStatus::class
+                                            : collect($statusOptions)->mapWithKeys(fn(OrderStatus $x) => [$x->value => $x->getLabel()]);
+                                    })
+                                    ->required()
+                            ])
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            if ($records->pluck('status')->unique()->count() > 1) {
+                                Notification::make()
+                                    ->title('امکان تغییر وضعیت وجود ندارد')
+                                    ->body('تمامی موارد انتخاب شده باید دارای وضعیت یکسان باشند.')
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
+                            $records->each(function (Model $record) use($data) {
+                                $record->update(['status' => $data['status']]);
+                            });
+                            Notification::make()
+                                ->title('تغییر وضعیت انجام شد')
+                                ->body($records->count() . ' ' . 'سفارش به "'. OrderStatus::tryFrom($data['status'])?->getTitleFa() . '" تغییر وضعیت داده شد')
+                                ->success()
+                                ->send();
+                        })
+                        // ->requiresConfirmation()
+                        ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                 ]),
-                BulkAction::make('Group Invoice')->label('پرینت گروهی فاکتور')
-                    ->action(fn (Collection $records, \Livewire\Component $livewire) => $livewire->redirect(
-                        route('label.bulk', ['orders' => implode(
-                            ',', $records->map(fn($r) => $r->getKey())->toArray()
-                        )])
-                    ))
+                    // ->link
                     // ->requiresConfirmation()
                     // ->action(fn (Collection $records) => $records->each->forceDelete()),
             ]);

@@ -15,12 +15,11 @@ return new class extends Migration
     {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Order::class);
+            $table->foreignIdFor(Order::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Product::class);
             $table->bigInteger('unit_price')->unsigned();
             $table->bigInteger('unit_discount');
             $table->smallInteger('quantity')->unsigned();
-            // $table->softDeletes();
             $table->timestamps();
         });
     }

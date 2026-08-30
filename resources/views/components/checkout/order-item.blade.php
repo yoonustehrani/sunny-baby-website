@@ -1,7 +1,14 @@
 <li class="checkout-product-item">
     <figure class="img-product">
-        @if ($product->main_image)
-            <img src="{{ asset($product->main_image->thumbnail_url) }}" alt="product">
+        @php
+            $item = $product->parent_id ? $product->parent : $product;
+            $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+            if(!$image && $product->parent_id) {
+                $image = $item->cover_images->first();
+            }
+        @endphp
+        @if ($image)
+            <img src="{{ asset($image->file->thumbnail_url) }}" alt="product">
         @endif
         <span class="quantity">{{ $quantity }}</span>
     </figure>

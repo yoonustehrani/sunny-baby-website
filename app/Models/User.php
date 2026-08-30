@@ -11,11 +11,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -25,8 +26,10 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'name',
         'email',
-        // 'password',
-        'phone_number'
+        'password',
+        'phone_number',
+        'role_type',
+        'credit'
     ];
 
     /**
@@ -68,10 +71,10 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Transaction::class);
     }
 
-    public function discount_usages()
-    {
-        return $this->hasMany(DiscountUsage::class);
-    }
+    // public function discount_usages()
+    // {
+    //     return $this->hasMany(DiscountUsage::class);
+    // }
 
     public function reviews()
     {
@@ -89,6 +92,16 @@ class User extends Authenticatable implements FilamentUser
     }
 
     public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin();
+    }
+
+    public function isAffiliate(): bool
+    {
+        return $this->role_type == UserRoleType::AFFILIATE;
+    }
+
+    public function isAdmin(): bool
     {
         return $this->role_type == UserRoleType::ADMIN;
     }

@@ -29,19 +29,20 @@
         </div> --}}
     </div>
     <!-- default -->
-    <section class="flat-spacing-4 pt_0">
+    <section class="tw:px-3 flat-spacing-4 pt_0">
         <div class="tf-main-product section-image-zoom">
             <div class="container">
                 <div class="row">
+                    @isset($product->gallery)
                     <div class="col-md-6">
                         <div class="tf-product-media-wrap sticky-top">
                             <div class="thumbs-slider">
                                 <div dir="ltr" class="swiper tf-product-media-thumbs other-image-zoom" data-direction="vertical">
                                     <div class="swiper-wrapper stagger-wrap">
-                                        @foreach ($product->images as $img)
+                                        @foreach ($product->gallery as $img)
                                         <div class="swiper-slide stagger-item">
                                             <div class="item">
-                                                <img class="lazyload" data-src="{{ asset($img->url) }}" src="{{ asset($img->thumbnail_url) }}" alt="">
+                                                <img class="lazyload" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
                                             </div>
                                         </div>
                                         @endforeach
@@ -49,10 +50,10 @@
                                 </div>
                                 <div class="swiper tf-product-media-main" id="gallery-swiper-started">
                                     <div class="swiper-wrapper" >
-                                        @foreach ($product->images as $img)
+                                        @foreach ($product->gallery as $img)
                                         <div class="swiper-slide">
-                                            <a href="{{ asset($img->url) }}" target="_blank" class="item" data-pswp-width="770px" data-pswp-height="1075px">
-                                                <img class="tf-image-zoom lazyload" data-zoom="{{ asset($img->url) }}" data-src="{{ asset($img->url) }}" src="{{ asset($img->thumbnail_url) }}" alt="">
+                                            <a href="{{ asset($img->file->url) }}" target="_blank" class="item" data-pswp-width="770px" data-pswp-height="1075px">
+                                                <img class="tf-image-zoom lazyload" data-zoom="{{ asset($img->file->url) }}" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
                                             </a>
                                         </div>
                                         @endforeach
@@ -63,12 +64,13 @@
                             </div>
                         </div>
                     </div>
+                    @endisset
                     <div class="col-md-6">
                         <div class="tf-product-info-wrap position-relative">
                             <div class="tf-zoom-main"></div>
                             <div class="tf-product-info-list other-image-zoom">
                                 <div class="tf-product-info-title">
-                                    <h5 class="tw:text-xl tw:font-bold">{{ $product->title }}</h5>
+                                    <h5 class="tw:text-3xl tw:font-bold">{{ $product->title }}</h5>
                                 </div>
                                 {{-- <div class="tf-product-info-badges">
                                     <div class="badges">Best seller</div>
@@ -94,7 +96,7 @@
                                     <div class="liveview-count">20</div>
                                     <p class="fw-6">@lang('people are viewing this right now')</p>
                                 </div> --}}
-                                @if ($product->is_discounted && $product->discount->expires_at)
+                                {{-- @if ($product->is_discounted && $product->discount->expires_at)
                                     <div class="tf-product-info-countdown">
                                         <div class="countdown-wrap">
                                             <div class="countdown-title">
@@ -106,7 +108,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                @endif
+                                @endif --}}
                                 <livewire:advanced-add-to-cart-section :$product/>
                                 {{-- <div class="tf-product-info-extra-link">
                                     <a href="product-detail.html#compare_color" data-bs-toggle="modal" class="tf-product-extra-icon">
@@ -181,11 +183,11 @@
                 <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
-                            {{-- <li class="item-title">
-                                <span class="inner">@lang('Description')</span>
-                            </li> --}}
                             <li class="item-title active">
                                 <span class="inner">ویژگی های محصول</span>
+                            </li>
+                            <li class="item-title">
+                                <span class="inner">@lang('Description')</span>
                             </li>
                             {{-- <li class="item-title">
                                 <span class="inner">Shipping</span>
@@ -195,22 +197,30 @@
                             </li> --}}
                         </ul>
                         <div class="widget-content-tab">
-                            {{-- <div class="widget-content-inner">
-                                {!! $product->description !!}
-                            </div> --}}
                             <div class="widget-content-inner active">
                                 <table class="tf-pr-attrs">
                                     <tbody>
-                                        @foreach ($product->attribute_options->groupBy('attribute.label') as $group => $options)
+                                        @foreach ($product->variables->groupBy('feature.label') as $group => $options)
                                             <tr class="tf-attr-pa-color">
-                                                <th class="tf-attr-label">{{ $group }}</th>
+                                                <th class="tf-attr-label">{{ $group }} *</th>
                                                 <td class="tf-attr-value">
-                                                    <p>{{ implode('، ', $options->map(fn($x) => $x->label)->toArray()) }}</p>
+                                                    <p>{{ implode('، ', $options->sortBy('id')->map(fn($x) => $x->label)->toArray()) }}</p>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        @foreach ($product->descriptors as $item)
+                                            <tr class="tf-attr-pa-color">
+                                                <th class="tf-attr-label">{{ $item->label }}</th>
+                                                <td class="tf-attr-value">
+                                                    <p>{!! $item->content !!}</p>
                                                 </td>
                                             </tr>
                                         @endforeach
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="widget-content-inner">
+                                {!! $product->description !!}
                             </div>
                         </div>
                     </div>
@@ -222,16 +232,23 @@
                                 <span class="inner">شرایط ارسال</span>
                             </li>
                         </ul>
-                        <div class="widget-content-tab">
-                            <div class="widget-content-inner active">
-                                <p>ارسال داخل مشهد: از طریق اسنپ پیک، 2 روز کاری، تسویه قبل ارسال<br>ارسال به شهرستان ها: از طریق پست و تیپاکس، 7 تا 10 روز کاری، تسویه قبل ارسال</p>
+                        @php
+                            $shippingDescription = get_config('product_page[shipping_description]');
+                        @endphp
+                        @if(!is_null($shippingDescription))
+                            <div class="widget-content-tab">
+                                <div class="widget-content-inner active">
+                                    {!! $shippingDescription !!}
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </section>
-    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='همچنین ممکن است دوست داشته باشید'/>
-    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط'/>
+    <div>
+    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='همچنین ممکن است دوست داشته باشید' lazy/>
+    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط' lazy/>
+    <livewire:sections.product-reviews wire:key='livewire-product-reviews' :$product lazy/>
 </x-layouts.main>

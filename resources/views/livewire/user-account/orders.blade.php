@@ -3,8 +3,8 @@
         <table>
             <thead>
                 <tr>
-                    <th class="fw-6">ردیف</th>
-                    <th class="fw-6">@lang('ID')</th>
+                    <th class="fw-6">@lang('Row')</th>
+                    <th class="fw-6">شناسه پیگیری</th>
                     <th class="fw-6">@lang('Creation Date')</th>
                     <th class="fw-6">@lang('Status')</th>
                     <th class="fw-6">@lang('Total')</th>
@@ -16,7 +16,7 @@
                     <tr class="tf-order-item">
                         <th>{{ $loop->index + 1 }}</th>
                         <td>
-                            {{ $order->id }}
+                            {{ $order->tracking_code }}
                         </td>
                         <td>
                             {{ jalali($order->created_at) }}
@@ -31,13 +31,13 @@
                         </td>
                         <td>
                             @if ($order->status == \App\Enums\OrderStatus::PENDING)
-                                <a href="{{ route('orders.pay', ['order' => $order->getKey(), 'gateway' => 'zp']) }}" class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
+                                <a href="{{ route('orders.pay', ['order' => $order->getKey()]) }}" class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
                                     <span>پرداخت</span>
                                 </a>
                                 <br>
                                 <br>
                             @endif
-                            <a href="#view"
+                            <a href="{{ route('user-account.orders.show', ['orderId' => $order->getKey()]) }}"
                                 class="tf-btn btn-fill animate-hover-btn rounded-0 justify-content-center">
                                 <span>@lang('View')</span>
                             </a>

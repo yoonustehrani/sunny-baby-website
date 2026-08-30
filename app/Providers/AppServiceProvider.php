@@ -2,10 +2,19 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Route;
+use App\DiscountManager;
+use App\Notifications\Channels\SMSChannel;
+use App\Policies\ActivityPolicy;
+use App\SweetAlert;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +31,13 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
+        $this->app->singleton('discount-control', function() {
+            return new DiscountManager();
+        });
+
+        $this->app->bind('sweetalert', function() {
+            return new SweetAlert();
+        });
     }
 
     /**
@@ -29,6 +45,40 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(Activity::class, ActivityPolicy::class);
+
+        FilamentShield::prohibitDestructiveCommands($this->app->environment('production'));
+
+        $this->app->extend(ChannelManager::class, function ($manager) {
+            $manager->extend(SMSChannel::class, function ($app) {
+                return $app->make(SMSChannel::class);
+            });
+            $manager->extend(SMSChannel::class, function ($app) {
+                return $app->make(SMSChannel::class);
+            });
+            return $manager;
+        });
+
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user->isAdmin()) {
+                activity()
+                    ->useLog('Auth')
+                    ->causedBy($event->user)
+                    ->performedOn($event->user)
+                    ->event('login')
+                    ->log('User logged in');
+            }
+        });
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user->isAdmin()) {
+                activity()
+                    ->useLog('Auth')
+                    ->causedBy($event->user)
+                    ->performedOn($event->user)
+                    ->event('logout')
+                    ->log('User logged out');
+            }
+        });
     }
 }

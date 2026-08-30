@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Widgets;
+use Filament\Support\Colors\Color;
+
+trait CalculatesChartData
+{
+    use HasBaseQuery;
+
+    protected function getData(): array
+    {
+        $items = $this->getBaseQueryClone()
+            ->get();
+
+        // dd($this->endDate);
+        $endDate = $this->endDate ?: now()->format('Y-m-d');
+
+        $diffInMonths = intval(jalali($this->startDate)->toCarbon()->diffInMonths(
+            jalali($endDate)->toCarbon()
+        ));
+        
+        $diffInDays = intval(jalali($this->startDate)->toCarbon()->diffInDays(
+            jalali($endDate)->toCarbon()
+        ));
+
+        $monthly = $diffInMonths > 2;
+
+        $labels = [];
+        $jalaliStart = jalali($this->startDate);
+
+        if ($monthly) {
+            for ($i = 0; $i < ($diffInMonths + 1); $i++) { 
+                $new = $i == 0 ? $jalaliStart : $jalaliStart->addMonths($i);
+                $labels[] = $new->format('Y/F');
+                unset($new);
+            }
+        } else {
+            for ($i = 0; $i < ($diffInDays + 1); $i++) { 
+                $new = $i == 0 ? $jalaliStart : $jalaliStart->addDays($i);
+                $labels[] = $new->format('Y/m/d');
+                unset($new);
+            }
+        }
+
+        $items = $items->map(fn($item) => [
+            'quantity' => 1,
+            'total' => $item->total_paid,
+            'label' => $monthly ? jalali($item->created_at)->format('Y/F') : jalali($item->created_at)->format('Y/m/d'),
+            'date' => $item->created_at
+        ]);
+
+        $data = collect($labels)->mapWithKeys(fn($x) => [$x => 0]);
+
+        $grouped = $items->groupBy('label');
+        
+        
+        $grouped->each(function($array, $key) use ($data) {
+            $data->put($key, $array->sum($this->targetKey));
+        });
+
+        $allAvg = $data->avg();
+
+        $colors = $data->map(function($sum) use ($allAvg) {
+                    $color = Color::Amber[500];
+                    switch (true) {
+                        case $sum == intval($allAvg):
+                            break;
+                        case $sum < intval($allAvg):
+                            $color = Color::Red[500];
+                            break;
+                        case $sum > intval($allAvg):
+                            $color = Color::Green[500];
+                            break;
+                    }
+                    return $color;
+                })->values();
+
+        $datasets = [];
+        $datasets[] = [
+            'label' => $this->itemLabel,
+            'data' => $data,
+            'borderColor' => $colors->toArray(),
+            'backgroundColor' => $colors->map(fn($x) => get_transparent_oklch($x, 20))->toArray()
+        ];
+        // $datasets[] = 
+    
+        return [
+            'labels' => $labels,
+            'datasets' => $datasets
+        ];
+    }
+}

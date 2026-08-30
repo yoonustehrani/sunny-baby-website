@@ -3,15 +3,17 @@
 use App\Enums\ComparingOperatorType;
 use App\Facades\Shipping;
 use App\Models\Address;
+use App\Models\Setting;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Services\CartService;
-use App\Services\PaymentService;
 use App\Services\Shipping\Carrier;
-use App\Services\SMSService;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Milon\Barcode\Facades\DNS1DFacade;
+use Spatie\Activitylog\Facades\CauserResolver;
 
 if (! function_exists('farsi_numbers')) {
     function farsi_numbers(int|string $number) {
@@ -22,6 +24,15 @@ if (! function_exists('farsi_numbers')) {
         $persianNumbers = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹');
         
         return str_replace($englishNumbers, $persianNumbers, $number);
+    }
+}
+
+if (! function_exists('english_numbers')) {
+    function english_numbers(int|string $number) {
+        $englishNumbers = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        $persianNumbers = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹');
+        
+        return str_replace($persianNumbers, $englishNumbers, $number);
     }
 }
 
@@ -98,9 +109,9 @@ if (! function_exists('buildCategoryTree')) {
 }
 
 if (! function_exists('get_carrier')) {
-    function get_carrier(string $class, Address $address): Carrier
+    function get_carrier(string $class, Address $address, int $weight): Carrier
     {
-        return Shipping::carrier($class)->setAddress($address);
+        return Shipping::carrier($class)->setAddress($address)->setWeight($weight);
     }
 }
 
@@ -123,10 +134,10 @@ if (! function_exists('dynamic_compare')) {
     function dynamic_compare(mixed $value1, mixed $value2, ComparingOperatorType $operator): bool
     {
         switch ($operator) {
-            case ComparingOperatorType::AND:
-                return $value1 && $value2;
-            case ComparingOperatorType::OR:
-                return $value1 || $value2;
+            // case ComparingOperatorType::AND:
+            //     return $value1 && $value2;
+            // case ComparingOperatorType::OR:
+            //     return $value1 || $value2;
             case ComparingOperatorType::EQUAL:
                 return $value1 == $value2;
             case ComparingOperatorType::NOT_EQUAL:
@@ -149,13 +160,6 @@ if (! function_exists('dynamic_compare')) {
     }
 }
 
-if (! function_exists('send_otp')) {
-    function send_otp(string $phone_number, string $code)
-    {
-        return new SMSService()->sendPattern($phone_number, env('FARAZSMS_OTP_PATTERN_CODE'), compact('code'));
-    }
-}
-
 if (! function_exists('get_payment_gateway')) {
     function get_payment_gateway(string $gatewayClass, Transaction $transaction)
     {
@@ -172,11 +176,11 @@ if (!function_exists('get_initials')) {
     }
 }
 
-if (! function_exists('jalali')) {
-    function jalali(Carbon $date, string $format = '%Y/%m/%d') {
-        return \Morilog\Jalali\Jalalian::forge($date)->format($format);
-    }
-}
+// if (! function_exists('jalali')) {
+//     function jalali(Carbon $date, string $format = '%Y/%m/%d') {
+//         return \Morilog\Jalali\Jalalian::forge($date)->format($format);
+//     }
+// }
 
 function adjustBrightness($hex, $percent) {
     // Remove '#' if present
@@ -206,7 +210,6 @@ function makeGradient($baseColor) {
 if (! function_exists('routeIs')) {
     function routeIs(string $name)
     {
-        \Log::alert(Route::currentRouteName() == $name);
         return Route::currentRouteName() == $name;
     }
 }
@@ -222,5 +225,72 @@ if (! function_exists('get_url_path')) {
     function get_url_path(string $url): string
     {
         return preg_replace('#^https?://[^/]+#', '', $url);
+    }
+}
+
+if (! function_exists('throwRelationshipTypeError')) {
+    function throwRelationshipTypeError(string $relationName, string $recordClassName): never
+    {
+        throw new Exception($relationName . " on class " . $recordClassName . " must be either of type MorphOne or Morphmany");
+    }
+}
+
+if (! function_exists('activity_log_causer_block')) {
+    function activity_log_causer_block(Model $causer, callable $callback)
+    {
+        $previousCauser = CauserResolver::resolve();
+        try {
+            CauserResolver::setCauser($causer);
+            $callback();
+        } finally {
+            CauserResolver::setCauser($previousCauser);
+        }
+    }
+}
+
+if (! function_exists('get_payment_gateways')) {
+    function get_payment_gateways() {
+        return collect(\App\Facades\Payment::getGateways())->mapWithKeys(fn($class) => [
+            $class => \App\Facades\Payment::getGateway($class)
+        ])->toArray();
+    }
+}
+
+if (! function_exists('zero_if_negative')) {
+    function zero_if_negative(int $number)
+    {
+        return $number < 0 ? 0 : $number;
+    }
+}
+
+if (! function_exists('get_transparent_oklch')) {
+    function get_transparent_oklch(string $oklch, int $percentage)
+    {
+        if (! str_starts_with($oklch, 'oklch')) {
+            $oklch = "oklch({$oklch})";
+        }
+
+        $bgValue = preg_replace('/(?=\)$)/', " / $percentage%", $oklch);
+
+        return $bgValue;
+    }
+}
+
+if (! function_exists('get_config')) {
+    function get_config(string $key)
+    {
+        return Setting::getConfig($key);
+    }
+}
+
+if (! function_exists('generate_barcode')) {
+    function generate_barcode(string $text)
+    {
+        return DNS1DFacade::getBarcodeSVG(
+            code: $text,
+            type: 'C128',
+            h: 26,
+            showCode: false
+        );
     }
 }
