@@ -43,7 +43,9 @@ RUN install-php-extensions \
   zip \
   intl \
   gd
- 
+
+RUN apt-get update -y && apt-get install -y supervisor unzip git
+
 COPY . /app
 
 COPY .env.production /app/.env
@@ -54,8 +56,6 @@ COPY --from=static-builder /app/public/build ./public/build
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-RUN apt-get update -y && apt-get install -y supervisor unzip git
-
 RUN composer install --optimize-autoloader --no-dev
 
 RUN php artisan config:clear
@@ -63,6 +63,8 @@ RUN php artisan view:clear
 
 RUN php artisan optimize:clear -e cache
 RUN php artisan optimize
+
+RUN php artisan storage:link
 
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
