@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\CheckoutType;
+use App\Enums\OrderStatus;
 use App\Exceptions\ProductStockUnavailable;
 use App\Facades\Cart;
 use App\Facades\DiscountControl;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -71,6 +73,20 @@ class ShowCheckout extends Component
     
     public function submit()
     {
+        $methodRatelimitKey = 'checkout-submit:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
+            $seconds = RateLimiter::availableIn($methodRatelimitKey);
+
+            $this->alert(
+                "درخواست بیش از حد. {$seconds} ثانیه دیگر تلاش کنید.",
+                'error'
+            );
+
+            return;
+        }
+
+        RateLimiter::increment($methodRatelimitKey, 60);
+
         $this->form->phone = english_numbers($this->form->phone);
         $this->form->zip = english_numbers($this->form->zip);
         $this->form->validate();
@@ -84,6 +100,13 @@ class ShowCheckout extends Component
             ['phone_number' => $this->form->phone],
             ['name' => $this->form->fullname]
         );
+
+        if ($prevOrder = $user->orders()->whereIn('status', [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->first()) {
+            $this->alert('شما از قبل یک سفارش در انتظار پرداخت دارید.', 'error');
+            $this->alert('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.', 'info');
+            $this->alert('کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code, 'info');
+            return;
+        }
 
         // Registering Order
         try {
@@ -136,6 +159,22 @@ class ShowCheckout extends Component
 
             $orderService->setOrderNotes($this->form->note);
 
+            $orderRatelimitKey = 'checkout-order-save:' . $user->getKey();
+            if (RateLimiter::tooManyAttempts($orderRatelimitKey, 2)) {
+                $seconds = RateLimiter::availableIn($orderRatelimitKey);
+                $humanReadableTime = now()->addSeconds($seconds)
+                    ->diffForHumans();
+
+                $this->alert(
+                    "درخواست بیش از حد برای ثبت سفارش. {$humanReadableTime} تلاش کنید.",
+                    'error'
+                );
+
+                return;
+            }
+
+            RateLimiter::increment($orderRatelimitKey, 86400);
+            
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
                 user: $user,
