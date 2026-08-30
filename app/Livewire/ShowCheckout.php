@@ -47,7 +47,7 @@ class ShowCheckout extends Component
         }
     }
 
-    public function updated($property)
+    public function updated(mixed $property)
     {
         switch ($property) {
             case 'form.checkout_type':
@@ -71,6 +71,8 @@ class ShowCheckout extends Component
     
     public function submit()
     {
+        $this->form->phone = english_numbers($this->form->phone);
+        $this->form->zip = english_numbers($this->form->zip);
         $this->form->validate();
 
         if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
@@ -142,10 +144,11 @@ class ShowCheckout extends Component
             );
 
             $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
-
+            
             // Resetting the form
             $this->form->reset();
 
+            $this->dispatch('payment-redirecting');
             try {
                 // Redirecting to payment service
                 return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => $gatewayName]);

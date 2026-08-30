@@ -1,4 +1,29 @@
+<div>
 <section class="flat-spacing-11">
+    <div
+        wire:loading.flex
+        wire:target="submit"
+        class="tw:bg-white tw:z-9999999 tw:top-0 tw:left-0 tw:fixed tw:h-full tw:w-full tw:flex-col tw:items-center tw:justify-center tw:gap-3"
+    >
+        <x-spinner />
+        <div class="tw:font-bold tw:text-lg">
+            در حال پردازش
+        </div>
+    </div>
+    <div
+        x-data="{ redirecting: false }"
+        x-on:payment-redirecting.window="redirecting = true"
+        x-show="redirecting"
+        x-cloak
+        class="tw:fixed tw:inset-0 tw:z-[9999999] tw:bg-white tw:flex-col tw:items-center tw:justify-center tw:gap-3"
+        :class='redirecting ? "tw:flex" : ""'
+    >
+        <x-spinner />
+
+        <div class="tw:font-bold tw:text-lg">
+            در حال انتقال به صفحه پرداخت
+        </div>
+    </div>
     <div class="container">
         <div class="tf-page-cart-wrap layout-2">
             <div class="tf-page-cart-item">
@@ -297,3 +322,4 @@
         </div>
     </div>
 </section>
+</div>

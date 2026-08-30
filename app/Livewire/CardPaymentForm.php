@@ -22,11 +22,11 @@ class CardPaymentForm extends Component
 
     public Transaction $transaction;
 
+    public array $config; 
+
     public function mount(Transaction $transaction)
     {
-        if ($transaction->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->config = get_config('card_payment_gateway') ?: [];
         if ($transaction->status === TransactionStatus::PAID) {
             $this->redirectRoute('user-account.orders.show', ['orderId' => $transaction->payable_id]);
         }
@@ -81,16 +81,7 @@ class CardPaymentForm extends Component
     public function render()
     {
         $bankDetector = new BankDetector();
-        $cards = collect([
-            [
-                'card_number' => '5041721226929595',
-                'card_name' => 'احسان پورعلی'
-            ],
-            [
-                'card_number' => '6104338677472280',
-                'card_name' => 'احسان پورعلی'
-            ]
-        ])->map(function ($x) use ($bankDetector) {
+        $cards = collect($this->config['cards'] ?? [])->map(function ($x) use ($bankDetector) {
             $x['bank'] = $bankDetector->getBankByCardNumber($x['card_number']);
             return $x;
         })->toArray();

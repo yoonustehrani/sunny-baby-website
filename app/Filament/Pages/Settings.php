@@ -79,14 +79,30 @@ class Settings extends Page implements HasForms
                     ->tabs([
                         self::generalTab(),
                         self::shippingTab(),
+                        Tab::make('پرداخت')
+                            ->key('payment')
+                            ->icon(Heroicon::CurrencyDollar)
+                            ->schema([
+                                Section::make('کارت به کارت')
+                                    ->schema([
+                                        Repeater::make('card_payment_gateway.cards')
+                                            ->label('کارت های بانکی')
+                                            ->columns(2)
+                                            ->schema([
+                                                TextInput::make('card_number')
+                                                    ->label('شماره کارت')
+                                                    ->extraAttributes(['dir' => 'ltr'])
+                                                    ->required(),
+                                                TextInput::make('card_name')
+                                                    ->label('نام صاحب کارت')
+                                                    ->required(),
+                                            ]),
+                                        static::saveButton(),
+                                    ])
+                            ]),
                         self::smsTab(),
                         self::invoiceTab(),
                         self::importExportTab(),
-                        // Tab::make('پرداخت')
-                        //     ->icon(Heroicon::CurrencyDollar)
-                        //     ->schema([
-                        //         // fields...
-                        //     ]),
 
                         // Tab::make('اعلان‌ها')
                         //     ->icon(Heroicon::BellAlert)

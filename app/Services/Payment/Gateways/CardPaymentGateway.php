@@ -18,7 +18,7 @@ class CardPaymentGateway extends PaymentGateway
     #[Override]
     public static function boot(): void
     {
-        Route::middleware(['web', 'auth'])->group(function() {
+        Route::middleware(['web'])->group(function() {
             Route::get('/transactions/{transaction}/card/pay', CardPaymentForm::class)->name('payment.gateways.card-payment.create');
         });
     }
