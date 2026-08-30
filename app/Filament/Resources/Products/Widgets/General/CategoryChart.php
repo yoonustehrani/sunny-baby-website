@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\Products\Widgets;
+namespace App\Filament\Resources\Products\Widgets\General;
 
 use App\Filament\Resources\Products\Widgets\Traits\HasGenralBaseQuery;
 use App\Models\Category;

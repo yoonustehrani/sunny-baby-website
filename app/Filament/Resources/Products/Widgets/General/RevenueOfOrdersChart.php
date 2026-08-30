@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Products\Widgets\General;
 
-use App\Filament\Resources\Products\Widgets\CategoryChart;
+use App\Filament\Resources\Products\Widgets\General\CategoryChart;
 use Illuminate\Support\Collection;
 
 class RevenueOfOrdersChart extends CategoryChart
