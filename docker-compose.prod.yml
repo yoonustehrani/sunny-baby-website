@@ -1,10 +1,10 @@
 services:
-  sunnybaby_com:
+  sunnybaby2_com:
     image: yoonustehrani/sunny-baby-app:latest
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     networks:
-      - web
+      - nginx
       - sunny-baby
     # ports:
     #   - "8000:8000"
