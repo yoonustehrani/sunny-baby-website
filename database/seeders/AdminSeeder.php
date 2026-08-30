@@ -24,5 +24,6 @@ class AdminSeeder extends Seeder
             'role_type' => UserRoleType::ADMIN
         ]);
         $admin_user->save();
+        $this->call(ShieldSeeder::class);
     }
 }

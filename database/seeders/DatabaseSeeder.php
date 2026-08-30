@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CategorySeeder::class);
         $this->call(BrandSeeder::class);
         $this->call(FeatureSeeder::class);
-        $this->call(HamkarSeeder::class);
         $this->call(ProductSeeder::class);
         $this->call(AdminSeeder::class);
     }
