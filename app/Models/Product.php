@@ -12,7 +12,6 @@ use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
@@ -23,8 +22,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model implements HasAttributeKeyLabels
 {
-    /** @use HasFactory<\Database\Factories\ProductFactory> */
-    use HasFactory, DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity, SoftDeletes;
+    use DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity, SoftDeletes;
 
     protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price', 'brand_id'];
 
