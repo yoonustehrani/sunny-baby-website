@@ -5,7 +5,15 @@
                 <form accept-charset="utf-8" wire:submit='submit'>
                     @if ($final)
                         <div class="tw:my-3">{{ $phone_number }}</div>
-                        <button wire:click='resendCode' type="button" class="">ارسال مجدد</button>
+                        <div x-data="{seconds: 0}">
+                            <button 
+                            :disabled="seconds>0"
+                            x-on:next-opt-request.window='seconds=Math.round((new Date($event.detail.datetime) - new Date())/1000);setInterval(() => seconds -= 1, 1000)'
+                            wire:click='resendCode' type="button" class="tw:disabled:text-gray-600">
+                                <span>ارسال مجدد</span>
+                                <span x-cloak x-show='seconds>0' x-text='"در " + seconds + " ثانیه"'></span>
+                            </button>
+                        </div>
                     @endif
                     <div class="tf-field style-1">
                         @if ($final)

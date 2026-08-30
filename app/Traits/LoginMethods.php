@@ -74,36 +74,35 @@ trait LoginMethods
 
     public function resendCode()
     {
-        $this->dispatch('next-opt-request', datetime: now()->addMinute());
-        // $throttleKey = 'resendCode:' . $this->phone_number;
-        // if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
-        //     $secondsLeft = RateLimiter::availableIn($throttleKey);
-        //     $humanReadableTime = now()->addSeconds($secondsLeft)
-        //         ->diffForHumans();
+        $throttleKey = 'resendCode:' . $this->phone_number;
+        if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
+            $secondsLeft = RateLimiter::availableIn($throttleKey);
+            $humanReadableTime = now()->addSeconds($secondsLeft)
+                ->diffForHumans();
 
-        //     $this->alert(Swal::error("درخواست شما بیش از حد معین شده است. می‌توانید {$humanReadableTime} تلاش کنید."));
-        //     return;
-        // }
+            $this->alert(Swal::error("درخواست شما بیش از حد معین شده است. می‌توانید {$humanReadableTime} تلاش کنید."));
+            return;
+        }
 
-        // RateLimiter::hit($throttleKey, 60);
-        // $this->dispatch('next-opt-request', datetime: now()->addMinute());
+        RateLimiter::hit($throttleKey, 60);
 
-        // $otpKey = 'resend-otp:' . $this->phone_number;
-        // if (RateLimiter::tooManyAttempts($otpKey, 4)) {
-        //     $secondsLeft = RateLimiter::availableIn($otpKey);
-        //     $humanReadableTime = now()->addSeconds($secondsLeft)
-        //         ->diffForHumans();
+        $otpKey = 'resend-otp:' . $this->phone_number;
+        if (RateLimiter::tooManyAttempts($otpKey, 4)) {
+            $secondsLeft = RateLimiter::availableIn($otpKey);
+            $humanReadableTime = now()->addSeconds($secondsLeft)
+                ->diffForHumans();
 
-        //     $this->alert(Swal::error("درخواست شما بیش از حد معین شده است. می‌توانید {$humanReadableTime} تلاش کنید."));
-        //     return;
-        // }
+            $this->alert(Swal::error("درخواست روزانه شما برای ارسال کد فعال سازی بیش از حد معین شده است. می‌توانید {$humanReadableTime} تلاش کنید."));
+            return;
+        }
 
-        // try {
-        //     $this->getFreshAuthCode();
-        //     RateLimiter::hit($otpKey, 86400);
-        //     $this->alert(Swal::info('کد جدید به شماره شما ارسال شد'));
-        // } catch (\Throwable $th) {
-        //     $this->alert(Swal::error($th->getMessage()));
-        // }
+        try {
+            $this->getFreshAuthCode();
+            RateLimiter::hit($otpKey, 86400);
+            $this->alert(Swal::info('کد جدید به شماره شما ارسال شد'));
+            $this->dispatch('next-opt-request', datetime: now()->addMinute());
+        } catch (\Throwable $th) {
+            $this->alert(Swal::error($th->getMessage()));
+        }
     }
 }
