@@ -4,7 +4,7 @@ services:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     networks:
-      - nginx
+      - nginx_network
       - sunny-baby
     # ports:
     #   - "8000:8000"
@@ -73,6 +73,4 @@ volumes:
   app-meilisearch:
     driver: local
   app-redis:
-    driver: local
-  app-meilisearch:
     driver: local
