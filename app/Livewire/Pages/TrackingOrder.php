@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Facades\Swal;
 use App\Models\Order;
 use App\Models\User;
 use App\Traits\LivewireAlerts;
@@ -35,11 +36,11 @@ class TrackingOrder extends Component
                 ->with('transactions', 'items.product.parent', 'shipment.address')
                 ->firstOrFail();
             $this->order = $order;
-            $this->alert("سفارش با شناسه {$order->tracking_code} یافت شد.");
+            $this->alert(Swal::success("سفارش با شناسه {$order->tracking_code} یافت شد."));
         } catch (\Throwable $th) {
             $error = 'نتیجه ای یافت نشد.';
             $this->addError('tracking_code', $error);
-            $this->alert($error, 'error');
+            $this->alert(Swal::error($error));
         }
     }
 

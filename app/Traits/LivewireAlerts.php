@@ -2,10 +2,12 @@
 
 namespace App\Traits;
 
+use App\SweetAlert;
+
 trait LivewireAlerts
 {
-    public function alert(string $message, string $type = 'success')
+    public function alert(SweetAlert $swal)
     {
-        $this->dispatch('alert', type: $type, message: $message);
+        $this->dispatch('alert', ...$swal->getParams());
     }
 }

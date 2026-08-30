@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\DiscountManager;
 use App\Notifications\Channels\SMSChannel;
 use App\Policies\ActivityPolicy;
+use App\SweetAlert;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
         }
         $this->app->singleton('discount-control', function() {
             return new DiscountManager();
+        });
+
+        $this->app->bind('sweetalert', function() {
+            return new SweetAlert();
         });
     }
 

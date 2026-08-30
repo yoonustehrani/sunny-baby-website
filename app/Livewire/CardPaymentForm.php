@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\BankDetector;
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
+use App\Facades\Swal;
 use App\Models\Transaction;
 use App\Traits\LivewireAlerts;
 use Illuminate\Support\Carbon;
@@ -66,10 +67,10 @@ class CardPaymentForm extends Component
                 'status' => OrderStatus::AWAITING_PAYMENT_CONFIRMATION
             ]);
             DB::commit();
-            $this->alert('فیش واریزی با موفقیت ثبت شد', 'success');
+            $this->alert(Swal::success('فیش واریزی با موفقیت ثبت شد'));
         } catch (\Throwable $th) {
             DB::rollBack();
-            $this->alert('خطایی رخ داد', 'error');
+            $this->alert(Swal::error('خطایی رخ داد'));
         }
     }
 

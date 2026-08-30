@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Exceptions\ProductStockUnavailable;
 use App\Facades\Cart;
 use App\Facades\DiscountControl;
+use App\Facades\Swal;
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
 use App\Models\Order;
@@ -77,11 +78,7 @@ class ShowCheckout extends Component
         if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
             $seconds = RateLimiter::availableIn($methodRatelimitKey);
 
-            $this->alert(
-                "درخواست بیش از حد. {$seconds} ثانیه دیگر تلاش کنید.",
-                'error'
-            );
-
+            $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
             return;
         }
 
@@ -92,7 +89,7 @@ class ShowCheckout extends Component
         $this->form->validate();
 
         if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-            $this->alert("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید", 'error');
+            $this->alert(Swal::error("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید"));
             return;
         }
 
@@ -102,9 +99,12 @@ class ShowCheckout extends Component
         );
 
         if ($prevOrder = $user->orders()->whereIn('status', [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->first()) {
-            $this->alert('شما از قبل یک سفارش در انتظار پرداخت دارید.', 'error');
-            $this->alert('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.', 'info');
-            $this->alert('کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code, 'info');
+            $this->alert(
+                Swal::error('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.' . "<br>" . 'کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code)
+                    ->title('شما از قبل یک سفارش در انتظار پرداخت دارید.')
+                    ->html()
+                    ->noTimer()
+            );
             return;
         }
 
@@ -165,16 +165,12 @@ class ShowCheckout extends Component
                 $humanReadableTime = now()->addSeconds($seconds)
                     ->diffForHumans();
 
-                $this->alert(
-                    "درخواست بیش از حد برای ثبت سفارش. {$humanReadableTime} تلاش کنید.",
-                    'error'
-                );
-
+                $this->alert(Swal::error("{$humanReadableTime} تلاش کنید.")->title('درخواست بیش از حد ثبت سفارش')->toast());
                 return;
             }
 
             RateLimiter::increment($orderRatelimitKey, 86400);
-            
+
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
                 user: $user,
@@ -203,12 +199,18 @@ class ShowCheckout extends Component
             } else {
                 Cart::update($product->getKey(), $product->available_stock);
             }
-            $this->alert($th->getMessage() . '. ' . "از سبد شما $action شد.", 'error');
+            $this->alert(
+                Swal::error($th->getMessage() . '. ' . "از سبد شما $action شد.")->noTimer()
+            );
         } catch(ModelNotFoundException $th) {
-            $this->alert($th->getMessage());
+            $this->alert(
+                Swal::error($th->getMessage())->title('خطا')->noTimer()
+            );
         } catch (\Throwable $th) {
-            Log::error($th->getMessage());            
-            $this->alert('خطای سرور', 'error');
+            Log::error($th->getMessage());
+            $this->alert(
+                Swal::error($th->getMessage())->title('خطا')->noTimer()
+            );
         }
     }
 
