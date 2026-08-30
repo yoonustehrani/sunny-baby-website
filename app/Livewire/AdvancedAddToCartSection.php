@@ -3,12 +3,16 @@
 namespace App\Livewire;
 
 use App\Facades\Cart;
+use App\Facades\Swal;
 use App\Models\Product;
+use App\Traits\LivewireAlerts;
 use Illuminate\Support\Collection as SupportCollection;
 use Livewire\Component;
 
 class AdvancedAddToCartSection extends Component
 {
+    use LivewireAlerts;
+
     public Product $product;
     public ?Product $variant = null;
     public SupportCollection $variableAttributes;
@@ -94,10 +98,10 @@ class AdvancedAddToCartSection extends Component
             Cart::add($productId, $this->n);
             $this->dispatch('cart-updated');
             $this->dispatch('cart-updated-product.'. $productId);
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->alert(Swal::success(__("Added to cart")));
             $this->n = 1;
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->alert(Swal::error($th->getMessage()));
         }
     }
 }

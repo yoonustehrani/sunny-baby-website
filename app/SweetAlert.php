@@ -12,7 +12,7 @@ class SweetAlert
      */
     public function __construct()
     {
-        $this->timer(3);
+        $this->timer(2);
     }
 
     protected function text(string $text)

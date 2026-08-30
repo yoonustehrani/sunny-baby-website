@@ -3,11 +3,15 @@
 namespace App\Livewire;
 
 use App\Facades\Cart;
+use App\Facades\Swal;
+use App\Traits\LivewireAlerts;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class MiniCart extends Component
 {
+    use LivewireAlerts;
+
     public $cart_items = [];
     public array $sums;
 
@@ -23,9 +27,9 @@ class MiniCart extends Component
             Cart::update($productId, 1);
             $this->dispatch('cart-updated');
             $this->dispatch('cart-updated-product.' . $productId);
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->alert(Swal::success(__("Added to cart")));
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->alert(Swal::error($th->getMessage()));
         }
     }
 

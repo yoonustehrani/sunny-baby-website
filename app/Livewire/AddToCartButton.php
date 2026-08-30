@@ -3,12 +3,16 @@
 namespace App\Livewire;
 
 use App\Facades\Cart;
+use App\Facades\Swal;
 use App\Models\Product;
+use App\Traits\LivewireAlerts;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class AddToCartButton extends Component
 {
+    use LivewireAlerts;
+
     public Product $product;
     public bool $inCart;
     public int $count;
@@ -41,9 +45,9 @@ class AddToCartButton extends Component
         try {
             Cart::add($this->product->id);
             $this->dispatchEvents();
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->alert(Swal::success(__("Added to cart"))->toast());
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->alert(Swal::error($th->getMessage()));
         }
     }
 
@@ -52,9 +56,9 @@ class AddToCartButton extends Component
         try {
             Cart::update($this->product->id, $this->getQuantity() - 1);
             $this->dispatchEvents();
-            $this->dispatch('alert', type: 'success', message: __("Subtracted from cart"));
+            $this->alert(Swal::info(__("Subtracted from cart"))->toast());
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->alert(Swal::error($th->getMessage()));
         }
     }
 
