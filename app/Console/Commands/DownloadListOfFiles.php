@@ -90,8 +90,13 @@ class DownloadListOfFiles extends Command
             return;
         }
 
+        $urls = array_keys($downloads);
+
         /*
          * Download all missing files in this batch concurrently.
+         */
+        /**
+         * @var array<\Illuminate\Http\Client\Response> $responses
          */
         $responses = Http::pool(function (Pool $pool) use ($downloads, $timeout) {
             $requests = [];
@@ -105,11 +110,12 @@ class DownloadListOfFiles extends Command
             return $requests;
         });
 
+        $responses = array_combine($urls, $responses);
+
         /*
          * Process the responses.
          */
         $filesToInsert = [];
-
         foreach ($downloads as $url => $filename) {
             try {
                 $response = $responses[$url];
