@@ -53,7 +53,7 @@ services:
       MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
     volumes:
       - 'app-mariadb:/var/lib/mysql'
-      - './docker/mariadb/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
+      # - './docker/mariadb/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
       - './docker/mariadb/my.cnf:/etc/mysql/my.cnf'
     networks:
       - sunny-baby
@@ -71,8 +71,11 @@ networks:
     
 volumes:
   app-mariadb:
+    name: sunnybaby2-mariadb
     driver: local
   app-meilisearch:
+    name: sunnybaby2-meilisearch
     driver: local
   app-redis:
+    name: sunnybaby2-redis
     driver: local
