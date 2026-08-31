@@ -12,12 +12,12 @@ class IPPanel extends SMSProvider
 
     protected function getAuthToken()
     {
-        return env('IPPANEL_API_KEY');
+        return config('services.sms.drivers.ippanel.api_key');
     }
 
     protected function getOTPPatternCode(): string
     {
-        return env('IPPANEL_OTP_PATTERN_CODE');
+        return config('services.sms.drivers.ippanel.otp_pattern_code');
     }
 
     public function sendPattern(string $to, string $pattern, array $data)

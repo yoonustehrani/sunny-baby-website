@@ -38,5 +38,11 @@ return [
     'sms' => [
         'enabled' => !!!env('SMS_DEBUG', false),
         'provider' => env('SMS_PROVIDER', 'IPPanel'),
+        'drivers' => [
+            'ippanel' => [
+                'api_key' => env('IPPANEL_API_KEY'),
+                'otp_pattern_code' => env('IPPANEL_OTP_PATTERN_CODE'),
+            ]
+        ]
     ]
 ];
