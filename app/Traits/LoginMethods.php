@@ -68,7 +68,7 @@ trait LoginMethods
         SMS::sendOTP($this->phone_number, $code);
         return AuthCode::query()->updateOrCreate(
             ['phone_number' => $this->phone_number],
-            ['code' => $code, 'expires_at' => now()->addMinutes(2)]
+            ['code' => $code, 'expires_at' => now()->addMinutes(5)]
         );
     }
 
