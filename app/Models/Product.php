@@ -246,14 +246,17 @@ class Product extends Model implements HasAttributeKeyLabels
     {
         $array = $this->toArray();
         
+        $this->load(['brand', 'features' => fn($q) => $q->with('feature', 'variables'), 'categories']);
+
+        
         $array['brand'] = $this->brand?->name;
         $array['categories'] = $this->categories->pluck('name')->implode(',');
-        $array['attributes'] = $this->variables->groupBy('variant_features.label')->map(fn($options) => $options->map(fn($x) => $x->label)->implode(','))->toArray();
-        
-        // ->keyBy('attribute');
-        // ->map(fn($x) => $x->label)->toArray()
-        // ->toArray();
+        $array['features'] =  $this->features->groupBy('feature.label')->map(
+            fn($features) => $features->flatMap(fn($feature) => $feature->variables->pluck('label'))->implode(',')
+        )->toArray(); 
 
-        return \Illuminate\Support\Arr::dot(Arr::except($array, ['updated_at', 'stock', 'reserved', 'price', 'type', 'affiliate_price', 'affiliate_commission_percent', 'weight', 'brand_id', '']));
+        return \Illuminate\Support\Arr::dot(Arr::only($array, [
+            'id', 'sku', 'updated_at', 'title', 'description', 'slug', 'brand', 'categories', 'features'
+        ]));
     }
 }

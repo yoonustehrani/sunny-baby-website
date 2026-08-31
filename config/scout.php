@@ -143,8 +143,8 @@ return [
         'key' => env('MEILISEARCH_KEY'),
         'index-settings' => [
             Product::class => [
-                // 'sortableAttributes' => ['created_at']
-                // 'filterableAttributes'=> ['id', 'name', 'email'],
+                'sortableAttributes' => ['updated_at'],
+                // 'filterableAttributes'=> ['id'],
             ],
         ],
     ],
