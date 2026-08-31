@@ -39,7 +39,7 @@ class FileController extends Controller
             ->when($request->has('extension'), fn($q) => $q->whereIn('extension', $request->query('extension')))
             ->when($request->has('sort_by'), fn($q) => $q->orderBy($request->query('sort_by'), $request->query('sort', 'asc')));
 
-        return $query->paginate($paginate);
+        return $query->simplePaginate($paginate)->withQueryString();
     }
 
     /**

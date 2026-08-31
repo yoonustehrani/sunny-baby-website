@@ -38,7 +38,7 @@
                 <div class="mb-4 flex items-center gap-3">
                     <div class="flex-1">
                         <x-filament::input.wrapper>
-                            <x-filament::input type="text" x-model="search" x-on:input.debounce.300ms="fetchPhotos()" placeholder="Search photos..." />
+                            <x-filament::input type="text" x-model="search" x-on:input.debounce.300ms="reset();fetchPhotos()" placeholder="جستجو..." />
                         </x-filament::input.wrapper>
                     </div>
                     <div class="w-48">
@@ -76,15 +76,15 @@
                 </div>
 
                 <!-- Media Display Grid Loop -->
-                <div class="grid grid-cols-4 gap-2 overflow-y-auto p-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2 overflow-y-auto p-3">
                     <template x-for="photo in photos" :key="photo.id">
                         <div 
-                            class="group relative duration-300 p-1 h-fit w-auto cursor-pointer rounded-md overflow-hidden transition border-2 flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-800"
+                            class="photo-picker-item"
                             :class="isSelected(photo.id) ? 'border-amber-500 hover:border-red-500/60' : 'border-transparent hover:border-amber-400/30'"
                             x-on:click="selectPhoto(photo)" {{-- Pass entire photo object here --}}
                         >
-                            <div class="relative w-full h-32 overflow-hidden rounded-sm flex items-center justify-center">
-                                <img :src="photo.thumbnail_url" class="h-32 w-full object-cover" />
+                            <div class="relative w-full h-full overflow-hidden rounded-sm flex items-center justify-center">
+                                <img :src="photo.thumbnail_url" class="h-full w-full object-cover" />
                                 <template x-if='isSelected(photo.id)'>
                                     <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-red-500 absolute rounded-md size-12 grid place-content-center text-lg text-white">X</div>
                                 </template>
@@ -95,15 +95,20 @@
                             </div>
                         </div>
                     </template>
-                    <template x-if='photos.length < 1'>
-                        <div class="col-span-full">
-                            <p class="w-full p-2 text-2xl text-center">@lang('No file found. Try Uploading a new file to begin with.')</p>
-                        </div>
-                    </template>
                 </div>
-
+                <template x-if='photos.length < 1'>
+                    <div class="col-span-full">
+                        <p class="w-full p-2 text-2xl text-center">@lang('No file found. Try Uploading a new file to begin with.')</p>
+                    </div>
+                </template>
+                <template x-if='photos.length > 1 && nextPageParams !== null'>
+                    <div class="col-span-full p-3 flex items-center justify-center my-3">
+                        <button x-on:click='fetchPhotos' type="button" class="p-2 border dark:border-white/50 rounded-md">بارگذاری بیشتر</button>
+                        {{-- <p class="w-full p-2 text-2xl text-center">@lang('No file found. Try Uploading a new file to begin with.')</p> --}}
+                    </div>
+                </template>
                 <div class="mt-4 flex-1 flex items-end justify-end">
-                    <x-filament::button class="h-fit" type="button" x-on:click="isOpen = false">Close</x-filament::button>
+                    <x-filament::button class="h-fit" type="button" x-on:click="isOpen = false">بستن</x-filament::button>
                 </div>
             </div>
         </div>

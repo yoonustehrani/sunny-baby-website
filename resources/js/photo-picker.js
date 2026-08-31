@@ -17,6 +17,7 @@ document.addEventListener('alpine:init', () => {
         activePhoto: null,
         metaAlt: '',
         metaTitle: '',
+        nextPageParams: '?paginate=12&type=image&page=1',
 
         init() {
             if (!this.state) {
@@ -85,28 +86,37 @@ document.addEventListener('alpine:init', () => {
 
         toggleSortOrder() {
             this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+            this.reset();
             this.fetchPhotos();
         },
 
         
         async fetchPhotos() {
-            try {
-                let response = await axios.get(window.location.origin + '/api/files', {
-                    params: { 
-                        search: this.search,
-                        sort_by: this.sortBy,
-                        sort: this.sortOrder
-                    }
-                });
-                // `/api/photos?search=${encodeURIComponent(this.search)}`
-                // let response = await fetch();
-                let {data} = response.data;
-                // console.log(data);
-                
-                this.photos = data;
-            } catch (error) {
-                console.error("Failed fetching photos:", error);
+            if (this.nextPageParams) {
+                try {
+                    let response = await axios.get(window.location.origin + '/api/files' + this.nextPageParams, {
+                        params: { 
+                            search: this.search,
+                            sort_by: this.sortBy,
+                            sort: this.sortOrder
+                        }
+                    });
+                    // `/api/photos?search=${encodeURIComponent(this.search)}`
+                    // let response = await fetch();
+                    let {data, ...pagination} = response.data;
+
+                    this.nextPageParams = pagination.next_page_url ? new URL(pagination.next_page_url).search : null
+                    
+                    this.photos.push(...data);
+                } catch (error) {
+                    console.error("Failed fetching photos:", error);
+                }
             }
+        },
+
+        reset() {
+            this.nextPageParams = '?paginate=12&type=image&page=1';
+            this.photos = [];
         },
 
         initFilePond(element) {
