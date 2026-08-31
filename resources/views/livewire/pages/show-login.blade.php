@@ -31,7 +31,7 @@
                     @enderror
                     <div class="bottom tw:my-3"> 
                         <div class="w-100">
-                            <button type="submit" @if(strlen($phone_number) < 11) disabled @endif class="tw:disabled:bg-gray-300 tw:disabled:bg-gray-200 tw:disabled:border-0 tf-btn btn-fill animate-hover-btn radius-3 w-100 justify-content-center">
+                            <button type="submit" class="tw:disabled:bg-gray-300 tw:disabled:bg-gray-200 tw:disabled:border-0 tf-btn btn-fill animate-hover-btn radius-3 w-100 justify-content-center">
                                 <span>{{ $final ? __('Login') : __('Request OTP') }}</span>
                             </button>
                         </div>
