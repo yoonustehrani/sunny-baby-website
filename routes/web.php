@@ -71,7 +71,3 @@ Route::prefix('affiliate')->name('affiliate.')->group(function() {
         Route::get('financials', Affiliate\Financials::class)->name('financials');
     });
 });
-
-Route::get('test', function() {
-    return Product::first()->toSearchableArray();
-});

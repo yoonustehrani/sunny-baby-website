@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\DiscountManager;
+use App\Notifications\Channels\FilamentChannel;
 use App\Notifications\Channels\SMSChannel;
 use App\Policies\ActivityPolicy;
 use App\SweetAlert;
@@ -53,8 +54,8 @@ class AppServiceProvider extends ServiceProvider
             $manager->extend(SMSChannel::class, function ($app) {
                 return $app->make(SMSChannel::class);
             });
-            $manager->extend(SMSChannel::class, function ($app) {
-                return $app->make(SMSChannel::class);
+            $manager->extend(FilamentChannel::class, function ($app) {
+                return $app->make(FilamentChannel::class);
             });
             return $manager;
         });

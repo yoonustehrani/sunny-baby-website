@@ -36,6 +36,7 @@ return [
     ],
     
     'sms' => [
-        'enabled' => !!!env('SMS_DEBUG', false)
+        'enabled' => !!!env('SMS_DEBUG', false),
+        'provider' => env('SMS_PROVIDER', 'IPPanel'),
     ]
 ];

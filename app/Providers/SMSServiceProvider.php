@@ -13,7 +13,7 @@ class SMSServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('sms-service', function() {
-            $class = "\App\Services\SMS\Providers\\" . env('SMS_PROVIDER');
+            $class = "\App\Services\SMS\Providers\\" . config('services.sms.provider');
             return new $class();
         });
     }
