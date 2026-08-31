@@ -34,6 +34,12 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+
+    'payment' => [
+        'zarinpal' => [
+            'merchant_id' => env('ZARINPAL_MERCHANT_ID')
+        ],
+    ],
     
     'sms' => [
         'enabled' => !!!env('SMS_DEBUG', false),

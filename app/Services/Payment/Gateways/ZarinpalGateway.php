@@ -30,7 +30,7 @@ class ZarinpalGateway extends PaymentGateway
 
         $options = new Options([
             'client_builder' => $clientBuilder,
-            'merchant_id'    => env('ZARINPAL_MERCHANT_ID'),
+            'merchant_id'    => config('services.payment.zarinpal.merchant_id'),
             // 'access_token'   => 'your-access-token-here',
             'sandbox'        => true,
         ]);
