@@ -96,7 +96,7 @@ trait ProductList
         $query = Product::query()->forShopList();
 
         if (isset($this->category)) {
-            $query = $this->category->products();
+            $query = $this->category->products()->forShopList();
         }
 
         return $query
