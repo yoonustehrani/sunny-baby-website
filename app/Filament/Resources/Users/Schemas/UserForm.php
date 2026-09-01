@@ -85,7 +85,7 @@ class UserForm
                         ->columns(2)
                         ->visible(fn(Get $get) => $get('change_auth_data'))
                         ->reactive()
-                    ])->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN),
+                    ])->visible(fn(Get $get) => $get('role_type') !== UserRoleType::CUSTOMER),
             ]);
     }
 }

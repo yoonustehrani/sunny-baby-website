@@ -17,53 +17,60 @@ class CreateUserForm
     {
         return $schema
             ->components([
-                TextInput::make('name')->translateLabel()->required(),
-                TextInput::make('phone_number')
-                    ->label(__('Phone Number'))
-                    ->tel()
-                    ->required(),
-                // DateTimePicker::make('phone_number_verified_at'),
+                Section::make('اطلاعات پایه')
+                    ->schema([
+                        TextInput::make('name')->translateLabel()->required(),
+                        TextInput::make('phone_number')
+                            ->label(__('Phone Number'))
+                            ->tel()
+                            ->required(),
+                    ]),
 
-                TextInput::make('credit')
-                    ->translateLabel()
-                    ->required()
-                    ->mask(RawJs::make('$money($input)'))
-                    ->stripCharacters(',')
-                    // ->numeric()
-                    ->default(0),
+                Section::make('دسترسی')
+                    ->schema([
+                        Select::make('role_type')
+                            ->translateLabel()
+                            ->options(UserRoleType::class)
+                            ->default('CU')
+                            ->required()    
+                            ->reactive(),
 
-                Select::make('role_type')
-                    ->translateLabel()
-                    ->options(UserRoleType::class)
-                    ->default('CU')
-                    ->required()    
-                    ->reactive(),
+                        Select::make('roles')
+                            ->label('سطح دسترسی ادمین')
+                            ->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)
+                            ->relationship('roles', 'name')
+                            ->multiple()
+                            ->preload()
+                            ->searchable(),
+                    ]),
 
-                Select::make('roles')
-                    ->label('سطح دسترسی ادمین')
-                    ->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)
-                    ->relationship('roles', 'name')
-                    ->multiple()
-                    ->preload()
-                    ->searchable(),
-
-                Section::make([
-                    TextInput::make('email')
-                    ->label('Email')
-                    ->translateLabel()
-                    ->email()
-                    ->required()
-                    ->autocomplete(false),
-                    // DateTimePicker::make('email_verified_at'),
-                    TextInput::make('password')
+                Section::make('مالی')
+                    ->schema([
+                        TextInput::make('credit')
                         ->translateLabel()
-                        ->password()
                         ->required()
-                        ->autocomplete(false),
-                ])
-                ->columnSpanFull()
-                ->columns(2)
-                ->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)->reactive()
+                        ->mask(RawJs::make('$money($input)'))
+                        ->stripCharacters(',')
+                        // ->numeric()
+                        ->default(0),
+                    ]),
+
+                Section::make('اطلاعات ورود')
+                    ->schema([
+                        TextInput::make('email')
+                            ->label('Email')
+                            ->translateLabel()
+                            ->email()
+                            ->required(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)
+                            ->visible(fn(Get $get) => $get('role_type') === UserRoleType::ADMIN)
+                            ->autocomplete(false),
+                            // DateTimePicker::make('email_verified_at'),
+                        TextInput::make('password')
+                            ->translateLabel()
+                            ->password()
+                            ->required()
+                            ->autocomplete(false),
+                    ])->visible(fn(Get $get) => $get('role_type') !== UserRoleType::CUSTOMER),
             ]);
     }
 }
