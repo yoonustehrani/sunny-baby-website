@@ -54,6 +54,7 @@ class SubProductsRelationManager extends RelationManager
                     ->rowIndex(),
                 TextColumn::make('sku')->label('SKU')->translateLabel(),
                 TextColumn::make('title')->label('عنوان'),
+                TextColumn::make('price')->translateLabel()->numeric()->suffix(' تومان'),
                 ColumnGroup::make('موجودی')->columns([
                     TextColumn::make('stock')->label('انبار')->numeric()->sortable(),
                     TextColumn::make('reserved')->label('رزرو')->numeric()->sortable(),

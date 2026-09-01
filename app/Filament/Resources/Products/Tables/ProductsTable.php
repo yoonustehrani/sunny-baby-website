@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Products\Tables;
 
 use App\Enums\ProductType;
 use App\Models\Product;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -11,6 +12,10 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Filament\Support\RawJs;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -18,6 +23,9 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Facades\DB;
+use Ramsey\Collection\Collection;
 
 class ProductsTable
 {
@@ -38,6 +46,10 @@ class ProductsTable
                     ->translateLabel()
                     ->searchable()
                     ->wrap(),
+                TextColumn::make('price')
+                    ->translateLabel()
+                    ->numeric()
+                    ->suffix(' تومان'),
                 TextColumn::make('stock')
                     ->translateLabel()
                     ->numeric()
@@ -87,7 +99,120 @@ class ProductsTable
         ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
+                    self::productsBulkPriceEdit(),
+                    self::productsBulkStockEdit(),
                 ]),
             ]);
+    }
+
+
+    protected static function productsBulkStockEdit()
+    {
+        return BulkAction::make('productsBulkStockEdit')
+            ->label('ویرایش موجودی گروهی')
+            ->icon('heroicon-o-pencil-square')
+            ->schema([
+                Grid::make(3)
+                    ->schema([
+                        TextInput::make('stock')
+                            ->translateLabel()
+                            ->numeric(),
+                        TextInput::make('low_stock_count')
+                            ->label('حداقل موجودی')
+                            ->numeric(),
+                    ])
+            ])
+            ->disabled(function (EloquentCollection $records): bool {
+                $condition = $records->contains(
+                    fn (Product $product) => $product->type === ProductType::VARIABLE
+                );
+                if ($condition) {
+                    Notification::make()
+                        ->body('در لیست انتخابی نباید محصول متغیردار حضور داشته باشد.')
+                        ->danger()
+                        ->send();
+                }
+                return $condition;
+            })
+            // ->before(function(EloquentCollection $records, BulkAction $action) {
+            //     dd($records->filter(fn(Product $p) => $p->type === ProductType::VARIABLE)->count());
+            //     if ($records->filter(fn(Product $p) => $p->type === ProductType::VARIABLE)->count() > 0) {
+                    
+            //         $action->halt();
+            //     }
+            // })
+            ->action(function (EloquentCollection $records, array $data): void {
+                $data = array_filter($data, fn($x) => $x);
+                $data = array_map('intVal', $data);
+                DB::transaction(function() use($records, $data) {
+                    $records->each->update($data);
+                }, 3);
+                Notification::make()
+                    ->success()
+                    ->body('تغییر اطلاعات مربوطه با موفقیت انجام شد.')
+                    ->send();
+            })
+            ->deselectRecordsAfterCompletion();
+    }
+
+    protected static function productsBulkPriceEdit()
+    {
+        return BulkAction::make('productsBulkPriceEdit')
+            ->label('ویرایش قیمت گروهی')
+            ->icon('heroicon-o-pencil-square')
+            ->schema([
+                Grid::make(3)
+                    ->schema([
+                        TextInput::make('price')
+                            ->translateLabel()
+                            ->numeric()
+                            ->mask(RawJs::make('$money($input)'))
+                            ->stripCharacters(',')
+                            ->suffix('تومان'),
+                        TextInput::make('discounted_price')
+                            ->translateLabel()
+                            ->numeric()
+                            ->mask(RawJs::make('$money($input)'))
+                            ->stripCharacters(',')
+                            ->suffix('تومان'),
+                        TextInput::make('affiliate_price')
+                            ->translateLabel()
+                            ->numeric()
+                            ->mask(RawJs::make('$money($input)'))
+                            ->stripCharacters(',')
+                            ->suffix('تومان'),
+                    ])
+            ])
+            ->disabled(function (EloquentCollection $records): bool {
+                $condition = $records->contains(
+                    fn (Product $product) => $product->type === ProductType::VARIABLE
+                );
+                if ($condition) {
+                    Notification::make()
+                        ->body('در لیست انتخابی نباید محصول متغیردار حضور داشته باشد.')
+                        ->danger()
+                        ->send();
+                }
+                return $condition;
+            })
+            // ->before(function(EloquentCollection $records, BulkAction $action) {
+            //     dd($records->filter(fn(Product $p) => $p->type === ProductType::VARIABLE)->count());
+            //     if ($records->filter(fn(Product $p) => $p->type === ProductType::VARIABLE)->count() > 0) {
+                    
+            //         $action->halt();
+            //     }
+            // })
+            ->action(function (EloquentCollection $records, array $data): void {
+                $data = array_filter($data, fn($x) => $x);
+                $data = array_map('intVal', $data);
+                DB::transaction(function() use($records, $data) {
+                    $records->each->update($data);
+                }, 3);
+                Notification::make()
+                    ->success()
+                    ->body('تغییر قیمت با موفقیت انجام شد.')
+                    ->send();
+            })
+            ->deselectRecordsAfterCompletion();
     }
 }
