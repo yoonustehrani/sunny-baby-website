@@ -66,7 +66,7 @@ networks:
     
 volumes:
   app-mariadb:
-    name: sunnybaby2-mariadb
+    name: sunnybaby2-mariadb-new
     driver: local
   app-meilisearch:
     name: sunnybaby2-meilisearch
