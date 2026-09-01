@@ -13,6 +13,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -23,6 +24,7 @@ class ProductsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('type')
                     ->badge()
@@ -62,12 +64,19 @@ class ProductsTable
                 SelectFilter::make('type')
                     ->translateLabel()
                     ->options(ProductType::class),
+                SelectFilter::make('categories')
+                    ->relationship('categories', 'name')
+                    ->multiple()
+                    ->searchable()
+                    ->preload()
+                    ->optionsLimit(5)
+                    ->translateLabel(),
                 TernaryFilter::make('is_active')
                     ->label('فعال بودن')
                     ->trueLabel('فعال')
                     ->falseLabel('غیرفعال'),
                 TrashedFilter::make()
-            ])
+            ], FiltersLayout::AboveContentCollapsible)
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
