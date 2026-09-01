@@ -6,8 +6,6 @@ services:
     networks:
       - nginx_network
       - sunny-baby
-    # ports:
-    #   - "8000:8000"
     volumes:
       - './storage/app/public:/app/storage/app/public:rw'
   redis:
@@ -42,15 +40,12 @@ services:
       timeout: 5s
   mariadb:
     image: 'mariadb:11'
-    ports:
-      - '${FORWARD_DB_PORT:-3306}:3306'
     environment:
-      MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
-      MYSQL_ROOT_HOST: '%'
-      MYSQL_DATABASE: '${DB_DATABASE}'
-      MYSQL_USER: '${DB_USERNAME}'
-      MYSQL_PASSWORD: '${DB_PASSWORD}'
-      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MARIADB_ROOT_PASSWORD: '${MARIADB_ROOT_PASSWORD}'
+      MARIADB_DATABASE: '${DB_DATABASE}'
+      MARIADB_USER: '${DB_USERNAME}'
+      MARIADB_PASSWORD: '${DB_PASSWORD}'
+      MARIADB_ROOT_HOST: 'localhost'
     volumes:
       - 'app-mariadb:/var/lib/mysql'
       # - './docker/mariadb/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
