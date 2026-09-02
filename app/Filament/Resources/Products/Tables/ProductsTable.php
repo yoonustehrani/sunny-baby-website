@@ -47,9 +47,19 @@ class ProductsTable
                     ->searchable()
                     ->wrap(),
                 TextColumn::make('price')
-                    ->getStateUsing(fn(Product $record) => $record->isVariable() ? format_price([$record->min_price, $record->max_price]) : format_price($record->price))
+                    ->placeholder('-')
+                    ->getStateUsing(function(Product $record) {
+                        $price = $record->isVariable() ? [$record->min_price, $record->max_price] : $record->price;
+                        return $price ? format_price($price) : null;
+                    })
                     ->translateLabel()
-                    ->sortable(),
+                    ->sortable(true, function($query, $direction) {
+                        if ($direction === 'desc') {
+                            $query->orderBy('max_price', 'desc');
+                        } else {
+                            $query->orderBy('min_price', 'asc');
+                        }
+                    }),
                     // ->numeric()
                     // ->suffix(' تومان'),
                 TextColumn::make('stock')
