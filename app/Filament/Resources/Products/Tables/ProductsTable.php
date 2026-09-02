@@ -158,7 +158,7 @@ class ProductsTable
     protected static function productsBulkPriceEdit()
     {
         return BulkAction::make('productsBulkPriceEdit')
-            ->label('ویرایش قیمت گروهی')
+            ->label('ویرایش مشخصات گروهی')
             ->icon('heroicon-o-pencil-square')
             ->schema([
                 Grid::make(3)
@@ -181,6 +181,10 @@ class ProductsTable
                             ->mask(RawJs::make('$money($input)'))
                             ->stripCharacters(',')
                             ->suffix('تومان'),
+                        TextInput::make('weight')
+                            ->label('وزن')
+                            ->numeric()
+                            ->suffix('گرم'),
                     ])
             ])
             ->disabled(function (EloquentCollection $records): bool {
