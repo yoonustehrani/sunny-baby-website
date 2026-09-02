@@ -180,7 +180,7 @@ class Product extends Model implements HasAttributeKeyLabels
     #[Scope]
     protected function scopeNotVariants(Builder $query): void
     {
-        $query->where('type', '<>', ProductType::VARIANT);
+        $query->where($query->qualifyColumn('type'), '<>', ProductType::VARIANT);
     }
 
     #[Scope]

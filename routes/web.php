@@ -1,6 +1,7 @@
 <?php
 
 use App\BankDetector;
+use App\Enums\ProductType;
 use App\Events\OrderReceived;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{

@@ -42,8 +42,26 @@ class ListProducts extends ListRecords
 
     public function table(Table $table): Table
     {
-        return parent::table($table)->modifyQueryUsing(function (Builder $query) {
-            $query->notVariants();
+        return parent::table($table)->modifyQueryUsing(function($query) {
+            $query->notVariants()->selectRaw('
+                products.*,
+                CASE
+                    WHEN products.price IS NULL THEN MIN(p2.price)
+                    WHEN MIN(p2.price) IS NULL THEN products.price
+                    ELSE LEAST(products.price, MIN(p2.price))
+                END AS min_price,
+
+                CASE
+                    WHEN products.price IS NULL THEN MAX(p2.price)
+                    WHEN MAX(p2.price) IS NULL THEN products.price
+                    ELSE GREATEST(products.price, MAX(p2.price))
+                END AS max_price
+            ')->leftJoin(
+                'products as p2',
+                function ($join) {
+                    $join->on('p2.parent_id', '=', 'products.id');
+                }
+            )->groupBy('products.id');
         });
     }
 }

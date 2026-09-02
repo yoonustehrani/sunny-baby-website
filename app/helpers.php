@@ -37,8 +37,20 @@ if (! function_exists('english_numbers')) {
 }
 
 if (! function_exists('format_price')) {
-    function format_price(int $price) {
-        return sprintf("%s تومان", number_format($price));
+    function format_price(int|array $price) {
+        if (is_array($price)) {
+            $price = array_unique($price);
+            sort($price);
+            if (count($price) > 1) {
+                $price = number_format(array_first($price)) . ' - ' . number_format(array_last($price));
+            } else {
+                $price = number_format($price[0]);
+            }
+        }
+        if (is_int($price)) {
+            $price = number_format($price);
+        }
+        return sprintf("%s تومان", $price);
     }
 }
 

@@ -4,7 +4,7 @@ namespace App\Traits;
 
 use App\Models\Brand;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\{Cursor, CursorPaginator};
+use Illuminate\Pagination\{Cursor, CursorPaginator, Paginator};
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 
@@ -16,13 +16,13 @@ trait ShopProductList
     public string $brand = '';
 
     public Collection $products;
-    public ?string $nextCursor = null;
+    public ?string $nextPage = null;
     public ?bool $hasMorePages = null;
     public int $perPage = 16;
     
     public function updated($propertyName, $value)
     {
-        $this->nextCursor = null;
+        $this->nextPage = null;
         $this->hasMorePages = null;
         $this->products = $this->products->empty();
         $this->loadMore();
@@ -39,9 +39,9 @@ trait ShopProductList
         if ($this->hasMorePages === false) {
             return;
         }
-        $products = $this->getProducts(with: [], paginator: CursorPaginator::class, cursor: Cursor::fromEncoded($this->nextCursor));
+        $products = $this->getProducts(with: [], paginator: Paginator::class, page: $this->nextPage);
         $this->products = isset($this->products) ? $this->products->push(...$products->items()) : $products->getCollection();
-        $this->nextCursor = $products->nextCursor()?->encode();
+        $this->nextPage = $products->currentPage() + 1;
         $this->hasMorePages = $products->hasMorePages();
         $this->products->load(['variants', 'cover_images.file']);
     }

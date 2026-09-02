@@ -47,9 +47,11 @@ class ProductsTable
                     ->searchable()
                     ->wrap(),
                 TextColumn::make('price')
+                    ->getStateUsing(fn(Product $record) => $record->isVariable() ? format_price([$record->min_price, $record->max_price]) : format_price($record->price))
                     ->translateLabel()
-                    ->numeric()
-                    ->suffix(' تومان'),
+                    ->sortable(),
+                    // ->numeric()
+                    // ->suffix(' تومان'),
                 TextColumn::make('stock')
                     ->translateLabel()
                     ->numeric()
@@ -104,7 +106,6 @@ class ProductsTable
                 ]),
             ]);
     }
-
 
     protected static function productsBulkStockEdit()
     {

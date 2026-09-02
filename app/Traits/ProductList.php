@@ -5,7 +5,7 @@ namespace App\Traits;
 use Exception;
 use App\Models\{Category, Feature, Product};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\{CursorPaginator, LengthAwarePaginator};
+use Illuminate\Pagination\{CursorPaginator, LengthAwarePaginator, Paginator};
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
@@ -177,30 +177,49 @@ trait ProductList
         $query
             ->selectRaw('
                 products.*,
-                COALESCE(
-                    LEAST(
-                        MIN(p2.discounted_price),
-                        MIN(p2.price),
-                        products.discounted_price,
-                        products.price
-                    ),
-                    0
-                ) AS min_price,
-                COALESCE(
-                    GREATEST(
-                        MAX(p2.price),
-                        MAX(p2.discounted_price),
-                        products.price
-                    ),
-                    0
-                ) AS max_price
-            ')
-            ->leftJoin(
+                CASE
+                    WHEN products.price IS NULL THEN MIN(p2.price)
+                    WHEN MIN(p2.price) IS NULL THEN products.price
+                    ELSE LEAST(products.price, MIN(p2.price))
+                END AS min_price,
+
+                CASE
+                    WHEN products.price IS NULL THEN MAX(p2.price)
+                    WHEN MAX(p2.price) IS NULL THEN products.price
+                    ELSE GREATEST(products.price, MAX(p2.price))
+                END AS max_price
+            ')->leftJoin(
                 'products as p2',
-                'p2.parent_id',
-                '=',
-                'products.id'
-            );
+                function ($join) {
+                    $join->on('p2.parent_id', '=', 'products.id');
+                }
+            )->groupBy('products.id');
+            // ->selectRaw('
+            //     products.*,
+            //     COALESCE(
+            //         LEAST(
+            //             MIN(p2.discounted_price),
+            //             MIN(p2.price),
+            //             products.discounted_price,
+            //             products.price
+            //         ),
+            //         0
+            //     ) AS min_price,
+            //     COALESCE(
+            //         GREATEST(
+            //             MAX(p2.price),
+            //             MAX(p2.discounted_price),
+            //             products.price
+            //         ),
+            //         0
+            //     ) AS max_price
+            // ')
+            // ->leftJoin(
+            //     'products as p2',
+            //     'p2.parent_id',
+            //     '=',
+            //     'products.id'
+            // );
 
         if (isset($this->category)) {
             $query->groupBy(
@@ -219,7 +238,7 @@ trait ProductList
         array $with = [],
         ?string $paginator = LengthAwarePaginator::class,
         ...$params
-    ): LengthAwarePaginator|CursorPaginator {
+    ): LengthAwarePaginator|CursorPaginator|Paginator {
         /**
          * @var Builder $query
          */
@@ -263,10 +282,10 @@ trait ProductList
         $perPage = $this->perPage ?? 8;
 
         switch ($paginator) {
-            case CursorPaginator::class:
-                return $query->cursorPaginate(
+            case Paginator::class:
+                return $query->simplePaginate(
                     $perPage,
-                    cursor: $params['cursor']
+                    page: $params['page']
                 );
 
             case LengthAwarePaginator::class:
