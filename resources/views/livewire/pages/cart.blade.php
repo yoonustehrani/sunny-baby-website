@@ -27,10 +27,10 @@
                             @endif
                         </tbody>
                     </table>
-                    <div class="tf-page-cart-note">
+                    {{-- <div class="tf-page-cart-note">
                         <label for="cart-note">@lang('Add Order Note')</label>
                         <textarea wire:model.live.debounce.300ms='form.note' id="cart-note"></textarea>
-                    </div>
+                    </div> --}}
                 </form>
             </div>
             <div class="tf-page-cart-footer">
@@ -72,13 +72,13 @@
                         <p class="tf-cart-tax">
                             هزینه ارسال در مرحله تسویه حساب اعمال می گردد.
                         </p>
-                        <div class="cart-checkbox">
-                            {{-- <input type="checkbox" class="tf-check" id="check-agree"> --}}
+                        {{-- <div class="cart-checkbox">
+                            <input type="checkbox" class="tf-check" id="check-agree">
                             <p for="check-agree" class="fw-4">
                                 با کلیک بر روی گزینه زیر اعلام میدارید که
                                 موافق <a href="terms-conditions.html">@lang('terms and conditions')</a> هستید.
                             </p>
-                        </div>
+                        </div> --}}
                         <div class="cart-checkout-btn">
                             <button type="button" wire:click='checkout' class="tf-btn w-100 btn-fill animate-hover-btn radius-3 justify-content-center">
                                 <span>@lang('Check out')</span>

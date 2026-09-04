@@ -11,7 +11,7 @@
                     </svg>
                 </a>
             </div>
-            <div class="col-xl-3 col-md-4 col-6 tw:py-2">
+            <div class="col-xl-3 col-md-4 col-6 tw:pt-2">
                 @isset($headerConfig['logo'])
                     <a href="{{ route('home') }}" class="logo-header">
                         <img src="{{ asset('storage/' . $headerConfig['logo']) }}" alt="{{ $headerConfig['logo_alt'] ?? 'logo' }}" class="logo tw:h-full tw:max-h-16 tw:lg:max-h-20 tw:w-auto">

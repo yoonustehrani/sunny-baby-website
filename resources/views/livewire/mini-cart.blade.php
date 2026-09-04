@@ -74,7 +74,7 @@
                     </div>
                 </div>
                 <div class="tf-mini-cart-bottom">
-                    <div class="tf-mini-cart-tool">
+                    {{-- <div class="tf-mini-cart-tool">
                         <div class="tf-mini-cart-tool-btn btn-add-note">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18"
                                 fill="currentColor">
@@ -102,7 +102,7 @@
                                 </path>
                             </svg>
                         </div>
-                    </div>
+                    </div> --}}
                     <div class="tf-mini-cart-bottom-wrap">
                         {{-- <div class="tf-cart-totals-discounts">
                             <div class="tf-cart-total">@lang('Subtotal')</div>

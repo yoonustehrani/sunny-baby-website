@@ -6,10 +6,10 @@
             $image = $item->cover_images->first();
         }
     @endphp
-    <div class="tf-mini-cart-image">
+    <div class="tw:size-20 tw:overflow-hidden">
         <a href="{{ route('products.show', ['slug' => $item->slug]) }}">
             @if($image?->file)
-                <img class="lazyload" data-src="{{ asset($image->file->url) }}" src="{{ asset($image->file->thumbnail_url) }}" alt="">
+                <img class="lazyload tw:w-full tw:aspect-square!" data-src="{{ asset($image->file->url) }}" src="{{ asset($image->file->thumbnail_url) }}" alt="">
             @endif
         </a>
     </div>

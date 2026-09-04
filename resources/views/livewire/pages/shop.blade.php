@@ -1,4 +1,4 @@
-<section class="">
+<section class="tw:lg:mt-12">
     @isset($topCategories)
         <div class="tw:flex tw:justify-center tw:items-center tw:flex-wrap tw:gap-4 tw:lg:mx-36 tw:-mt-12 tw:mb-5 tw:px-3">
             @foreach ($topCategories as $item)
