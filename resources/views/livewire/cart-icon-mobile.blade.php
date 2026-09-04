@@ -1,4 +1,4 @@
-<a href='#cart' type="button" type="button" x-on:click='$("#shoppingCart").modal("show");'>
+<a href='{{ route('cart') }}'>
     <div class="toolbar-icon">
         <i class="icon-bag"></i>
         <div class="toolbar-count">{{ $count }}</div>

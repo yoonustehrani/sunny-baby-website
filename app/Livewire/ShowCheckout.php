@@ -98,14 +98,16 @@ class ShowCheckout extends Component
             ['name' => $this->form->fullname]
         );
 
-        if ($prevOrder = $user->orders()->whereIn('status', [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->first()) {
-            $this->alert(
-                Swal::error('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.' . "<br>" . 'کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code)
-                    ->title('شما از قبل یک سفارش در انتظار پرداخت دارید.')
-                    ->html()
-                    ->noTimer()
-            );
-            return;
+        if ($prevOrders = $user->orders()->whereIn('status', [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->get()) {
+            if ($prevOrders->count() > 3) {
+                $this->alert(
+                    Swal::error('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.' . "<br>" . 'کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code)
+                        ->title('شما از قبل یک سفارش در انتظار پرداخت دارید.')
+                        ->html()
+                        ->noTimer()
+                );
+                return;
+            }
         }
 
         // Registering Order
