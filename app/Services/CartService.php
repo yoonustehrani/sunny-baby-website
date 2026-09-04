@@ -41,12 +41,14 @@ class CartService
         if ($this->items->isEmpty()) {
             return $this->items;
         }
-        static $products;
-        if (! $products) {
-            $products = Product::with('variables.feature', 'cover_image', 'cover_images', 'parent')->whereIn('id', $this->items->keys())->get()->keyBy('id');
-        }
+
+        $products = Product::with('variables.feature', 'cover_image', 'cover_images', 'parent')->whereIn('id', $this->items->keys())->get()->keyBy('id');
+        // static $products;
+        // if (! $products) {
+        //     ;
+        // }
         
-        return $this->items->map(function(int $quantity, $productId) use(&$products) {
+        return $this->items->filter(fn($quantity, $productId) => $products->keys()->contains($productId))->map(function(int $quantity, $productId) use(&$products) {
             /**
              * @var \App\Models\Product
              */
