@@ -10,13 +10,12 @@
         <div class="tf-page-cart-wrap">
             <div class="tf-page-cart-item">
                 <form>
-                    <table class="tf-table-page-cart">
-                        <thead>
-                            <tr>
-                                <th>@lang('Product')</th>
-                                <th>@lang('Price')</th>
-                                <th>@lang('Quantity')</th>
-                                <th>@lang('Total')</th>
+                    <table class="tw:w-full">
+                        <thead class="tw:hidden tw:md:table-header-group">
+                            <tr class="tw:border-b tw:border-gray-200">
+                                <th class="tw:p-3 tw:font-bold">@lang('Product')</th>
+                                <th class="tw:p-3 tw:font-bold">@lang('Quantity')</th>
+                                <th class="tw:p-3 tw:font-bold">@lang('Price')</th>
                             </tr>
                         </thead>
                         <tbody>
