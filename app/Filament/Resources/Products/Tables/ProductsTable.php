@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Tables;
 
 use App\Enums\ProductType;
+use App\Models\Category;
 use App\Models\Product;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -17,6 +18,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Support\RawJs;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
@@ -35,17 +37,33 @@ class ProductsTable
             ->defaultSort('created_at', 'desc')
             // ->searchable(['products.type', 'products.sku'])
             ->columns([
-                TextColumn::make('type')
-                    ->badge()
-                    ->translateLabel(),
-                TextColumn::make('sku')
-                    ->label('SKU')
+                TextColumn::make('row')
                     ->translateLabel()
-                    ->searchable(['products.sku']),
+                    ->rowIndex()
+                    ->toggleable(),
+                ImageColumn::make('image')
+                    ->label('')
+                    ->getStateUsing(function(Product $record) {
+                        $image = $record->cover_images->count() > 0 ? $record->cover_images->first() : $record->cover_image;
+                        if(!$image && $record->parent_id) {
+                            $image = $record->parent->cover_images->first();
+                        }
+                        return $image?->file->thumbnail_url;
+                    })->toggleable(),
                 TextColumn::make('title')
                     ->translateLabel()
                     ->wrap()
-                    ->searchable(['products.title']),
+                    ->searchable(['products.title'])
+                    ->toggleable(),
+                TextColumn::make('type')
+                    ->badge()
+                    ->translateLabel()
+                    ->toggleable(),
+                TextColumn::make('sku')
+                    ->label('SKU')
+                    ->translateLabel()
+                    ->searchable(['products.sku'])
+                    ->toggleable(),
                 TextColumn::make('price')
                     ->placeholder('-')
                     ->getStateUsing(function(Product $record) {
@@ -59,11 +77,12 @@ class ProductsTable
                         } else {
                             $query->orderBy('min_price', 'asc');
                         }
-                    }),
+                    })
+                    ->toggleable(),
                     // ->numeric()
                     // ->suffix(' تومان'),
                 TextColumn::make('stock')
-                    ->translateLabel()
+                    ->label('موجودی')
                     ->numeric()
                     ->color(function(int $state) {
                         if ($state == 0) {
@@ -72,16 +91,37 @@ class ProductsTable
                             return null;
                         }
                     })
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(),
+                TextColumn::make('cats')
+                    ->label('دسته‌بندی‌ها')
+                    ->wrap()
+                    ->html()
+                    ->getStateUsing(function($record) {
+                        return implode(
+                            '<br>',
+                            flattenCategoryTree(
+                                buildCategoryTree($record->categories->toArray())
+                            )
+                        );
+                    })
+                    ->toggleable()
+                    // ->getStateUsing(function(Product $record) {
+
+                    // })
+                    // ->formatStateUsing(fn($state) => $state->pluck('name')->implode('،'))
+                    ->translateLabel(),
                 TextColumn::make('created_at')
                     ->translateLabel()
                     ->jalaliDateTime()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->wrap()
+                    ->toggleable(),
                 TextColumn::make('updated_at')
                     ->translateLabel()
                     ->jalaliDateTime()
                     ->sortable()
+                    ->wrap()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
@@ -89,18 +129,25 @@ class ProductsTable
                     ->translateLabel()
                     ->options(ProductType::class),
                 SelectFilter::make('categories')
-                    ->relationship('categories', 'name')
+                    ->query(function($query, $data) {
+                        if ($data['values']) {
+                            $query->whereHas('categories', fn($q2) => $q2->whereIn('id', $data['values']));
+                        }
+                    })
+                    ->options(function() {
+                        $categories = Category::all();
+                        return flattenCategoryTree(buildCategoryTree($categories));
+                    })
                     ->multiple()
                     ->searchable()
-                    ->preload()
-                    ->optionsLimit(5)
                     ->translateLabel(),
                 TernaryFilter::make('is_active')
                     ->label('فعال بودن')
                     ->trueLabel('فعال')
                     ->falseLabel('غیرفعال'),
                 TrashedFilter::make()
-            ], FiltersLayout::AboveContentCollapsible)
+            ], FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

@@ -120,6 +120,23 @@ if (! function_exists('buildCategoryTree')) {
     }
 }
 
+if (! function_exists('flattenCategoryTree')) {
+    function flattenCategoryTree(array|Collection $categories, int $level = 0): array
+    {
+        $result = [];
+
+        foreach ($categories as $category) {
+            $result[$category['id']] = str_repeat('- ', $level) . $category['name'];
+
+            if (!empty($category['children'])) {
+                $result += flattenCategoryTree($category['children'], $level + 1);
+            }
+        }
+
+        return $result;
+    }   
+}
+
 if (! function_exists('get_carrier')) {
     function get_carrier(string $class, Address $address, int $weight): Carrier
     {

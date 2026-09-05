@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,10 +41,19 @@ class ListProducts extends ListRecords
         ];
     }
 
+    #[Override]
+    public function getMaxContentWidth(): Width|string|null
+    {
+        return 'full';
+    }
+    // public function getMaxContentWidth(): MaxWidth|string|null
+    // {
+    //     return MaxWidth::Full;
+    // }
     public function table(Table $table): Table
     {
         return parent::table($table)->modifyQueryUsing(function($query) {
-            $query->notVariants()->selectRaw('
+            $query->notVariants()->with('cover_images.file', 'cover_image.file', 'categories')->selectRaw('
                 products.*,
                 CASE
                     WHEN products.price IS NULL THEN MIN(p2.price)

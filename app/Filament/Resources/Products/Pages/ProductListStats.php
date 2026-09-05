@@ -64,17 +64,13 @@ class ProductListStats extends Page
     {
         return $this->getDateForm($schema, [
             Select::make('categories')
-                ->label('دسته بندی ها')
-                ->multiple()
-                ->getSearchResultsUsing(function(?string $search) {
-                    $query = Category::query()->limit(5);
-                    if ($search) {
-                        $query->where('name', 'like', "%{$search}%");
-                    }
-                    return $query->pluck('name', 'id');
-                })->getOptionLabelsUsing(function(array $values) {
-                    return Category::whereIn('id', $values)->pluck('name', 'id');
+                ->options(function() {
+                    $categories = Category::all();
+                    return flattenCategoryTree(buildCategoryTree($categories));
                 })
+                ->multiple()
+                ->searchable()
+                ->translateLabel()
                 ->maxItems(4)
                 ->live()
                 ->reactive()
