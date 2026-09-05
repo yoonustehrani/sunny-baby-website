@@ -118,7 +118,135 @@ class ProductForm
             return null;
         }
 
-        $static_features = $record->features()->where('use_for_variants', true)->get()->pluck('feature_id')->toArray();
+        $parentProduct = $record->parent;
+
+        return Section::make()
+            ->columnSpanFull()
+            ->schema(function (Model|null $record, Get $get) use ($parentProduct) {
+                if (! $parentProduct) {
+                    $parentProduct = Product::find($get('parent_id'));
+                }
+
+                switch ($record->type) {
+                    case ProductType::VARIABLE:
+                    case ProductType::SIMPLE:
+                        return [
+                            Repeater::make('features')
+                            ->defaultItems(0)
+                            ->columnSpanFull()
+                            ->columns(3)
+                            ->label('ویژگی ها')
+                            // ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
+                            ->schema([
+                                Toggle::make('use_for_variants')
+                                    ->disabled()
+                                    ->label('استفاده برای محصولات متغیر')
+                                    ->belowContent('وقتی روشن باشد محصولات متغیر زیرمجموعه این محصول بر مبنای این ویژگی تعریف می شوند.')
+                                    ->columnSpanFull()
+                                    ->afterStateUpdated(function (callable $set) {
+                                        $set('variables', null);
+                                        $set('variable', null);
+                                    })
+                                    ->hidden($record->type === ProductType::SIMPLE),
+
+                                Select::make('feature')
+                                    ->label('ویژگی')
+                                    ->options(function(Get $get) {
+                                        $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
+                                        $exceptions = array_diff($exceptions, [$get('feature')]);
+
+                                        $query = Feature::query();
+                                        if ($exceptions) {
+                                            $query->whereNotIn('id', $exceptions);
+                                        }
+                                        return $query->pluck('label', 'id');
+                                    })
+                                    ->searchable()
+                                    ->optionsLimit(3)
+                                    ->reactive()
+                                    ->afterStateUpdated(function (callable $set) {
+                                        $set('variables', null);
+                                        $set('variable', null);
+                                    }),
+
+                                Select::make('variable')
+                                    ->label('متغیر')
+                                    ->options(function (callable $get) {
+                                        $featureId = $get('feature');
+
+                                        if (!$featureId) {
+                                            return [];
+                                        }
+
+                                        return FeatureVariable::query()
+                                            ->where('feature_id', $featureId)
+                                            ->pluck('label', 'id');
+                                    })
+                                    ->searchable()
+                                    ->hidden(function (callable $get) {
+                                        return !!$get('use_for_variants');
+                                    })
+                                    ->disabled(function (callable $get) {
+                                        return !$get('feature');
+                                    }),
+
+                                Select::make('variables')
+                                    ->multiple()
+                                    ->label('متغیرها')
+                                    ->options(function (callable $get) {
+                                        $featureId = $get('feature');
+
+                                        if (!$featureId) {
+                                            return [];
+                                        }
+
+                                        return FeatureVariable::query()
+                                            ->where('feature_id', $featureId)
+                                            ->pluck('label', 'id');
+                                    })
+                                    ->searchable()
+                                    ->hidden(function (callable $get) {
+                                        return !!!$get('use_for_variants');
+                                    })
+                                    ->disabled(function (callable $get) {
+                                        return !$get('feature');
+                                    }),
+                            ])
+                            ->reactive()
+                        ];
+                    case ProductType::VARIANT:
+                        
+                        if (! $parentProduct) {
+                            return [];
+                        }
+
+                        $parentProduct->load('features.variables', 'variants.variables');
+
+                        $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
+
+                        $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
+                        
+                        $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
+                        $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
+                        $keysCrossJoin = Arr::crossJoin(...$keys);
+                        
+                        $combination = array_combine(
+                            keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
+                            values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
+                        );
+
+                        return [
+                            Radio::make('features')
+                                ->required()
+                                ->columns(count($valuesCrossJoin[0]))
+                                ->columnSpanFull()
+                                ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
+                                ->label('ویژگی متغیر')
+                                ->options($combination)
+                        ];
+                }
+            });
+        // $static_features = $record->features()->where('use_for_variants', true)->get()->pluck('feature_id')->toArray();
 
         return Section::make('ویژگی‌ها')
             ->schema([
@@ -134,7 +262,7 @@ class ProductForm
                             ->options(function (Get $get) use ($static_features) {
                                 $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
                                 $exceptions = array_diff($exceptions, [$get('feature')]);
-                                $exceptions = array_merge($exceptions, $static_features);
+                                // $exceptions = array_merge($exceptions, $static_features);
 
                                 $query = Feature::query();
                                 if ($exceptions) {

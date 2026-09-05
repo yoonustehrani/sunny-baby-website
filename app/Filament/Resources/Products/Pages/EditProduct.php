@@ -30,14 +30,30 @@ class EditProduct extends EditRecord
         if ($this->record->type !== ProductType::VARIANT) {
             $this->record->load('variables');
 
-            $featuresOptions = $this->record->variables->map(fn(FeatureVariable $v) => ['feature' => $v->feature_id, 'variable' => $v->id]);
+            // $featuresOptions = $this->record->variables->map(fn(FeatureVariable $v) => ['feature' => $v->feature_id, 'variable' => $v->id]);
+            $features = $this->record->features()
+                ->with('variables')
+                ->get()
+                ->map(function(ProductFeature $f) {
+                    $data = [
+                        'feature' => $f->feature_id,
+                        'use_for_variants' => $f->use_for_variants
+                    ];
+                    if ($f->use_for_variants) {
+                        $data['variables'] = $f->variables->pluck('id')->toArray();
+                    } else {
+                        $data['variable'] = $f->variables->first()->getKey();
+                    }
+                    return $data;
+                });
+            $this->record->features = $features;
             // $this->record->refresh();
-            if ($this->record->type === ProductType::VARIABLE) {
-                $features = $this->record->features()->where('use_for_variants', true)->get()->pluck('feature_id')->toArray();
-                $this->record->features = $featuresOptions->filter(fn($x) => !in_array($x['feature'], $features));
-            } else {
-                $this->record->features = $featuresOptions->toArray();
-            }
+            // if ($this->record->type === ProductType::VARIABLE) {
+                
+            //     $this->record->features = $features;
+            // } else {
+            //     $this->record->features = $featuresOptions->toArray();
+            // }
             
             $this->fillForm();
         }
@@ -97,20 +113,32 @@ class EditProduct extends EditRecord
                     break;
                 
                 case ProductType::VARIABLE:
-                    $features = $product->features()->where('use_for_variants', true)->with('variables')->get();
-                    $staticFeatureIds = $features->pluck('feature_id')->toArray();
-                    $staticVariables = $features->map(fn($x) => $x->variables->pluck('id'))->flatten()->unique()->toArray();
-                    $ids = [];
-
                     foreach ($rawFeatures as $state) {
-                        $variableIds = [$state['variable']];
-                        if (! in_array($state['feature'], $staticFeatureIds)) {
-                            array_push($ids, ...$variableIds);
+                        $feature = $product->features()->firstOrCreate(
+                            ['feature_id' => $state['feature']],
+                            ['use_for_variants' => $state['use_for_variants']]
+                        );
+                        if ($feature) {
+                            $ids = $state['use_for_variants'] ? $state['variables'] : [$state['variable']];
+                            $feature->variables()->sync($ids);
                         }
                     }
-                    if ($ids) {
-                        $product->variables()->sync(array_unique(array_merge($staticVariables, $ids)));
-                    }
+                    // dd($rawFeatures);
+                    // $features = $product->features()->where('use_for_variants', true)->with('variables')->get();
+                    // $staticFeatureIds = $features->pluck('feature_id')->toArray();
+                    // $staticVariables = $features->map(fn($x) => $x->variables->pluck('id'))->flatten()->unique()->toArray();
+                    // $ids = [];
+
+                    // foreach ($rawFeatures as $state) {
+                    //     $variableIds = $state['use_for_variants'] ? $state['variables'] : [$state['variable']];
+                    //     // if (! in_array($state['feature'], $staticFeatureIds)) {
+                    //         array_push($ids, ...$variableIds);
+                    //     // }
+                    // }
+                    // // dd(array_unique($ids));
+                    // if ($ids) {
+                    //     $product->variables()->sync($ids);
+                    // }
                     break;
             }
             DB::commit();
