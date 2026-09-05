@@ -1,4 +1,4 @@
-<div class="my-account-content account-order">
+<div class="my-account-content account-order tw:p-0!">
     <div class="tw:bg-white tw:border-1 tw:border-black/10 tw:shadow-md tw:rounded-md tw:p-4 tw:mb-12 tw:text-base tw:lg:text-lg">
         <h4 class="tw:text-2xl tw:font-bold tw:mb-6">اطلاعات سفارش</h4>
         <div class="tw:grid tw:gap-y-1 tw:grid-cols-2 tw:lg:grid-cols-4 tw:text-center">
@@ -53,13 +53,13 @@
     {{-- Order Items --}}
     <h4 class="tw:text-xl tw:font-bold tw:mb-3">اقلام سفارش</h4>
     @foreach ($order->items->groupBy('created_at') as $date => $items)
-        <div class="tw:overflow-x-auto tw:mb-4">
-            <table>
+        <div class="tw:mb-4">
+            <table class="tw:min-w-full!">
                 <thead>
                     <tr>
-                        <th class="tw:text-center" colspan="7">تاریخ {{ jalali($items->first()->created_at)->format('Y/m/d') }} ساعت {{ $items->first()->created_at->format('H:i') }}</th>
+                        <th class="tw:text-center tw:font-bold" colspan="7">تاریخ {{ jalali($items->first()->created_at)->format('Y/m/d') }} ساعت {{ $items->first()->created_at->format('H:i') }}</th>
                     </tr>
-                    <tr>
+                    <tr class="tw:hidden tw:md:table-row">
                         <th class="fw-6">@lang('Row')</th>
                         <th class="fw-6">@lang('Title')</th>
                         <th class="fw-6">@lang('Unit price')</th>
@@ -72,27 +72,38 @@
                 </thead>
                 <tbody>
                     @foreach ($items as $item)
-                        <tr class="tf-order-item">
-                            <th>{{ $loop->index + 1 }}</th>
-                            <td>
+                        <tr class="tw:grid tw:md:table-row tw:grid-cols-2 tw:border tw:border-gray-200 tw:p-2 tw:rounded-md">
+                            <th class="tw:p-2 tw:order-1">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Row'):</span>
+                                {{ $loop->index + 1 }}
+                            </th>
+                            <td class="tw:col-span-full tw:p-2 tw:order-3">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Title'):</span>
                                 <a class="link" href="{{ route('products.show', ['slug' => $item->product->slug ?: $item->product->parent->slug ]) }}">
                                     {{ $item->product->title }}
                                     {{-- TODO: link icon --}}
                                 </a>
                             </td>
-                            <td>
+                            <td class="tw:p-2 tw:order-4">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Unit price'):</span>
                                 {{ format_price($item->unit_price) }}
                             </td>
-                            <td>
+                            <td class="tw:p-2 tw:order-5">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Unit discount'):</span>
                                 {{ format_price($item->unit_discount) }}
                             </td>
-                            <td>
+                            <td class="tw:p-2 tw:order-2">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Quantity'):</span>
                                 {{ $item->quantity }}
                             </td>
-                            <td>
+                            <td class="tw:p-2 tw:order-6 tw:col-span-full tw:text-center">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Total'):</span>
                                 {{ format_price($item->total) }}
                             </td>
-                            <td>{{ $item->is_paid_for ? 'تسویه شده' : 'تسویه نشده' }}</td>
+                            <td class="tw:col-span-full tw:text-center tw:order-7">
+                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Status'):</span>
+                                {{ $item->is_paid_for ? 'تسویه شده' : 'تسویه نشده' }}
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -101,10 +112,10 @@
     @endforeach
     {{-- Transactions --}}
     <h4 class="tw:text-xl tw:font-bold tw:mt-12 tw:mb-3">تراکنش های سفارش</h4>
-    <div class="tw:overflow-x-auto">
-        <table>
+    <div>
+        <table class="tw:min-w-full!">
             <thead>
-                <tr>
+                <tr class="tw:hidden tw:md:table-row">
                     <th class="fw-6">@lang('Row')</th>
                     <th class="fw-6">@lang('Amount')</th>
                     <th class="fw-6">@lang('Status')</th>
@@ -115,19 +126,26 @@
             </thead>
             <tbody>
                 @foreach ($order->transactions as $trx)
-                    <tr class="tf-order-item">
-                        <th>{{ $loop->index + 1 }}</th>
-                        <td>
+                    <tr class="tw:grid tw:md:table-row tw:grid-cols-2 tw:border tw:border-gray-200 tw:p-2 tw:rounded-md">
+                        <th class="tw:p-2">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Row'):</span>
+                            {{ $loop->index + 1 }}
+                        </th>
+                        <td class="tw:p-2 tw:col-span-full">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Amount'):</span>
                             {{ format_price($trx->amount) }}
                         </td>
-                        <td>
+                        <td class="tw:p-2 tw:col-span-full">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Status'):</span>
                             {{ $trx->status->getTitleFa() }}
                         </td>
-                        <td>
+                        <td class="tw:p-2">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">تاریخ ایجاد:</span>
                             <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->created_at)->format('Y/m/d') }}</span>
                             <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->created_at->format('H:i') }}</span>
                         </td>
-                        <td>
+                        <td class="tw:p-2">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">تاریخ پرداخت:</span>
                             @if ($trx->paid_at)
                                 <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ jalali($trx->paid_at)->format('Y/m/d') }}</span>
                                 <span class="tw:bg-gray-200 tw:px-2 tw:rounded-md">{{ $trx->paid_at->format('H:i') }}</span>
@@ -135,7 +153,8 @@
                                 <span class="tw:bg-red-100 tw:text-red-500 tw:px-2 tw:rounded-md">پرداخت نشده</span>
                             @endif
                         </td>
-                        <td>
+                        <td class="tw:p-2">
+                            <span class="tw:font-bold tw:ml-2 tw:md:hidden">روش پرداخت:</span>
                             {{ $trx->getGateway()->getName() }}
                         </td>
                     </tr>
