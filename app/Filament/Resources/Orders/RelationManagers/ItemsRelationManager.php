@@ -60,7 +60,6 @@ class ItemsRelationManager extends RelationManager
                         $record->product_id
                     ))
                     ->color('info'),
-                    // ->getStateUsing(fn(Model $record) => $record->product->parent_id ? $record->product->parent->title . ' | ' . $record->product->variant_title: $record->product->title),
                 TextColumn::make('unit_price')
                     ->translateLabel()
                     ->sortable()

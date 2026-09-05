@@ -205,6 +205,11 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->variables->map(fn(FeatureVariable $x) => $x->label)->implode(' / ');
     }
 
+    public function getVariantTitleAttribute(): string
+    {
+        return $this->parent->title . ' - ' . $this->getVariantTitle();
+    }
+
     public function getAvailableStockAttribute(): int
     {
         return $this->stock - $this->reserved;

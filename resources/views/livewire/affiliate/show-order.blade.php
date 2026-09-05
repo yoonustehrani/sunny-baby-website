@@ -72,11 +72,6 @@
                                                 <span class="block font-medium text-theme-sm">
                                                     {{ $item->product->title ?: $item->product->parent->title }}
                                                 </span>
-                                                {{-- @if ($item->product->isVariant())
-                                                    <span class="block text-gray-500 text-theme-xs dark:text-gray-400">
-                                                        {{ $item->product->variant_title }}
-                                                    </span>
-                                                @endif --}}
                                             </p>
                                         </div>
                                     </td>

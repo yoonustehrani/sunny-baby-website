@@ -6,13 +6,8 @@
         <div class="flex items-center">
             <p class="text-gray-500 text-theme-sm dark:text-gray-400">
                 <span class="block font-medium text-theme-sm">
-                    {{ $product->isVariant() ? $product->parent->title : $product->title }}
+                    {{ $product->title ?: $product->variant_title }}
                 </span>
-                @if ($product->isVariant())
-                    <span class="block text-gray-500 text-theme-xs dark:text-gray-400">
-                        {{ $product->variant_title }}
-                    </span>
-                @endif
             </p>
         </div>
     </td>

@@ -99,18 +99,6 @@
                 </div>
                 <div class="tf-sticky-atc-infos">
                     <form class="tw:flex tw:items-center tw:gap-6">
-                        {{-- @if ($product->type === App\Enums\ProductType::VARIABLE)
-                        <div class="tf-sticky-atc-variant-price text-center">
-                            <select wire:model.live='selectedVariant' class="tf-select tw:text-gray-700">
-                                <option value="" disabled selected>انتخاب کنید</option>
-                                @foreach ($product->variants as $variant)
-                                    <option value="{{ $variant->id }}">{{ $variant->variant_title }} - {{ format_price($variant->real_price) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        @else
-                        
-                        @endif --}}
                         <div class="tf-sticky-atc-btns tw:flex-wrap tw:lg:flex-nowrap tw:items-center tw:justify-between">
                             @if (! $product->isVariable() || !is_null($variant))
                                 <div class="tf-product-info-quantity">

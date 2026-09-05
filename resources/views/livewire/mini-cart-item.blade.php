@@ -14,10 +14,7 @@
         </a>
     </div>
     <div class="tf-mini-cart-info">
-        <a class="title link" href="{{ route('products.show', ['slug' => $item->slug]) }}">{{ $item->title }}</a>
-        @if ($item->isVariable())
-            <div class="meta-variant">{{ implode('، ', $product->variables->map(fn($option) => $option->label)->toArray()) }}</div>
-        @endif
+        <a class="title link" href="{{ route('products.show', ['slug' => $item->slug]) }}">{{ $product->title ?: $product->variant_title }}</a>
         @if ($product->is_discounted)
             <div class="tw:text-gray-400 tw:line-through fw-6">{{ format_price($product->price) }}</div>
             <div class="price fw-6">{{ format_price($product->discounted_price) }}</div>
