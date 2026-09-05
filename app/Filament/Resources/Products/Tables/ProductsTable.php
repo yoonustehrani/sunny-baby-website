@@ -33,19 +33,19 @@ class ProductsTable
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            // ->searchable(['products.type', 'products.sku'])
             ->columns([
                 TextColumn::make('type')
                     ->badge()
-                    ->searchable()
                     ->translateLabel(),
                 TextColumn::make('sku')
                     ->label('SKU')
                     ->translateLabel()
-                    ->searchable(),
+                    ->searchable(['products.sku']),
                 TextColumn::make('title')
                     ->translateLabel()
-                    ->searchable()
-                    ->wrap(),
+                    ->wrap()
+                    ->searchable(['products.title']),
                 TextColumn::make('price')
                     ->placeholder('-')
                     ->getStateUsing(function(Product $record) {
