@@ -517,11 +517,11 @@ window.Swal = Swal;
         if (scrollTop > headerOffset) {
           if (!$header.hasClass('tw:fixed')) {
             $header.addClass('tw:fixed');
-            $('.the_search').addClass('tw:hidden');
+            // $('.the_search').addClass('tw:hidden');
           }
         } else {
           $header.removeClass('tw:fixed');
-          $('.the_search').removeClass('tw:hidden');
+          // $('.the_search').removeClass('tw:hidden');
         }
       });
     });

@@ -28,7 +28,7 @@ trait SearchProducts
 
         return Cache::remember("search-products-limit-{$limit}" . md5($search) ?: 'default-search-results-products', 60, function() use(&$query) {
             $results = $query->get();
-            $results->load('cover_images.file', 'variants');
+            $results->load('cover_images.file', 'cover_image.file', 'variants');
             return $results;
         });
     }

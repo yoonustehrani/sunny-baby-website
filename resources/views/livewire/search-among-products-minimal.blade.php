@@ -14,7 +14,7 @@
         </div>
     </div>
     @if (strlen($search) > 2)
-        <div class="canvas-body p-0 tw:absolute tw:top-full tw:left-0 tw:w-full tw:p-3 tw:h-80 tw:overflow-y-auto tw:bg-white tw:rounded-b-xl tw:shadow-md">
+        <div class="canvas-body p-0 tw:absolute tw:top-full tw:left-0 tw:w-full tw:p-3 tw:h-fit tw:max-h-80 tw:overflow-y-auto tw:bg-white tw:rounded-b-xl tw:shadow-md">
             <div class="tf-search-content">
                 <div>
                     <div class="tf-col-content">
@@ -22,10 +22,17 @@
                             @if ($products->count() > 0)
                                 @foreach ($products as $product)
                                 <div class="tf-loop-item tw:flex tw:gap-3 tw:items-center">
-                                    @if ($product->main_image)
+                                    @php
+                                        $item = $product->parent_id ? $product->parent : $product;
+                                        $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+                                        if(!$image && $product->parent_id) {
+                                            $image = $item->cover_images->first();
+                                        }
+                                    @endphp
+                                    @if ($image?->file)
                                     <div class="image">
                                         <a href="{{ route('products.show', ['slug' => $product->slug]) }}">
-                                            <img class="tw:size-10" width="40px" height="40px" src="{{ asset($product->main_image->url) }}" alt="">
+                                            <img class="tw:size-10" width="40px" height="40px" src="{{ asset($image->file->url) }}" alt="">
                                         </a>
                                     </div>
                                     @endif
