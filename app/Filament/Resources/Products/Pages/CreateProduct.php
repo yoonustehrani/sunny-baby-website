@@ -58,7 +58,7 @@ class CreateProduct extends CreateRecord
 
                     $v->variables()->sync($variableIds);
 
-                    $v->title = $v->getVariantTitle();
+                    $v->title = $product->title . ' - ' . $v->getVariantTitle();
                     
                     $v->save();
                 }
