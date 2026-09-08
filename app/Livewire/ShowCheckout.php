@@ -74,15 +74,15 @@ class ShowCheckout extends Component
     
     public function submit()
     {
-        $methodRatelimitKey = 'checkout-submit:' . request()->ip();
-        if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
-            $seconds = RateLimiter::availableIn($methodRatelimitKey);
+        // $methodRatelimitKey = 'checkout-submit:' . request()->ip();
+        // if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
+        //     $seconds = RateLimiter::availableIn($methodRatelimitKey);
 
-            $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
-            return;
-        }
+        //     $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
+        //     return;
+        // }
 
-        RateLimiter::increment($methodRatelimitKey, 60);
+        // RateLimiter::increment($methodRatelimitKey, 60);
 
         $this->form->phone = english_numbers($this->form->phone);
         $this->form->zip = english_numbers($this->form->zip);
