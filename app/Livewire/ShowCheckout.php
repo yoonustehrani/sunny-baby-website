@@ -74,15 +74,15 @@ class ShowCheckout extends Component
     
     public function submit()
     {
-        // $methodRatelimitKey = 'checkout-submit:' . request()->ip();
-        // if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
-        //     $seconds = RateLimiter::availableIn($methodRatelimitKey);
+        $methodRatelimitKey = 'checkout-submit:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
+            $seconds = RateLimiter::availableIn($methodRatelimitKey);
 
-        //     $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
-        //     return;
-        // }
+            $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
+            return;
+        }
 
-        // RateLimiter::increment($methodRatelimitKey, 60);
+        RateLimiter::increment($methodRatelimitKey, 60);
 
         $this->form->phone = english_numbers($this->form->phone);
         $this->form->zip = english_numbers($this->form->zip);
@@ -161,17 +161,17 @@ class ShowCheckout extends Component
 
             $orderService->setOrderNotes($this->form->note);
 
-            $orderRatelimitKey = 'checkout-order-save:' . $user->getKey();
-            if (RateLimiter::tooManyAttempts($orderRatelimitKey, 2)) {
-                $seconds = RateLimiter::availableIn($orderRatelimitKey);
-                $humanReadableTime = now()->addSeconds($seconds)
-                    ->diffForHumans();
+            // $orderRatelimitKey = 'checkout-order-save:' . $user->getKey();
+            // if (RateLimiter::tooManyAttempts($orderRatelimitKey, 2)) {
+            //     $seconds = RateLimiter::availableIn($orderRatelimitKey);
+            //     $humanReadableTime = now()->addSeconds($seconds)
+            //         ->diffForHumans();
 
-                $this->alert(Swal::error("{$humanReadableTime} تلاش کنید.")->title('درخواست بیش از حد ثبت سفارش')->toast());
-                return;
-            }
+            //     $this->alert(Swal::error("{$humanReadableTime} تلاش کنید.")->title('درخواست بیش از حد ثبت سفارش')->toast());
+            //     return;
+            // }
 
-            RateLimiter::increment($orderRatelimitKey, 86400);
+            // RateLimiter::increment($orderRatelimitKey, 86400);
 
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
