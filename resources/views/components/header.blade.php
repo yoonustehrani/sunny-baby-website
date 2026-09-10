@@ -55,4 +55,5 @@
         <livewire:search-among-products :minimal='true'/>
     </div>
     @endunless
+    <p class="tw:bg-red-100 tw:text-red-900 tw:text-center tw:font-bold tw:p-2">این سایت تستی است و هیچ ثبت سفارشی در این سایت صورت نمی‌پذیرد</p>
 </header>
