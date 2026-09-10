@@ -16,7 +16,8 @@ class ShowOrder extends Component
     {
         $user = Auth::user();
         $order = $user->orders()->findOrFail($orderId);
-        $order->load('transactions', 'items.product.parent', 'shipment.address');
+        $order->load('items.product.parent', 'shipment.address');
+        // 'transactions', 
         $this->order = $order;
     }
 

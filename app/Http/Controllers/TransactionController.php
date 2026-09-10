@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
+use App\Facades\Cart;
 use App\Facades\Payment;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -41,6 +42,8 @@ class TransactionController extends Controller
         $order = $transaction->payable;
         if ($validated === true) {
             if (in_array($order->status, [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
+                // clearing cart
+                Cart::clear();
                 try {
                     DB::transaction(function() use($order, $transaction) {
                         $order->increment('total_paid', $transaction->amount);

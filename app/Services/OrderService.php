@@ -240,9 +240,9 @@ class OrderService
             });
 
             DB::commit();
-            if ($this->cart) {
-                $this->cart->clear();
-            }
+            // if ($this->cart) {
+            //     $this->cart->clear();
+            // }
             return $order;
         } catch (\Throwable $th) {
             DB::rollBack();

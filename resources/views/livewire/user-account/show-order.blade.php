@@ -111,7 +111,7 @@
         </div>
     @endforeach
     {{-- Transactions --}}
-    <h4 class="tw:text-xl tw:font-bold tw:mt-12 tw:mb-3">تراکنش های سفارش</h4>
+    {{-- <h4 class="tw:text-xl tw:font-bold tw:mt-12 tw:mb-3">تراکنش های سفارش</h4>
     <div>
         <table class="tw:min-w-full!">
             <thead>
@@ -161,5 +161,5 @@
                 @endforeach
             </tbody>
         </table>
-    </div>
+    </div> --}}
 </div>

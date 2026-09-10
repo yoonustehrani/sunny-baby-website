@@ -183,7 +183,7 @@ class ShowCheckout extends Component
             $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
             
             // Resetting the form
-            $this->form->reset();
+            // $this->form->reset();
 
             $this->dispatch('payment-redirecting');
             try {

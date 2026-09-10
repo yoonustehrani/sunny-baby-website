@@ -249,9 +249,6 @@
                     @endforeach
                 </ul>
             </div>
-            <div class="mb-bottom">
-                <a href="shop-default.html" class="tf-btn fw-5 btn-line">View all collection<i class="icon icon-arrow1-top-left"></i></a>
-            </div>
         </div>       
     </div>
 
