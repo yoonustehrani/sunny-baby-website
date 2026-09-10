@@ -25,7 +25,7 @@ class CardPaymentGateway extends PaymentGateway
 
     public function isActive(): bool
     {
-        return true;
+        return false;
     }
 
     public function getTransactionUrl(): string
