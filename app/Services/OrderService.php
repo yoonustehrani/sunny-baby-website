@@ -25,7 +25,7 @@ class OrderService
     protected Order $order;
     protected array $items = [];
     protected array $newItems = [];
-    protected CartService $cart;
+    protected ?CartService $cart = null;
     /**
      * Create a new class instance.
      */
@@ -240,9 +240,6 @@ class OrderService
             });
 
             DB::commit();
-            // if ($this->cart) {
-            //     $this->cart->clear();
-            // }
             return $order;
         } catch (\Throwable $th) {
             DB::rollBack();
