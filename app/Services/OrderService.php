@@ -285,6 +285,8 @@ class OrderService
     public static function retractMutableOrder(Order $order)
     {
         DB::transaction(function() use($order) {
+            $order = Order::lockForUpdate()->find($order->getKey());
+            
             $unpaidItems = $order->items()->unpaid()->get();
             $products = Product::whereIn('id', $unpaidItems->map(fn($x) => $x->product_id))->lockForUpdate()->get();
 

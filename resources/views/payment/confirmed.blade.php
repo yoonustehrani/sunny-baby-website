@@ -63,9 +63,9 @@
                             @php
                                 $is_affiliate = auth()->user() && auth()->user()->isAffiliate();
                             @endphp
-                            <a href="{{ route($is_affiliate ? 'affiliate.orders.create' : 'pages.shop') }}"
+                            <a href="{{ route('home') }}"
                                 class="tf-btn w-100 btn-outline animate-hover-btn rounded-0 justify-content-center">
-                                <span>برو به فروشگاه</span>
+                                <span>صفحه اصلی</span>
                             </a>
                             <a href="{{ route($is_affiliate ? 'affiliate.orders.index' : 'user-account.orders') }}"
                                 class="tf-btn w-100 btn-fill animate-hover-btn radius-3 justify-content-center">

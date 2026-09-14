@@ -6,6 +6,7 @@ use App\Services\CartService;
 use Illuminate\Support\Facades\Facade;
 
 /**
+ * @method static \Illuminate\Support\Collection getItems()
  * @method static \Illuminate\Support\Collection all()
  * @method static \App\Services\CartService update(int|string $productId, int $quantity)
  * @method static \App\Services\CartService remove(int|string $productId)

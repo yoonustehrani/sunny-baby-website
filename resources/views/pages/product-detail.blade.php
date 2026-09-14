@@ -29,7 +29,7 @@
         </div> --}}
     </div>
     <!-- default -->
-    <section class="tw:px-3 flat-spacing-4 pt_0">
+    <section class="tw:px-3">
         <div class="tf-main-product section-image-zoom">
             <div class="container">
                 <div class="row">
@@ -69,9 +69,7 @@
                         <div class="tf-product-info-wrap position-relative">
                             <div class="tf-zoom-main"></div>
                             <div class="tf-product-info-list other-image-zoom">
-                                <div class="tf-product-info-title">
-                                    <h5 class="tw:text-3xl tw:font-bold">{{ $product->title }}</h5>
-                                </div>
+                                <h1 class="tw:text-lg tw:lg:text-3xl tw:font-bold tw:mb-2">{{ $product->title }}</h1>
                                 {{-- <div class="tf-product-info-badges">
                                     <div class="badges">Best seller</div>
                                     <div class="product-status-content">
@@ -89,7 +87,7 @@
                                 </div>
                                 @else
                                 <div class="tf-product-info-price">
-                                    <p class="price tw:text-xl">{{ $product->price_label }}</p>
+                                    <p class="price tw:text-lg tw:lg:text-xl">{{ $product->price_label }}</p>
                                 </div>
                                 @endif
                                 {{-- <div class="tf-product-info-liveview">
@@ -179,15 +177,26 @@
     <!-- /default -->
     <section class="flat-spacing-17 pt_0">
         <div class="container">
-            <div class="row">
+            <div class="row tw:grid tw:grid-cols-1 tw:gap-3">
+                <div class="col-12">
+                    <div class="widget-tabs style-has-border tw:bg-white">
+                        <ul class="widget-menu-tab">
+                            <li class="item-title active">
+                                <span class="inner">توضیحات محصول</span>
+                            </li>
+                        </ul>
+                        <div class="widget-content-tab">
+                            <div class="widget-content-inner active">
+                                {!! $product->description !!}
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
                             <li class="item-title active">
                                 <span class="inner">ویژگی های محصول</span>
-                            </li>
-                            <li class="item-title">
-                                <span class="inner">@lang('Description')</span>
                             </li>
                             {{-- <li class="item-title">
                                 <span class="inner">Shipping</span>
@@ -219,13 +228,10 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="widget-content-inner">
-                                {!! $product->description !!}
-                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-12 tw:mt-6">
+                <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
                             <li class="item-title active">
@@ -248,7 +254,7 @@
         </div>
     </section>
     <div>
-    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='همچنین ممکن است دوست داشته باشید' lazy/>
-    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط' lazy/>
+    <livewire:sections.featured-products wire:key='livewire-featured-products' :$product title='محصولات مرتبط' lazy/>
+    <livewire:sections.related-products wire:key='livewire-featured-products' :$product title='محصولات مشابه' lazy/>
     <livewire:sections.product-reviews wire:key='livewire-product-reviews' :$product lazy/>
 </x-layouts.main>

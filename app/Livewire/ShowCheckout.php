@@ -72,8 +72,66 @@ class ShowCheckout extends Component
         return $user->orders()->suspended()->mutable()->get();
     }
     
+    #[On('retract-order')]
+    public function retractOrder(string|int $orderId)
+    {
+        try {
+            $order = Order::findOrFail($orderId);
+            if ($order->status !== OrderStatus::PENDING) return;
+            $method = is_null($order->mutable_until) ? 'cancelOrder' : 'retractMutableOrder';
+            OrderService::{$method}($order);
+
+            $alert = $method == 'cancelOrder'
+                ? sprintf('سفارش شماره %s با موفقیت لغو شد.', $order->tracking_code)
+                : sprintf('محصولات تسویه نشده در سفارش شماره %s با موفقیت از سفارش حذف شدند.', $order->tracking_code);
+
+            $this->alert(Swal::success($alert));
+        } catch (\Throwable $th) {
+            $this->alert(Swal::error('خطایی رخ داد'));
+        }
+    }
+
+    protected function alertQuestionCancellingOrder(Order $prevOrder)
+    {
+        $this->alert(
+            Swal::question(
+                sprintf("شما یک سفارش در انتظار پرداخت به شماره %s دارید. با ادامه پرداخت این فاکتور، سفارش تکمیل نشده قبلی به صورت خودکار حذف میگردد. آیا مطمعن هستید؟", $prevOrder->tracking_code)
+            )
+            ->mergeParams([
+                'confirmButtonText' => 'بله',
+                'cancelButtonText' => 'خیر',
+                'buttonsStyling' => false,
+                'customClass' => [
+                    'confirmButton' => "btn btn-success tw:mx-1",
+                    'cancelButton' =>  "btn btn-danger tw:mx-1"
+                ],
+                'livewire' => [
+                    'confirmed' => ['retract-order', ['orderId' => $prevOrder->getKey()]],
+                    // 'cancelled' => ''
+                ]
+            ])
+        );
+    }
+
     public function submit()
     {
+        // $this->alert(
+        //     Swal::question('سفارش شما با شناسه ۱۲۳۴۵ محصولاتی دارد که در وضعیت در انتظار پرداخت هستند. برای ادامه می‌توانید آن ها را تسویه کنید و یا از سفارش خود حذف کنید.')
+        //         ->mergeParams([
+        //            'confirmButtonText' => 'پرداخت می‌کنم',
+        //            'cancelButtonText' => 'لغو شود',
+        //            'buttonsStyling' => false,
+        //            'customClass' => [
+        //                 'confirmButton' => "btn btn-success tw:mx-1",
+        //                 'cancelButton' =>  "btn btn-danger tw:mx-1"
+        //             ],
+        //             'livewire' => [
+        //                 'confirmed' => route('orders.pay', ['order' => 5]),
+        //                 'cancelled' => ['retract-order', ['orderId' => 5]]
+        //             ]
+        //         ])
+        //     );
+        // return;
         $methodRatelimitKey = 'checkout-submit:' . request()->ip();
         if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
             $seconds = RateLimiter::availableIn($methodRatelimitKey);
@@ -98,38 +156,66 @@ class ShowCheckout extends Component
             ['name' => $this->form->fullname]
         );
 
-        if ($prevOrders = $user->orders()->whereIn('status', [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])->get()) {
+        $prevSamePendingOrderId = null;
+
+        if ($prevOrders = $user->orders()->where('status', OrderStatus::PENDING)->get()) {
             if ($prevOrders->count() > 3) {
                 $this->alert(
-                    Swal::error('لطفا پس از تعیین تکلیف سفارش قبلی اقدام به ثبت سفارش جدید کنید.' . "<br>" . 'کد پیگیری سفارش قبلی:‌ ' . $prevOrder->tracking_code)
-                        ->title('شما از قبل یک سفارش در انتظار پرداخت دارید.')
+                    Swal::error('لطفا پس از تعیین تکلیف سفارش های تسویه نشده قبلی اقدام به ثبت سفارش جدید کنید.')
+                        ->title('شما از قبل چند سفارش در انتظار پرداخت دارید.')
                         ->html()
                         ->noTimer()
                 );
                 return;
             }
+            // Checking previous unpaid orders
+            foreach ($prevOrders as $prevOrder) {
+                $prevCart = $prevOrder->items()->unpaid()->pluck('quantity', 'product_id')->toArray();
+                $newCart = Cart::getItems()->toArray();
+                ksort($prevCart);
+                ksort($newCart);
+                // if unpaid items of the prevOrder are the very current cart
+                if ($prevCart == $newCart) {
+                    // if prevOrder is mutable and is not form->mutable_order_id
+                    if (!is_null($prevOrder->mutable_until) && $prevOrder->getKey() != $this->form->mutable_order_id) {
+                        continue;
+                    }
+                    // break out of foreach to pay the pending order that is the same as current cart
+                    $prevSamePendingOrderId = $prevOrder->getKey();
+                    break;
+                } else {
+                    $this->alertQuestionCancellingOrder($prevOrder);
+                    return;
+                }
+            }
         }
 
         // Registering Order
         try {
-            $cart = CartService::getInstance();
-            $order = isset($this->form->mutable_order_id) && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER
-                ? Order::findOrFail($this->form->mutable_order_id)
-                : null;
+            if ($prevSamePendingOrderId) {
+                $order = Order::findOrFail($prevSamePendingOrderId);
+                if ($order->status !== OrderStatus::PENDING) {
+                    $this->alert(Swal::error('دوباره تلاش کنید.')->title('خطایی رخ داد'));
+                    return;
+                }
+                $orderService = OrderService::fromRawItems([], $order);
+            } else {
+                $order = isset($this->form->mutable_order_id) && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER
+                    ? Order::findOrFail($this->form->mutable_order_id)
+                    : null;
 
-            $orderService = OrderService::fromCart($cart, $order);
-            $orderService->checkQuantity();
-
-
-            switch ($this->form->checkout_type) {
-                case CheckoutType::MUTABLE_ORDER:
-                    $orderService->makeOrderMutable();
-                    break;
-                case CheckoutType::ADD_TO_PREVIOUS_ORDER:
-                    if ($this->form->finalize) {
-                        $order->mutable_until = now();
-                    }
-                    break;
+                $orderService = OrderService::fromCart(CartService::getInstance(), $order);
+                $orderService->checkQuantity();
+                switch ($this->form->checkout_type) {
+                    case CheckoutType::MUTABLE_ORDER:
+                        $orderService->makeOrderMutable();
+                        break;
+                    case CheckoutType::ADD_TO_PREVIOUS_ORDER:
+                        if ($this->form->finalize) {
+                            $order->mutable_until = now();
+                        }
+                        break;
+                }
             }
             
 
@@ -161,18 +247,6 @@ class ShowCheckout extends Component
 
             $orderService->setOrderNotes($this->form->note);
 
-            // $orderRatelimitKey = 'checkout-order-save:' . $user->getKey();
-            // if (RateLimiter::tooManyAttempts($orderRatelimitKey, 2)) {
-            //     $seconds = RateLimiter::availableIn($orderRatelimitKey);
-            //     $humanReadableTime = now()->addSeconds($seconds)
-            //         ->diffForHumans();
-
-            //     $this->alert(Swal::error("{$humanReadableTime} تلاش کنید.")->title('درخواست بیش از حد ثبت سفارش')->toast());
-            //     return;
-            // }
-
-            // RateLimiter::increment($orderRatelimitKey, 86400);
-
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
                 user: $user,
@@ -181,9 +255,6 @@ class ShowCheckout extends Component
             );
 
             $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
-            
-            // Resetting the form
-            // $this->form->reset();
 
             $this->dispatch('payment-redirecting');
             try {

@@ -59,7 +59,8 @@ class CheckoutForm extends Form
     {
         $basic = [
             'checkout_type' => ['required', Rule::enum(CheckoutType::class)],
-            'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)]
+            'mutable_order_id' => [Rule::requiredIf(fn() => $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER)],
+            'payment_gateway' => 'required'
         ];
         if (! $this->isAddressRequired()) {
             return $basic;
@@ -87,7 +88,6 @@ class CheckoutForm extends Form
                             break;
                     }
                 })],
-                'payment_gateway' => 'required'
             ]
         );
     }

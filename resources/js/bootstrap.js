@@ -511,16 +511,18 @@ window.Swal = Swal;
       var headerOffset = $header.offset().top;
 
       $(window).on('scroll', function () {
+        let wrapper = document.getElementById('wrapper');
         var scrollTop = $(this).scrollTop();
-
         // If the header is scrolled out of view
-        if (scrollTop > headerOffset) {
+        if (scrollTop > (headerOffset + 20)) {
           if (!$header.hasClass('tw:fixed')) {
             $header.addClass('tw:fixed');
+            wrapper.style.paddingTop = $header.height() + 'px';
             // $('.the_search').addClass('tw:hidden');
           }
         } else {
           $header.removeClass('tw:fixed');
+          wrapper.style.paddingTop = '0px';
           // $('.the_search').removeClass('tw:hidden');
         }
       });
@@ -531,10 +533,11 @@ window.Swal = Swal;
   -------------------------------------------------------------------------*/
   var headerChangeBg = function () {
     $(window).on("scroll", function () {
+      let header = $("header");
       if ($(window).scrollTop() > 100) {
-        $("header").addClass("header-bg");
+        header.addClass("header-bg");
       } else {
-        $("header").removeClass("header-bg");
+        header.removeClass("header-bg");
       }
     });
   }
@@ -783,12 +786,39 @@ window.Swal = Swal;
   });
 })(jQuery);
 
+function applyLivewireAction(action)
+{
+  if (typeof action == 'string' && action.startsWith('http')) {
+    window.location.href = action;
+  } else {
+    let event = action;
+    let params = {};
+    if (Array.isArray(action)) {
+      event = action[0];
+      params = action[1] ?? {};
+    }
+    Livewire.dispatch(event, params)
+  }
+}
+
 document.addEventListener('livewire:initialized', () => {
   Livewire.on('alert', (params) => {
     Swal.fire({
       confirmButtonText: "فهمیدم",
       cancelButtonText: "لغو",  
       ...params
+    }).then(function(result) {
+      if (result.isConfirmed) {
+        if (params.livewire?.confirmed) {
+          let confirmed = params.livewire.confirmed;
+          applyLivewireAction(confirmed)
+        }
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        if (params.livewire?.cancelled) {
+          let cancelled = params.livewire.cancelled;
+          applyLivewireAction(cancelled)
+        }
+      }
     });
   })
 })

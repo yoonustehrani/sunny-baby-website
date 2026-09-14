@@ -10,6 +10,7 @@ use App\SweetAlert;
  * @method static SweetAlert error(string $text)
  * @method static SweetAlert info(string $text)
  * @method static SweetAlert warning(string $text)
+ * @method static SweetAlert question(string $text)
  */
 class Swal extends Facade
 {

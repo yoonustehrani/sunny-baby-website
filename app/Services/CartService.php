@@ -36,6 +36,11 @@ class CartService
         );
     }
 
+    public function getItems(): Collection
+    {
+        return $this->items;
+    }
+
     public function all()
     {
         if ($this->items->isEmpty()) {

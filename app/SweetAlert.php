@@ -42,6 +42,20 @@ class SweetAlert
         return $this->text($text)->icon('success');
     }
 
+    public function question(string $text)
+    {
+        $this->text($text)->icon('question');
+        $this->noTimer();
+        $this->params['showCancelButton'] = true;
+        return $this;
+    }
+
+    public function mergeParams(array $params)
+    {
+        $this->params = array_merge($params, $this->params);
+        return $this;
+    }
+
     public function info(string $text)
     {
         return $this->text($text)->icon('info');
