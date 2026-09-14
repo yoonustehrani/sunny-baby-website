@@ -250,6 +250,9 @@ class OrderService
     public static function cancelOrder(Order $order)
     {
         DB::transaction(function() use($order) {
+            if ($order->status !== OrderStatus::CANCELLED) {
+                $order->updateQuietly(['status' => OrderStatus::CANCELLED]);
+            }
             $items = $order->items()->unpaid()->get();
             $products = Product::whereIn('id', $items->map(fn($x) => $x->product_id))->lockForUpdate()->get();
             activity_log_causer_block($order, function() use($products, $items) {

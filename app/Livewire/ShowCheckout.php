@@ -87,6 +87,7 @@ class ShowCheckout extends Component
 
             $this->alert(Swal::success($alert));
         } catch (\Throwable $th) {
+            throw $th;
             $this->alert(Swal::error('خطایی رخ داد'));
         }
     }
