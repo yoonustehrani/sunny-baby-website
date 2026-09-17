@@ -11,9 +11,13 @@
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <div class="tw:grid tw:grid-cols-1 tw:gap-8 tw:mb-6">
+                        <div class="tw:flex tw:items-center tw:justify-between tw:text-2xl">
+                            <p>پرداخت برای <a class="tw:text-amber-600 tw:underline-offset-8 tw:underline" href="{{ route('user-account.orders.show', ['orderId' => $order->getKey()]) }}">سفارش {{ $order->tracking_code }}</a></p>
+                            <p>مبلغ: {{ format_price($order->total - $order->total_paid) }}</p>
+                        </div>
                         <p class="tw:text-center tw:text-lg tw:font-bold">شیوه پرداخت را انتخاب کنید:</p>
                         @foreach ($gateways as $key => $gateway)
-                            <a href="{{ route('orders.pay', ['order' => $order, 'gateway' => array_last(explode('\\', $key))]) }}" class="tw:flex tw:items-center tw:justify-between tw:border tw:p-2 tw:rounded-md tw:border-black/20">
+                            <a href="{{ route('orders.pay', ['order' => $order->getKey(), 'gateway' => array_last(explode('\\', $key))]) }}" class="tw:flex tw:items-center tw:justify-between tw:border tw:p-2 tw:rounded-md tw:border-black/20">
                                 <div class="tw:flex tw:flex-col tw:gap-2">
                                     <div class="tw:flex tw:gap-2 tw:items-center">
                                         <p class="tw:text-lg tw:font-bold">
