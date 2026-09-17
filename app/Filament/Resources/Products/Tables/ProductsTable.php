@@ -44,11 +44,7 @@ class ProductsTable
                 ImageColumn::make('image')
                     ->label('')
                     ->getStateUsing(function(Product $record) {
-                        $image = $record->cover_images->count() > 0 ? $record->cover_images->first() : $record->cover_image;
-                        if(!$image && $record->parent_id) {
-                            $image = $record->parent->cover_images->first();
-                        }
-                        return $image?->file->thumbnail_url;
+                        return getProductCoverImage($record)?->thumbnail_url;
                     })->toggleable(),
                 TextColumn::make('title')
                     ->translateLabel()

@@ -70,14 +70,19 @@
                         {{-- <th class="fw-6"></th> --}}
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="tw:border-none">
                     @foreach ($items as $item)
-                        <tr class="tw:grid tw:md:table-row tw:grid-cols-2 tw:border tw:border-gray-200 tw:p-2 tw:rounded-md">
-                            <th class="tw:p-2 tw:order-1">
-                                <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Row'):</span>
-                                {{ $loop->index + 1 }}
+                        <tr class="tw:grid tw:md:table-row tw:grid-cols-2 tw:border tw:border-gray-200 tw:p-2 tw:rounded-md tw:mb-2">
+                            <th class="tw:p-2 tw:col-span-full tw:order-1 tw:flex tw:items-center tw:flex-row tw:md:flex-row-reverse tw:justify-between">
+                                <p><span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Row'):</span> {{ $loop->index + 1 }}</p>
+                                @php
+                                    $image = getProductCoverImage($item->product);
+                                @endphp
+                                @if ($image)
+                                    <img class="tw:size-12" src="{{ $image->url }}" alt="تصویر">
+                                @endif
                             </th>
-                            <td class="tw:col-span-full tw:p-2 tw:order-3">
+                            <td class="tw:col-span-full tw:p-2 tw:order-2">
                                 <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Title'):</span>
                                 <a class="link" href="{{ route('products.show', ['slug' => $item->product->slug ?: $item->product->parent->slug ]) }}">
                                     {{ $item->product->title }}
@@ -92,7 +97,7 @@
                                 <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Unit discount'):</span>
                                 {{ format_price($item->unit_discount) }}
                             </td>
-                            <td class="tw:p-2 tw:order-2">
+                            <td class="tw:p-2 tw:order-3">
                                 <span class="tw:font-bold tw:ml-2 tw:md:hidden">@lang('Quantity'):</span>
                                 {{ $item->quantity }}
                             </td>
@@ -106,6 +111,19 @@
                             </td>
                         </tr>
                     @endforeach
+                </tbody>
+                <tbody>
+                    @if ($order->isPayable() && $order->remained_total)
+                        <tr>
+                            <td colspan="7">
+                                <div class="tw:flex tw:md:grid tw:grid-cols-2 tw:gap-2">
+                                    <a href="{{ route('orders.pay', ['order' => $order->getKey()]) }}" class="tw:bg-black tw:grow tw:border tw:text-white tw:text-center tw:align-middle tw:p-3 tw:rounded-md">پرداخت {{ format_price($order->remained_total) }}</a>
+                                    <button x-on:click='confirmed($wire.cancel)' type="button" class="tw:border tw:text-center tw:align-middle tw:p-3 tw:rounded-md">لغو</button>
+                                    {{-- <a href="#" class="tf-btn btn-outline tw:text-center">لغو</a> --}}
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
         </div>

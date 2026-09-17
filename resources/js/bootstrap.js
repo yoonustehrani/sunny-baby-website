@@ -822,3 +822,16 @@ document.addEventListener('livewire:initialized', () => {
     });
   })
 })
+
+window.confirmed = callback => {
+  Swal.fire({
+    title: 'آیا مطمئن هستید؟',
+    confirmButtonText: 'بله',
+    cancelButtonText: 'خیر',
+    showCancelButton: true,
+  }).then(result => {
+    if (result.isConfirmed) {
+      callback()
+    }
+  })
+}

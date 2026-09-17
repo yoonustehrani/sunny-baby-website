@@ -90,6 +90,16 @@ class Order extends Model implements HasAttributeKeyLabels
         return !is_null($this->mutable_until) && $this->mutable_until->gt(now());
     }
 
+    public function getRemainedTotalAttribute()
+    {
+        return $this->total - $this->total_paid;
+    }
+
+    public function isPayable()
+    {
+        return $this->status === OrderStatus::PENDING;
+    }
+
     #[Scope]
     protected function mutable(Builder $builder)
     {

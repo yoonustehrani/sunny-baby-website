@@ -3,6 +3,8 @@
 use App\Enums\ComparingOperatorType;
 use App\Facades\Shipping;
 use App\Models\Address;
+use App\Models\File;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
@@ -324,5 +326,16 @@ if (! function_exists('generate_barcode')) {
             h: 26,
             showCode: false
         );
+    }
+}
+
+if (! function_exists('getProductCoverImage')) {
+    function getProductCoverImage(Product $product): ?File
+    {
+        $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
+        if(!$image && $product->parent_id) {
+            $image = $product->parent->cover_images->first();
+        }
+        return $image?->file;
     }
 }
