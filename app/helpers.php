@@ -28,7 +28,10 @@ if (! function_exists('farsi_numbers')) {
 }
 
 if (! function_exists('english_numbers')) {
-    function english_numbers(int|string $number) {
+    function english_numbers(int|string|null $number) {
+        if (! $number) {
+            return null;
+        }
         $englishNumbers = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         $persianNumbers = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹');
         

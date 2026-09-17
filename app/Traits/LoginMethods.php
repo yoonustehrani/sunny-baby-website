@@ -26,15 +26,27 @@ trait LoginMethods
     #[Session]
     public bool $final = false;
 
+    protected function getItemInEnglishNumbers(string $key): string|null
+    {
+        return english_numbers($this->{$key}) ?: null;
+    }
+
+    public function prev()
+    {
+        $this->final = false;
+    }
+
     public function submit()
     {
+        $phone_number = $this->getItemInEnglishNumbers('phone_number');
+        $code = $this->getItemInEnglishNumbers('code');
         if (! $this->final && ! $this->code && $this->validateOnly('phone_number')) {
             $this->final = true;
             $authCodeModel = $this->getFreshAuthCode();
             return;
         }
         $this->validate();
-        $authCodeModel = AuthCode::wherePhoneNumber($this->phone_number)->first();
+        $authCodeModel = AuthCode::wherePhoneNumber($phone_number)->first();
         if (! $authCodeModel) {
             $this->final = false;
             return;
@@ -45,13 +57,11 @@ trait LoginMethods
             $this->addError('code', __('OTP code is expired. Ask for a new one and try again.'));
             return;
         }
-        if ($authCodeModel->code != $this->code) {
+        if ($authCodeModel->code != $code) {
             $this->addError('code', __('Invalid code'));
             return;
         }
-        $user = User::firstOrCreate(
-            ['phone_number' => $this->phone_number]
-        );
+        $user = User::firstOrCreate(compact('phone_number'));
         $this->reset();
         Auth::login($user);
         FacadesSession::regenerate();
@@ -64,17 +74,18 @@ trait LoginMethods
 
     protected function getFreshAuthCode(): AuthCode
     {
+        $phone_number = $this->getItemInEnglishNumbers('phone_number');
         $code = generate_otp_code();
-        SMS::sendOTP($this->phone_number, $code);
+        SMS::sendOTP($phone_number, $code);
         return AuthCode::query()->updateOrCreate(
-            ['phone_number' => $this->phone_number],
+            compact('phone_number'),
             ['code' => $code, 'expires_at' => now()->addMinutes(5)]
         );
     }
 
     public function resendCode()
     {
-        $throttleKey = 'resendCode:' . $this->phone_number;
+        $throttleKey = 'resendCode:' . $this->getItemInEnglishNumbers('phone_number');
         if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
             $secondsLeft = RateLimiter::availableIn($throttleKey);
             $humanReadableTime = now()->addSeconds($secondsLeft)
@@ -86,7 +97,7 @@ trait LoginMethods
 
         RateLimiter::hit($throttleKey, 60);
 
-        $otpKey = 'resend-otp:' . $this->phone_number;
+        $otpKey = 'resend-otp:' . $this->getItemInEnglishNumbers('phone_number');
         if (RateLimiter::tooManyAttempts($otpKey, 4)) {
             $secondsLeft = RateLimiter::availableIn($otpKey);
             $humanReadableTime = now()->addSeconds($secondsLeft)
