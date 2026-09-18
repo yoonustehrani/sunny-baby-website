@@ -8,6 +8,7 @@ use App\Models\FeatureVariable;
 use App\Models\Product;
 use App\Models\ProductFeature;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,7 @@ class EditProduct extends EditRecord
     {
         return [
             DeleteAction::make(),
+            ViewAction::make()
         ];
     }
 
