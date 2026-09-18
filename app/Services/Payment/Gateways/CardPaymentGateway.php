@@ -3,6 +3,7 @@
 namespace App\Services\Payment\Gateways;
 
 use App\Livewire\CardPaymentForm;
+use App\Models\Setting;
 use App\Services\Payment\PaymentGateway;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
@@ -23,9 +24,14 @@ class CardPaymentGateway extends PaymentGateway
         });
     }
 
+    protected function getConfig(): ?array
+    {
+        return Setting::getConfig('card_payment_gateway');
+    }
+
     public function isActive(): bool
     {
-        return false;
+        return $this->getConfig()['enabled'] ?? false;
     }
 
     public function getTransactionUrl(): string

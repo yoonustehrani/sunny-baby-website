@@ -3,6 +3,7 @@
 namespace App\Services\Payment\Gateways;
 
 use App\Enums\TransactionStatus;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Payment\PaymentGateway;
@@ -38,9 +39,14 @@ class ZarinpalGateway extends PaymentGateway
         return new ZarinPal($options);
     }
 
+    protected function getConfig(): ?array
+    {
+        return Setting::getConfig('zarinpal_payment_gateway');
+    }
+
     public function isActive(): bool
     {
-        return true;
+        return $this->getConfig()['enabled'] ?? false;
     }
 
     public function getTransactionUrl(): string

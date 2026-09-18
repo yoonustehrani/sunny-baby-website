@@ -85,6 +85,8 @@ class Settings extends Page implements HasForms
                             ->schema([
                                 Section::make('کارت به کارت')
                                     ->schema([
+                                        Toggle::make('card_payment_gateway.enabled')
+                                            ->label('فعال'),
                                         Repeater::make('card_payment_gateway.cards')
                                             ->label('کارت های بانکی')
                                             ->columns(2)
@@ -97,6 +99,15 @@ class Settings extends Page implements HasForms
                                                     ->label('نام صاحب کارت')
                                                     ->required(),
                                             ]),
+                                        static::saveButton(),
+                                    ]),
+                                Section::make('زرین پال')
+                                    ->schema([
+                                        Toggle::make('zarinpal_payment_gateway.enabled')
+                                            ->label('فعال'),
+                                        // Toggle::make('zarinpal_payment_gateway.sandbox')
+                                        //     ->label('درگاه تستی')
+                                        //     ->default(true),
                                         static::saveButton(),
                                     ])
                             ]),
