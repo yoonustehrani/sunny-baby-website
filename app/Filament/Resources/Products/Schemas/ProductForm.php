@@ -49,6 +49,15 @@ class ProductForm
 
         return Grid::make(1)->schema([
             Section::make()->schema([
+                Select::make('parent_id')
+                    ->relationship('parent', 'title')
+                    ->hidden(fn() => $productType !== ProductType::VARIANT)
+                    ->label('محصول والد')
+                    ->preload()
+                    ->optionsLimit(3)
+                    ->searchable()
+                    ->required()
+                    ->reactive(),
                 TextInput::make('title')
                     ->translateLabel()
                     ->required(fn(Get $get) => $get('type') !== ProductType::VARIANT),

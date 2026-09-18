@@ -34,11 +34,13 @@ class OrdersTable
             ->columns([
                 TextColumn::make('row')
                     ->rowIndex()
-                    ->translateLabel(),
+                    ->translateLabel()
+                    ->toggleable(),
                     // ->getStateUsing(fn ($record, $rowLoop) => $rowLoop->iteration),
                 TextColumn::make('tracking_code')
                     ->label('شناسه پیگیری')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('user.phone_number')
                     ->searchable()
                     ->label('Customer')
@@ -48,15 +50,18 @@ class OrdersTable
                         $record->user
                     ))
                     ->color('info')
-                    ->openUrlInNewTab(),
+                    ->openUrlInNewTab()
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->translateLabel()
                     ->badge()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('type')
                     ->label('توسط')
                     ->translateLabel()
-                    ->badge(),
+                    ->badge()
+                    ->toggleable(),
                 // CheckboxColumn::make('mutable_until')
                 //     ->label('سبد خرید')
                 //     ->disabled()
@@ -72,17 +77,17 @@ class OrdersTable
                 //     ->getStateUsing(fn(Model $record) => format_price($record->total_discount))
                 //     ->sortable()
                 //     ->toggleable(isToggledHiddenByDefault: true),
-                // TextColumn::make('total')
-                //     ->translateLabel()
-                //     ->getStateUsing(fn(Model $record) => format_price($record->total))
-                //     ->sortable()
-                //     ->toggleable(isToggledHiddenByDefault: true),
-                // TextColumn::make('total_paid')
-                //     ->label('Total Paid')
-                //     ->translateLabel()
-                //     ->getStateUsing(fn(Model $record) => format_price($record->total_paid))
-                //     ->sortable()
-                //     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('total')
+                    ->translateLabel()
+                    ->formatStateUsing(fn($state) => format_price($state))
+                    ->sortable()
+                    ->toggleable(),
+                TextColumn::make('total_paid')
+                    ->label('Total Paid')
+                    ->translateLabel()
+                    ->formatStateUsing(fn($state) => format_price($state))
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 // TextColumn::make('deleted_at')
                 //     ->dateTime()
                 //     ->sortable()
@@ -90,7 +95,8 @@ class OrdersTable
                 TextColumn::make('created_at')
                     ->jalaliDateTime()
                     ->sortable()
-                    ->translateLabel(),
+                    ->translateLabel()
+                    ->toggleable(),
                     // ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->jalaliDateTime()
