@@ -217,7 +217,13 @@ class CreateProductWizardForm
                                     titleAttribute: 'name',
                                     // modifyQueryUsing: fn (Builder $query) => $query->with('parent.parent'),
                                 )
-                                ->multiple() // Required to select multiple categories
+                                ->options(function() {
+                                    $categories = Category::all();
+                                    return flattenCategoryTree(buildCategoryTree($categories));
+                                })
+                                ->multiple()
+                                ->searchable()
+                                ->translateLabel()
                                 ->live()     // Listens for updates live
                                 ->afterStateUpdated(function (?array $state, Set $set) {
                                     if (empty($state)) {
@@ -237,8 +243,6 @@ class CreateProductWizardForm
                                     $set('categories', $allCategoryIds->unique()->values()->toArray());
                                 })
                                 ->label('دسته بندی ها')
-                                ->searchable()
-                                ->preload()
                                 ->required()
                                 ->createOptionForm([
                                     TextInput::make('name')

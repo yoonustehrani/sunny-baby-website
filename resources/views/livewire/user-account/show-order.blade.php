@@ -119,7 +119,6 @@
                                 <div class="tw:flex tw:md:grid tw:grid-cols-2 tw:gap-2">
                                     <a href="{{ route('orders.pay', ['order' => $order->getKey()]) }}" class="tw:bg-black tw:grow tw:border tw:text-white tw:text-center tw:align-middle tw:p-3 tw:rounded-md">پرداخت {{ format_price($order->remained_total) }}</a>
                                     <button x-on:click='confirmed($wire.cancel)' type="button" class="tw:border tw:text-center tw:align-middle tw:p-3 tw:rounded-md">لغو</button>
-                                    {{-- <a href="#" class="tf-btn btn-outline tw:text-center">لغو</a> --}}
                                 </div>
                             </td>
                         </tr>
