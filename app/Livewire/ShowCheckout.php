@@ -2,31 +2,18 @@
 
 namespace App\Livewire;
 
-use App\Enums\CheckoutType;
-use App\Enums\OrderStatus;
+use App\Enums\{CheckoutType, OrderStatus};
 use App\Exceptions\ProductStockUnavailable;
-use App\Facades\Cart;
-use App\Facades\DiscountControl;
-use App\Facades\Payment;
-use App\Facades\Shipping;
-use App\Facades\Swal;
+use App\Facades\{Cart, DiscountControl, Payment, Shipping, Swal};
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
-use App\Models\Discount;
-use App\Models\Order;
-use App\Models\Shipment;
-use App\Models\User;
-use App\Services\CartService;
-use App\Services\OrderService;
+use App\Models\{Discount, Order, Shipment, User};
+use App\Services\{CartService, OrderService};
 use App\Services\Shipping\Carrier;
-use App\Traits\CheckoutFormControllers;
-use App\Traits\LivewireAlerts;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Traits\{CheckoutFormControllers, LivewireAlerts};
+use Illuminate\Database\Eloquent\{Collection, ModelNotFoundException};
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\{Auth, Log, RateLimiter};
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -309,17 +296,7 @@ class ShowCheckout extends Component
         }
     }
 
-    public function getOrderTotalWeight(): int
-    {
-        $weight = Cart::getTotalWeight();
-        if ($this->form->mutable_order_id && $this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-            $previous_order = Order::find($this->form->mutable_order_id);
-            $weight += $previous_order->total_weight;
-        }
-        return $weight;
-    }
-
-    public function getCheckoutData(): array
+    protected function getCheckoutData(): array
     {
         $data = [
             'cart_total' => Cart::sums()['total'],
@@ -330,10 +307,7 @@ class ShowCheckout extends Component
 
         if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
             if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
-                $data['shipping_total'] = $this->getCurrentCarrier()->calculate();
-                // get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())
-                //     ->setFreeShipping($this->freeShipping())
-                //     ->calculate();
+                $data['shipping_total'] = $this->form->getCurrentCarrier()->calculate();
             }
         }
         
@@ -357,11 +331,6 @@ class ShowCheckout extends Component
         return $data;
     }
 
-    protected function freeShipping()
-    {
-        return $this->form->discounts->first(fn(Discount $discount) => $discount->hasFreeShipping()) ? true : false;
-    }
-
     public function render()
     {
         if (Cart::count() == 0) {
@@ -379,42 +348,15 @@ class ShowCheckout extends Component
             $data['suspended_orders'] = $this->getUserSuspendedOrders();
         }
         
-        return view('livewire.show-checkout', $data)
-            ->with('address_required', $this->form->isAddressRequired())
-            ->with('total_weight', $this->getOrderTotalWeight())
-            ->with('active_carriers', $this->getActiveCarriers())
-            ->with('payment_gateways', get_payment_gateways())
-            ->with('current_carrier', $this->getCurrentCarrier())
-            ->title(__('Check out'));
-    }
-
-    protected function getCarrier(string $class): Carrier
-    {
-        return get_carrier($class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())
-            ->setFreeShipping($this->freeShipping());
-    }
-
-    protected function getCurrentCarrier(): ?Carrier
-    {
-        if ($this->form->carrier_class) {
-            return $this->getCarrier($this->form->carrier_class);
-        }
-        return null;
-    }
-
-    protected function getActiveCarriers(): ?SupportCollection
-    {
-        if ($this->form->getAddressForShipment()
-            && (
-                $this->form->checkout_type == \App\Enums\CheckoutType::DEFAULT  
-                || ($this->form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER && $this->form->finalize)
-            )
-        ) {
-            return collect(Shipping::carriers())
-                ->map(fn($x) => $this->getCarrier($x))
-                ->filter(fn($x) => $x->isActive())
-                ->keyBy(fn($x) => $x::class);
-        }
-        return null;
+        return view(
+            'livewire.show-checkout',
+            array_merge($data, [
+                'active_carriers' => $this->form->getActiveCarriers(),
+                'address_required' => $this->form->isAddressRequired(),
+                'current_carrier' => $this->form->getCurrentCarrier(),
+                'total_weight' => $this->form->getOrderTotalWeight(),
+                'payment_gateways' => get_payment_gateways()
+            ])
+        )->title(__('Check out'));
     }
 }
