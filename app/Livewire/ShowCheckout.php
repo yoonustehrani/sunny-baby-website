@@ -18,10 +18,12 @@ use App\Models\Shipment;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\OrderService;
+use App\Services\Shipping\Carrier;
 use App\Traits\CheckoutFormControllers;
 use App\Traits\LivewireAlerts;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -146,23 +148,6 @@ class ShowCheckout extends Component
 
     public function submit()
     {
-        // $this->alert(
-        //     Swal::question('سفارش شما با شناسه ۱۲۳۴۵ محصولاتی دارد که در وضعیت در انتظار پرداخت هستند. برای ادامه می‌توانید آن ها را تسویه کنید و یا از سفارش خود حذف کنید.')
-        //         ->mergeParams([
-        //            'confirmButtonText' => 'پرداخت می‌کنم',
-        //            'cancelButtonText' => 'لغو شود',
-        //            'buttonsStyling' => false,
-        //            'customClass' => [
-        //                 'confirmButton' => "btn btn-success tw:mx-1",
-        //                 'cancelButton' =>  "btn btn-danger tw:mx-1"
-        //             ],
-        //             'livewire' => [
-        //                 'confirmed' => route('orders.pay', ['order' => 5]),
-        //                 'cancelled' => ['retract-order', ['orderId' => 5]]
-        //             ]
-        //         ])
-        //     );
-        // return;
         $methodRatelimitKey = 'checkout-submit:' . request()->ip();
         if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
             $seconds = RateLimiter::availableIn($methodRatelimitKey);
@@ -276,6 +261,12 @@ class ShowCheckout extends Component
                 ]);
             }
 
+            if ($shipment) {
+                $shipment->fill([
+                    'is_free' => $this->freeShipping()
+                ]);
+            }
+
             $orderService->setOrderNotes($this->form->note);
 
             // Saving the order (+ items and shipment)
@@ -339,7 +330,10 @@ class ShowCheckout extends Component
 
         if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
             if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
-                $data['shipping_total'] = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate();
+                $data['shipping_total'] = $this->getCurrentCarrier()->calculate();
+                // get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())
+                //     ->setFreeShipping($this->freeShipping())
+                //     ->calculate();
             }
         }
         
@@ -384,21 +378,43 @@ class ShowCheckout extends Component
             }
             $data['suspended_orders'] = $this->getUserSuspendedOrders();
         }
-
-        $total_weight = $this->getOrderTotalWeight();
-        $active_carriers = collect(Shipping::carriers())
-            ->map(fn($x) => get_carrier($x, $this->form->getAddressForShipment(), $total_weight)->setFreeShipping($this->freeShipping()))
-            ->filter(fn($x) => $x->isActive())
-            ->keyBy(fn($x) => $x::class);
-
+        
         return view('livewire.show-checkout', $data)
             ->with('address_required', $this->form->isAddressRequired())
-            ->with('total_weight', $total_weight)
-            ->with('active_carriers', $active_carriers)
-            ->with(
-                'payment_gateways',
-                get_payment_gateways()
-            )
+            ->with('total_weight', $this->getOrderTotalWeight())
+            ->with('active_carriers', $this->getActiveCarriers())
+            ->with('payment_gateways', get_payment_gateways())
+            ->with('current_carrier', $this->getCurrentCarrier())
             ->title(__('Check out'));
+    }
+
+    protected function getCarrier(string $class): Carrier
+    {
+        return get_carrier($class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())
+            ->setFreeShipping($this->freeShipping());
+    }
+
+    protected function getCurrentCarrier(): ?Carrier
+    {
+        if ($this->form->carrier_class) {
+            return $this->getCarrier($this->form->carrier_class);
+        }
+        return null;
+    }
+
+    protected function getActiveCarriers(): ?SupportCollection
+    {
+        if ($this->form->getAddressForShipment()
+            && (
+                $this->form->checkout_type == \App\Enums\CheckoutType::DEFAULT  
+                || ($this->form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER && $this->form->finalize)
+            )
+        ) {
+            return collect(Shipping::carriers())
+                ->map(fn($x) => $this->getCarrier($x))
+                ->filter(fn($x) => $x->isActive())
+                ->keyBy(fn($x) => $x::class);
+        }
+        return null;
     }
 }

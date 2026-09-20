@@ -217,21 +217,9 @@
                             </div>
                         @endisset
                         <hr class="tw:border-gray-400/80">
-                        @if (
-                            $form->getAddressForShipment()
-                            && (
-                               $form->checkout_type == \App\Enums\CheckoutType::DEFAULT  
-                               || ($form->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER && $form->finalize)
-                            )
-                        )
+                        @if ($active_carriers)
                             <div class="tw:font-bold tw:text-lg">انتخاب شیوه ارسال محصول</div>
                             <x-error name='form.carrier_class'/>
-                            {{-- @php
-                                $active_carriers = collect(\App\Facades\Shipping::carriers())
-                                    ->map(fn($x) => get_carrier($x, $form->getAddressForShipment(), $total_weight))
-                                    ->filter(fn($x) => $x->isActive())
-                                    ->keyBy(fn($x) => $x::class);
-                            @endphp --}}
                             @foreach ($active_carriers as $carrierClass => $carrier)
                                 <label for="{{ str_replace('\\', '-', $carrierClass) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
                                     <div class="tw:flex tw:gap-4 tw:items-center">
@@ -255,7 +243,7 @@
                                 <h6 class="tw:text-sm">@lang('Total weight')</h6>
                                 <h6 class="total tw:text-sm">{{ number_format($total_weight) }} گرم</h6>
                             </div>
-                            @if ($form->carrier_class)
+                            @if ($form->carrier_class && $current_carrier)
                                 <div class="tw:flex tw:flex-col tw:gap-4 line pb_20">
                                     <div class="d-flex justify-content-between">
                                         <h6 class="tw:text-sm">@lang('Subtotal')</h6>
@@ -269,14 +257,14 @@
                                     @endisset
                                     <div class="d-flex justify-content-between">
                                         <h6 class="tw:text-sm">@lang('Shipping fare')</h6>
-                                        <h6 class="total tw:text-sm">{{ get_carrier($form->carrier_class, $form->getAddressForShipment(), $total_weight)->getPriceLabel() }}</h6>
+                                        <h6 class="total tw:text-sm">{{ $current_carrier->getPriceLabel() }}</h6>
                                     </div>
-                                    @isset($shipping_discount)
+                                    @if(isset($shipping_discount) && $shipping_discount > 0)
                                     <div class="d-flex justify-content-between">
                                         <h6 class="tw:text-sm">@lang('Shipping discount')</h6>
                                         <h6 class="total tw:text-sm">{{ format_price($shipping_discount) }}</h6>
                                     </div>
-                                    @endisset
+                                    @endif
                                     <div class="d-flex justify-content-between">
                                         <h6 class="fw-5">@lang('To be paid')</h6>
                                         <h6 class="total fw-5">{{ format_price($total) }}</h6>

@@ -27,7 +27,7 @@ class PishtazCarrier extends Carrier
         return $this->config;
     }
 
-    public function calculate(): int
+    protected function calculateCost(): int
     {
         $weight = $this->weight;
         $cost = 0;
@@ -51,6 +51,9 @@ class PishtazCarrier extends Carrier
 
         if ($this->weight > $maxWeight) {
             $this->description = 'هزینه ارسال درب منزل دریافت می شود.';
+        }
+        if ($this->free_shipping) {
+            $this->description = 'تحویل ۷ الی ۱۰ روز کاری';
         }
         return true;
     }

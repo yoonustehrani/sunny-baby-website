@@ -13,7 +13,7 @@ class PeykCarrier extends Carrier
         $this->logo_url = asset('images/logo/snappbox-logo.svg');
     }
 
-    public function calculate(): int
+    protected function calculateCost(): int
     {
         return 0;
     }

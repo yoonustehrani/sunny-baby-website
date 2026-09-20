@@ -12,7 +12,7 @@ class Shipment extends Model
 {
     use HasMetaProperty;
 
-    protected $fillable = ['address_id', 'carrier_class', 'cost', 'discount'];
+    protected $fillable = ['address_id', 'carrier_class', 'cost', 'discount', 'is_free'];
 
 
     #[Override]

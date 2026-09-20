@@ -13,8 +13,12 @@ abstract class Carrier
     public int $weight;
     public bool $free_shipping = false;
     abstract public function isActive(): bool;
-    abstract public function calculate(): int;
-    // abstract protected function getPriceLabel(): string;
+    abstract protected function calculateCost(): int;
+
+    public function calculate()
+    {
+        return $this->free_shipping ? 0 : $this->calculateCost();
+    }
 
     public function getPriceLabel()
     {
