@@ -7,9 +7,12 @@ use App\Enums\OrderStatus;
 use App\Exceptions\ProductStockUnavailable;
 use App\Facades\Cart;
 use App\Facades\DiscountControl;
+use App\Facades\Payment;
+use App\Facades\Shipping;
 use App\Facades\Swal;
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
+use App\Models\Discount;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Models\User;
@@ -31,6 +34,7 @@ class ShowCheckout extends Component
     use LivewireAlerts, CheckoutFormControllers;
 
     public CheckoutForm $form;
+
     protected $listeners = [
         'user-logged-in' => '$refresh',
         'user-logged-out' => '$refresh',
@@ -48,6 +52,7 @@ class ShowCheckout extends Component
         if (! isset($this->form->discounts)) {
             $this->form->discounts = collect([]);
         }
+        $this->applyAutoDiscounts();
     }
 
     public function updated(mixed $property)
@@ -59,6 +64,32 @@ class ShowCheckout extends Component
             case 'form.mutable_order_id':
                 $this->form->note = Order::find($this->form->mutable_order_id)->notes;
                 break;
+        }
+        $this->applyAutoDiscounts();
+    }
+
+    protected function applyAutoDiscounts()
+    {
+        // $ids = $this->form->discounts?->pluck('id')->toArray() ?: [];
+        $auto_discounts = Discount::with('rules')
+            ->active()->unexpired()
+            ->where('auto_apply', true)
+            // ->whereNotIn('id', $ids)
+            ->get();
+        if ($auto_discounts->count() > 0) {
+            $prevDiscounts = $this->form->mutable_order_id ? Order::findOrFail($this->form->mutable_order_id)->discounts()->get() : [];
+            $applicable = DiscountControl::applicableDiscounts(
+                discounts: $this->form->discounts->merge($auto_discounts)->merge($prevDiscounts),
+                cartService: CartService::getInstance(),
+                paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
+                cityId: $this->form->getAddressForShipment()?->city_id,
+                provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
+                carrier: $this->form->carrier_class ? Shipping::carrier($this->form->carrier_class) : null
+            );
+            $this->form->discounts = $this->form->discounts
+                ->filter(fn(Discount $discount) => !$auto_discounts->pluck('id')->contains($discount->getKey()))
+                ->merge($applicable)
+                ->unique('id');
         }
     }
 
@@ -305,6 +336,7 @@ class ShowCheckout extends Component
             'total_discount' => 0,
             'total' => 0,
         ];
+
         if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
             if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
                 $data['shipping_total'] = get_carrier($this->form->carrier_class, $this->form->getAddressForShipment(), $this->getOrderTotalWeight())->calculate();
@@ -331,6 +363,11 @@ class ShowCheckout extends Component
         return $data;
     }
 
+    protected function freeShipping()
+    {
+        return $this->form->discounts->first(fn(Discount $discount) => $discount->hasFreeShipping()) ? true : false;
+    }
+
     public function render()
     {
         if (Cart::count() == 0) {
@@ -347,9 +384,17 @@ class ShowCheckout extends Component
             }
             $data['suspended_orders'] = $this->getUserSuspendedOrders();
         }
+
+        $total_weight = $this->getOrderTotalWeight();
+        $active_carriers = collect(Shipping::carriers())
+            ->map(fn($x) => get_carrier($x, $this->form->getAddressForShipment(), $total_weight)->setFreeShipping($this->freeShipping()))
+            ->filter(fn($x) => $x->isActive())
+            ->keyBy(fn($x) => $x::class);
+
         return view('livewire.show-checkout', $data)
             ->with('address_required', $this->form->isAddressRequired())
-            ->with('total_weight', $this->getOrderTotalWeight())
+            ->with('total_weight', $total_weight)
+            ->with('active_carriers', $active_carriers)
             ->with(
                 'payment_gateways',
                 get_payment_gateways()

@@ -6,6 +6,7 @@ use App\Enums\DiscountMethod;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -19,9 +20,12 @@ class DiscountsTable
             ->columns([
                 TextColumn::make('name')
                     ->label('نام')
+                    ->toggleable()
                     ->searchable(),
                 TextColumn::make('code')
                     ->label('کد تخفیف')
+                    ->toggleable()
+                    ->placeholder('-')
                     ->searchable()
                     ->copyable()
                     ->copyMessage('کپی شد')
@@ -33,10 +37,12 @@ class DiscountsTable
                 //     ->searchable(),
                 TextColumn::make('target')
                     ->label('آیتم تخفیف')
+                    ->toggleable()
                     ->badge()
                     ->searchable(),
                 TextColumn::make('value')
                     ->label('مقدار تخفیف')
+                    ->toggleable()
                     ->formatStateUsing(function(Model $record, string $state) {
                         return $record->method === DiscountMethod::PERCENTAGE
                             ? $state . '%'
@@ -48,12 +54,15 @@ class DiscountsTable
                 //     ->sortable(),
                 IconColumn::make('is_active')
                     ->label('فعال')
+                    ->toggleable()
                     ->boolean(),
                 IconColumn::make('is_exclusive')
                     ->label('انحصاری')
+                    ->toggleable()
                     ->boolean(),    
                 TextColumn::make('usages_count')
                     ->label('تعداد استفاده')
+                    ->toggleable()
                     ->counts('usages')
                     ->formatStateUsing(function(Model $record, int $state) {
                         if ($record->max_usage) {

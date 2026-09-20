@@ -2,9 +2,8 @@
 
 namespace App\Traits;
 
-use App\DiscountManager;
-use App\Enums\DiscountRuleType;
 use App\Exceptions\DiscountException;
+use App\Facades\DiscountControl;
 use App\Facades\Payment;
 use App\Facades\Shipping;
 use App\Models\Discount;
@@ -18,10 +17,8 @@ trait CheckoutFormControllers
     #[Validate(['required', 'string', 'alpha_dash:ascii', 'min:3'])]
     public string $discount_code = '';
 
-    public function applyDiscountCode()
+    public function applyDiscount(Discount $discount)
     {
-        $this->validateOnly('discount_code');
-        $discount = Discount::whereCode($this->discount_code)->active()->with('rules')->first();
         if (! $discount) {
             $this->addError('discount_code', __('Invalid code'));
             $this->dispatch('alert', type: 'error', message: __("Invalid code"));
@@ -36,7 +33,7 @@ trait CheckoutFormControllers
         $prevDiscounts = $this->form->mutable_order_id ? Order::findOrFail($this->form->mutable_order_id)->discounts()->get() : [];
 
         try {
-            new DiscountManager()->validateDiscounts(
+            DiscountControl::validateDiscounts(
                 discounts: $this->form->discounts->merge([$discount])->merge($prevDiscounts),
                 cartService: CartService::getInstance(),
                 paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
@@ -55,6 +52,13 @@ trait CheckoutFormControllers
         $this->dispatch('alert', type: 'success', message: __("Code applied"));
         $this->form->discounts = $this->form->discounts->push($discount);
         $this->discount_code = '';
+    }
+
+    public function applyDiscountCode()
+    {
+        $this->validateOnly('discount_code');
+        $discount = Discount::whereCode($this->discount_code)->active()->un->with('rules')->first();
+        $this->applyDiscount($discount);
     }
 
     public function removeDiscount(int $id)

@@ -16,7 +16,7 @@ class Discount extends Model
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'code', 'method', 'target', 'value', 'max_discount_amount', 'is_active', 'is_exclusive', 'activates_at', 'expires_at', 'max_usage', 'max_user_usage'];
+    protected $fillable = ['auto_apply', 'name', 'code', 'method', 'target', 'value', 'max_discount_amount', 'is_active', 'is_exclusive', 'activates_at', 'expires_at', 'max_usage', 'max_user_usage'];
 
     public function casts(): array
     {
@@ -44,7 +44,7 @@ class Discount extends Model
     // }
 
     #[Scope]
-    public function unexpired(Builder $query)
+    protected function scopeUnexpired(Builder $query)
     {
         $query->where(function(Builder $q) {
             $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
@@ -52,11 +52,16 @@ class Discount extends Model
     }
 
     #[Scope]
-    public function active(Builder $query)
+    protected function scopeActive(Builder $query)
     {
         $query->where('is_active', true)->orWhere(function (Builder $q) {
             $q->whereNull('activates_at')->orWhere('activates_at', '<=', now());
         });
+    }
+
+    public function hasFreeShipping()
+    {
+        return $this->target === DiscountTargetType::SHIPPING && $this->value === 100 && $this->method === DiscountMethod::PERCENTAGE;
     }
 
     public function getValueLabelAttribute(): string

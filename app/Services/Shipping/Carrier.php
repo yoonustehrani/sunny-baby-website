@@ -11,9 +11,24 @@ abstract class Carrier
     
     public Address $address;
     public int $weight;
+    public bool $free_shipping = false;
     abstract public function isActive(): bool;
     abstract public function calculate(): int;
-    abstract public function getPriceLabel(): string;
+    // abstract protected function getPriceLabel(): string;
+
+    public function getPriceLabel()
+    {
+        $total = $this->calculate();
+        $label = $this->free_shipping ? 'ارسال رایگان' : 'پس کرایه';
+        
+        return $total > 0 ? format_price($total) : $label;
+    }
+
+    public function setFreeShipping(bool $free)
+    {
+        $this->free_shipping = $free;
+        return $this;
+    }
 
     public function setAddress(Address $address): static
     {

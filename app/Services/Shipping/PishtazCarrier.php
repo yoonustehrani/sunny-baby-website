@@ -40,12 +40,6 @@ class PishtazCarrier extends Carrier
 
         return $cost;
     }
-
-    public function getPriceLabel(): string
-    {
-        $total = $this->calculate();
-        return $total > 0 ? format_price($total) : 'پس کرایه';
-    }
     
     public function isActive(): bool
     {

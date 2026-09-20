@@ -13,6 +13,7 @@ use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\Carrier;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,74 +27,95 @@ class DiscountManager
         
     }
 
+    public function applicableDiscounts(Collection|EloquentCollection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
+    {
+        return $discounts->filter(function (Discount $discount) use($cartService, $paymentGateway, $cityId, $provinceId, $carrier) {
+            try {
+                $this->validateDiscount($discount, $cartService, $paymentGateway, $cityId, $provinceId, $carrier);
+                return true;
+            } catch (\Throwable $th) {
+                // throw $th;
+                return false;
+            }
+        });
+    }
+
+    protected function validateDiscount(Discount $discount, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
+    {
+        if ($discount->expires_at?->lt(now())) {
+            throw new DiscountException($discount, 'کد تخفیف منقضی شده است.');
+        }
+        if ($discount->max_usage && $discount->usages()->count() >= $discount->max_usage) {
+            throw new DiscountException($discount, 'تعداد مجاز استفاده از این کد به پایان رسیده است.');
+        }
+        if ($discount->max_user_usage && $discount->usages()->where('discount_order.user_id', Auth::id())->count() >= $discount->max_user_usage) {
+            throw new DiscountException($discount, "هر کاربر فقط {$discount->max_user_usage} بار می تواند از این کد استفاده کند.");
+        }
+
+        if ($discount->target === DiscountTargetType::SHIPPING && !$carrier) {
+            throw new DiscountException($discount, 'شیوه ارسال محصول تعیین نشده است.');
+        }
+
+        foreach ($discount->rules as $rule) {
+            $value1 = null;
+            $value2 = $rule->value;
+            try {
+                switch ($rule->type) {
+                    case DiscountRuleType::CART_TOTAL:
+                        $value1 = $cartService->sums()['total'];
+                        break;
+                    case DiscountRuleType::ORDER_ADDRESS_CITY:
+                        if (is_null($cityId)) {
+                            throw new Exception('شهر تعیین نشده است.');
+                        }
+                        $value1 = $cityId;
+                        break;
+                    case DiscountRuleType::ORDER_ADDRESS_STATE:
+                        if (is_null($provinceId)) {
+                            throw new Exception('استان تعیین نشده است.');
+                        }
+                        $value1 = $provinceId;
+                        break;
+                    case DiscountRuleType::SPECIFIC_PRODUCT_IN_CART:
+                        $value1 = $cartService->all()->pluck('product.id');
+                        break;
+                    case DiscountRuleType::SUCCESSFUL_PREVIOUS_ORDERS:
+                        if (! Auth::check()) {
+                            throw new Exception('برای استفاد از این کد وارد حساب کاربری شوید.');
+                        }
+                        $value1 = Auth::user()->orders()->pluck('id')->toArray();
+                    case DiscountRuleType::PAYMENT_METHOD:
+                        if (is_null($paymentGateway)) {
+                            throw new Exception('روش پرداخت انتخاب نشده است.');
+                        }
+                        $value1 = $paymentGateway::class;
+                        break;
+                    case DiscountRuleType::SHIPPING_METHOD:
+                        if (is_null($carrier)) {
+                            throw new Exception('روش ارسال انتخاب نشده است.');
+                        }
+                        $value1 = $carrier::class;
+                        break;
+                }
+            } catch (\Throwable $th) {
+                throw new DiscountException($discount, $th->getMessage());
+            }
+            if (! dynamic_compare($value1, $value2, $rule->operator)) {
+                throw new DiscountException($discount, "شرایط تخفیف رعایت نشده است.");
+            }
+        }
+    }
+
     public function validateDiscounts(Collection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
         foreach ($discounts as $discount) {
-            if ($discount->expires_at?->lt(now())) {
-                throw new DiscountException($discount, 'کد تخفیف منقضی شده است.');
-            }
-            if ($discount->max_usage && $discount->usages()->count() >= $discount->max_usage) {
-                throw new DiscountException($discount, 'تعداد مجاز استفاده از این کد به پایان رسیده است.');
-            }
-            if ($discount->max_user_usage && $discount->usages()->where('discount_order.user_id', Auth::id())->count() >= $discount->max_user_usage) {
-                throw new DiscountException($discount, "هر کاربر فقط {$discount->max_user_usage} بار می تواند از این کد استفاده کند.");
-            }
             if ($discount->is_exclusive && $discounts->count() > 1) {
                 throw new DiscountException($discount, __("Code can't be used with other discounts"));
             }
             if ($discounts->where('id', $discount->getKey())->count() > 1) {
                 throw new DiscountException($discount, __("Code already applied"));
             }
-
-            if ($discount->target === DiscountTargetType::SHIPPING && !$carrier) {
-                throw new DiscountException($discount, 'شیوه ارسال محصول تعیین نشده است.');
-            }
-
-            foreach ($discount->rules as $rule) {
-                $value1 = null;
-                $value2 = $rule->value;
-                try {
-                    switch ($rule->type) {
-                        case DiscountRuleType::CART_TOTAL:
-                            $value1 = $cartService->sums()['total'];
-                            break;
-                        case DiscountRuleType::ORDER_ADDRESS_CITY:
-                            if (is_null($cityId)) {
-                                throw new Exception('شهر تعیین نشده است.');
-                            }
-                            $value1 = $cityId;
-                            break;
-                        case DiscountRuleType::ORDER_ADDRESS_STATE:
-                            if (is_null($provinceId)) {
-                                throw new Exception('استان تعیین نشده است.');
-                            }
-                            $value1 = $provinceId;
-                            break;
-                        case DiscountRuleType::SPECIFIC_PRODUCT_IN_CART:
-                            $value1 = $cartService->all()->pluck('product.id');
-                            break;
-                        case DiscountRuleType::SUCCESSFUL_PREVIOUS_ORDERS:
-                            $value1 = Auth::user()->orders()->pluck('id')->toArray();
-                        case DiscountRuleType::PAYMENT_METHOD:
-                            if (is_null($paymentGateway)) {
-                                throw new Exception('روش پرداخت انتخاب نشده است.');
-                            }
-                            $value1 = $paymentGateway::class;
-                            break;
-                        case DiscountRuleType::SHIPPING_METHOD:
-                            if (is_null($carrier)) {
-                                throw new Exception('روش ارسال انتخاب نشده است.');
-                            }
-                            $value1 = $carrier::class;
-                            break;
-                    }
-                } catch (\Throwable $th) {
-                    throw new DiscountException($discount, $th->getMessage());
-                }
-                if (! dynamic_compare($value1, $value2, $rule->operator)) {
-                    throw new DiscountException($discount, "شرایط تخفیف رعایت نشده است.");
-                }
-            }
+            $this->validateDiscount($discount, $cartService, $paymentGateway, $cityId, $provinceId, $carrier);
         }
     }
 

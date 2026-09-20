@@ -13,6 +13,7 @@ enum DiscountTargetType: string implements HasLabel
     // case PRODUCT = 'P';
     #[TitleFa('هزینه ارسال')]
     case SHIPPING = 'S';
+    
     #[TitleFa('پرداختی سفارش')]
     case ORDER = 'O';
 }

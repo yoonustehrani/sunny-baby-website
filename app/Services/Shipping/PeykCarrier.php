@@ -18,11 +18,6 @@ class PeykCarrier extends Carrier
         return 0;
     }
 
-    public function getPriceLabel(): string
-    {
-        return 'پس کرایه';
-    }
-
     public function isActive(): bool
     {
         $mashhadId = City::whereName('مشهد')->firstOrFail()->getKey();

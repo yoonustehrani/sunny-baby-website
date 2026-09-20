@@ -15,11 +15,12 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\{Get, Set};
-use Filament\Schemas\Components\Wizard;
-use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -30,135 +31,160 @@ class DiscountForm
         $discountManager = new DiscountManager();
         return $schema
             ->components([
-                Wizard::make([
-                    Step::make('اطلاعات کلی')
-                        ->columns(3)
-                        ->schema([
-                            TextInput::make('name')
-                                ->translateLabel()
-                                ->required(),
-                            TextInput::make('code')
-                                ->label('کد تخفیف')
-                                ->default(null),
-                            Radio::make('target')
-                                ->label('آیتم تخفیف')
-                                ->options(DiscountTargetType::class)
-                                ->required()
-                                ->columnSpan(2)
-                                ->columns(4),
-                        ]),
-                    Step::make('مقدار تخفیف')
-                        ->columns(6)
-                        ->schema([
-                            Radio::make('method')
-                                ->label('روش تخفیف')
-                                ->options(DiscountMethod::class)
-                                ->required()
-                                ->columnSpan(2)
-                                ->columns(2)
-                                ->reactive(),
-                            TextInput::make('value')
-                                ->label('مقدار تخفیف')
-                                ->required()
-                                ->hidden(fn(Get $get) => is_null($get('method')))
-                                ->numeric()
-                                ->mask(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? null : RawJs::make('$money($input)'))
-                                ->stripCharacters(',')
-                                ->suffix(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? '%' : 'تومان')
-                                ->maxValue(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? 100 : null)
-                                ->extraAlpineAttributes(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? ['x-on:input' => '$el.value = Math.min(100, $el.value)'] : []),
-                        ]),
-                    Step::make('محدودیت ها')
-                        ->columns(3)
-                        ->schema([
-                            TextInput::make('max_discount_amount')
-                                ->label('حداکثر مبلغ تخفیف')
-                                ->numeric()
-                                ->mask(RawJs::make('$money($input)'))
-                                ->stripCharacters(',')
-                                ->suffix('تومان')
-                                ->visible(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE),
-                            DateTimePicker::make('activates_at')
-                                ->label('تاریخ فعالسازی')
-                                ->required()
-                                ->jalali()
-                                ->default(now()),
-                            DateTimePicker::make('expires_at')
-                                ->label('تاریخ انقضا')
-                                ->jalali(),
-                            Toggle::make('is_exclusive')
-                                ->label('انحصاری')
-                                ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
-                            Grid::make(2)->columnSpan(2)->schema([
-                                TextInput::make('max_usage')
-                                ->label('محدودیت استفاده')
-                                ->numeric()
-                                ->default(null),
-                                TextInput::make('max_user_usage')
-                                    ->label('محدودیت استفاده هر کاربر')
+                Tabs::make()
+                    ->persistTabInQueryString()
+                    ->columnSpanFull()
+                    ->schema([
+                        Tab::make('اطلاعات کلی')
+                            ->icon(Heroicon::InformationCircle)
+                            ->key('general')
+                            ->columns(3)
+                            ->schema([
+                                TextInput::make('name')
+                                    ->translateLabel()
+                                    ->required(),
+                                Radio::make('target')
+                                    ->label('آیتم تخفیف')
+                                    ->options(DiscountTargetType::class)
+                                    ->required()
+                                    // ->columnSpan(2)
+                                    ->columns(2),
+                                Toggle::make('auto_apply')
+                                    ->extraFieldWrapperAttributes([
+                                        'class' => 'py-4'
+                                    ])
+                                    ->label('اعمال خودکار تخفیف')
+                                    ->belowLabel('بدون نیاز به ثبت کد تخفیف')
+                                    // ->hintIcon(Heroicon::PercentBadge)
+                                    ->afterStateUpdated(function($state, Set $set) {
+                                        if ($state) {
+                                            $set('code', null);
+                                        }
+                                    })
+                                    ->reactive(),
+                                TextInput::make('code')
+                                    ->label('کد تخفیف')
+                                    ->default(null)
+                                    ->disabled(fn(Get $get) => !!$get('auto_apply'))
+                                    ->required(fn(Get $get) => !!!$get('auto_apply')),
+                            ]),
+                        Tab::make('مقدار تخفیف')
+                            ->icon(Heroicon::CurrencyDollar)
+                            ->key('amount')
+                            ->columns(6)
+                            ->schema([
+                                Radio::make('method')
+                                    ->label('روش تخفیف')
+                                    ->options(DiscountMethod::class)
+                                    ->required()
+                                    ->columnSpan(2)
+                                    ->columns(2)
+                                    ->reactive(),
+                                TextInput::make('value')
+                                    ->label('مقدار تخفیف')
+                                    ->required()
+                                    ->hidden(fn(Get $get) => is_null($get('method')))
                                     ->numeric()
-                                    ->default(null),
-                            ])
-                        ]),
-                    Step::make('شرایط')
-                        ->schema([
-                            Repeater::make('rules')
-                                ->label('شرایط')
-                                ->relationship('rules')
-                                ->hiddenLabel()
-                                ->columns(3)
-                                ->defaultItems(0)
-                                ->schema([
-                                    Select::make('type')
-                                        ->label('شرط')
-                                        ->required()
-                                        ->options(DiscountRuleType::class)
-                                        ->reactive()
-                                        ->afterStateUpdated(function(Set $set) {
-                                            $set('operator', null);
-                                            $set('value', null);
-                                        }),
-                                    Select::make('operator')
-                                        ->label('عملیات')
-                                        ->options(function(Get $get) use ($discountManager) {
-                                            if($get('type')) {
-                                                return collect($discountManager->getOperators($get('type')))->mapWithKeys(fn(ComparingOperatorType $x) => [$x->value => $x->getLabel()]);
-                                            }
-                                            return [];
-                                        })
-                                        ->required()
-                                        ->reactive()
-                                        ->afterStateUpdated(fn(Set $set) => $set('value', null))
-                                        ->disabled(fn(Get $get) => is_null($get('type'))),
-
-                                    self::getValueField()
-                                    // Select::make('value')
-                                    //     ->label('مقدار')
-                                    //     ->searchable(function(Get $get) use ($discountManager) {
-                                    //         $type = $get('type');
-                                    //         if ($type) {
-                                    //             $valueProvider = $discountManager->getValueOptions($type);
-                                    //             if ($valueProvider instanceof Builder) {
-                                    //                 return true;
-                                    //             }
-                                    //         }
-                                    //         return false;
-                                    //     })
-                                    //     ->options(function(Get $get) use ($discountManager) {
-                                    //         $type = $get('type');
-                                    //         if ($type) {
-                                    //             $valueProvider = $discountManager->getValueOptions($type);
-                                    //             if (is_array($valueProvider)) {
-                                    //                 return $valueProvider;
-                                    //             }
-                                    //         }
-                                    //         return [];
-                                    //     })
-                                    //     ->disabled(fn(Get $get) => is_null($get('type'))),
+                                    ->mask(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? null : RawJs::make('$money($input)'))
+                                    ->stripCharacters(',')
+                                    ->suffix(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? '%' : 'تومان')
+                                    ->maxValue(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? 100 : null)
+                                    ->extraAlpineAttributes(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE ? ['x-on:input' => '$el.value = Math.min(100, $el.value)'] : []),
+                            ]),
+                        Tab::make('محدودیت ها')
+                            ->icon(Heroicon::HandRaised)
+                            ->key('limits')
+                            ->columns(3)
+                            ->schema([
+                                TextInput::make('max_discount_amount')
+                                    ->label('حداکثر مبلغ تخفیف')
+                                    ->numeric()
+                                    ->mask(RawJs::make('$money($input)'))
+                                    ->stripCharacters(',')
+                                    ->suffix('تومان')
+                                    ->visible(fn(Get $get) => $get('method') === DiscountMethod::PERCENTAGE),
+                                DateTimePicker::make('activates_at')
+                                    ->label('تاریخ فعالسازی')
+                                    ->required()
+                                    ->jalali()
+                                    ->default(now()),
+                                DateTimePicker::make('expires_at')
+                                    ->label('تاریخ انقضا')
+                                    ->jalali(),
+                                Toggle::make('is_exclusive')
+                                    ->label('انحصاری')
+                                    ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
+                                Grid::make(2)->columnSpan(2)->schema([
+                                    TextInput::make('max_usage')
+                                        ->label('محدودیت استفاده')
+                                        ->numeric()
+                                        ->default(null),
+                                    TextInput::make('max_user_usage')
+                                        ->label('محدودیت استفاده هر کاربر')
+                                        ->numeric()
+                                        ->default(null),
                                 ])
-                        ])
+                            ]),
+                        Tab::make('شرایط')
+                            ->icon(Heroicon::NumberedList)
+                            ->key('conditions')
+                            ->schema([
+                                Repeater::make('rules')
+                                    ->label('شرایط')
+                                    ->relationship('rules')
+                                    ->hiddenLabel()
+                                    ->columns(3)
+                                    ->defaultItems(0)
+                                    ->schema([
+                                        Select::make('type')
+                                            ->label('شرط')
+                                            ->required()
+                                            ->options(DiscountRuleType::class)
+                                            ->reactive()
+                                            ->afterStateUpdated(function(Set $set) {
+                                                $set('operator', null);
+                                                $set('value', null);
+                                            }),
+                                        Select::make('operator')
+                                            ->label('عملیات')
+                                            ->options(function(Get $get) use ($discountManager) {
+                                                if($get('type')) {
+                                                    return collect($discountManager->getOperators($get('type')))->mapWithKeys(fn(ComparingOperatorType $x) => [$x->value => $x->getLabel()]);
+                                                }
+                                                return [];
+                                            })
+                                            ->required()
+                                            ->reactive()
+                                            ->afterStateUpdated(fn(Set $set) => $set('value', null))
+                                            ->disabled(fn(Get $get) => is_null($get('type'))),
+
+                                        self::getValueField()
+                                        // Select::make('value')
+                                        //     ->label('مقدار')
+                                        //     ->searchable(function(Get $get) use ($discountManager) {
+                                        //         $type = $get('type');
+                                        //         if ($type) {
+                                        //             $valueProvider = $discountManager->getValueOptions($type);
+                                        //             if ($valueProvider instanceof Builder) {
+                                        //                 return true;
+                                        //             }
+                                        //         }
+                                        //         return false;
+                                        //     })
+                                        //     ->options(function(Get $get) use ($discountManager) {
+                                        //         $type = $get('type');
+                                        //         if ($type) {
+                                        //             $valueProvider = $discountManager->getValueOptions($type);
+                                        //             if (is_array($valueProvider)) {
+                                        //                 return $valueProvider;
+                                        //             }
+                                        //         }
+                                        //         return [];
+                                        //     })
+                                        //     ->disabled(fn(Get $get) => is_null($get('type'))),
+                                    ])
+                            ])
                 ])
-                ->columnSpanFull()
             ]);
     }
     protected static function getValueField()

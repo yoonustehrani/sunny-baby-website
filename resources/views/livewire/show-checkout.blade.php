@@ -226,12 +226,12 @@
                         )
                             <div class="tw:font-bold tw:text-lg">انتخاب شیوه ارسال محصول</div>
                             <x-error name='form.carrier_class'/>
-                            @php
+                            {{-- @php
                                 $active_carriers = collect(\App\Facades\Shipping::carriers())
                                     ->map(fn($x) => get_carrier($x, $form->getAddressForShipment(), $total_weight))
                                     ->filter(fn($x) => $x->isActive())
                                     ->keyBy(fn($x) => $x::class);
-                            @endphp
+                            @endphp --}}
                             @foreach ($active_carriers as $carrierClass => $carrier)
                                 <label for="{{ str_replace('\\', '-', $carrierClass) }}" class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:p-4 tw:border tw:rounded-md tw:border-black/10 tw:shadow-sm">
                                     <div class="tw:flex tw:gap-4 tw:items-center">
