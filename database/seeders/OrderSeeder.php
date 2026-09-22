@@ -41,7 +41,7 @@ class OrderSeeder extends Seeder
 
         $simpleOrders = [];
 
-        $days = 30;
+        $days = 90;
         $start_date = now()->subDays($days);
 
         for ($i=0; $i < $days + 1; $i++) { 
@@ -58,13 +58,13 @@ class OrderSeeder extends Seeder
         try {
             DB::beginTransaction();
             foreach ($simpleOrders as $order) {
-                $affiliate = boolval(random_int(0, 30));
+                $customer = boolval(random_int(0, 30));
                 $user = User::factory()->count(1)->state([
-                    'role_type' => $affiliate ? UserRoleType::AFFILIATE : UserRoleType::CUSTOMER
+                    'role_type' => $customer ? UserRoleType::CUSTOMER : UserRoleType::AFFILIATE
                 ])->createOne();
                 $address = $user->addresses()->save(Address::factory()->makeOne());
                 $service = OrderService::fromRawItems($order['items'], new Order([
-                    'type' => $affiliate ? OrderType::AFFILIATE_ORDER : OrderType::CUSTOMER_ORDER
+                    'type' => $customer ? OrderType::CUSTOMER_ORDER : OrderType::AFFILIATE_ORDER
                 ]));
                 $shipment = new Shipment([
                     'address_id' => $address->getKey(),
@@ -73,7 +73,7 @@ class OrderSeeder extends Seeder
                     'discount' => 0,
                     'is_free' => boolval(random_int(0, 10)),
                 ]);
-                if (!$affiliate && boolval(random_int(0, 30))) {
+                if ($customer && boolval(random_int(0, 30))) {
                     $service->makeOrderMutable()->markOrderAsFinalized();
                 }
                 try {
