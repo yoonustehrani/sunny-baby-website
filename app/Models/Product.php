@@ -242,6 +242,15 @@ class Product extends Model implements HasAttributeKeyLabels
         return $this->hasMany(OrderItem::class);
     }
 
+    #[Scope]
+    protected function scopeAvailableInStock(Builder $query)
+    {
+        $query->where(function(Builder $builder) {
+            $builder->where($builder->qualifyColumn('stock'), '>', 0)
+                ->where($builder->qualifyColumn('stock'), '>', $builder->qualifyColumn('reserved'));
+        });
+    }
+
     /**
      * Get the indexable data array for the model.
      *

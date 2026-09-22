@@ -216,29 +216,33 @@ if (!function_exists('get_initials')) {
 //     }
 // }
 
-function adjustBrightness($hex, $percent) {
-    // Remove '#' if present
-    $hex = str_replace('#', '', $hex);
+if (! function_exists('adjustBrightness')) {
+    function adjustBrightness(string $hex, int $percent) {
+        // Remove '#' if present
+        $hex = str_replace('#', '', $hex);
 
-    // Convert to RGB
-    $r = hexdec(substr($hex, 0, 2));
-    $g = hexdec(substr($hex, 2, 2));
-    $b = hexdec(substr($hex, 4, 2));
+        // Convert to RGB
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
 
-    // Adjust brightness
-    $r = max(0, min(255, $r + ($r * $percent / 100)));
-    $g = max(0, min(255, $g + ($g * $percent / 100)));
-    $b = max(0, min(255, $b + ($b * $percent / 100)));
+        // Adjust brightness
+        $r = max(0, min(255, $r + ($r * $percent / 100)));
+        $g = max(0, min(255, $g + ($g * $percent / 100)));
+        $b = max(0, min(255, $b + ($b * $percent / 100)));
 
-    // Convert back to hex
-    return sprintf("#%02x%02x%02x", $r, $g, $b);
+        // Convert back to hex
+        return sprintf("#%02x%02x%02x", $r, $g, $b);
+    }
 }
 
-function makeGradient($baseColor) {
-    $color1 = adjustBrightness($baseColor, 0); // lighten by 50%
-    $color2 = adjustBrightness($baseColor, -20); // darken by 30%
+if (! function_exists('makeGradient')) {
+    function makeGradient(string $baseColor) {
+        $color1 = adjustBrightness($baseColor, 0); // lighten by 50%
+        $color2 = adjustBrightness($baseColor, -20); // darken by 30%
 
-    return "linear-gradient(135deg, $color1 0%, $color2 100%)";
+        return "linear-gradient(135deg, $color1 0%, $color2 100%)";
+    }
 }
 
 if (! function_exists('routeIs')) {

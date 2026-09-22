@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Widgets;
 
 use App\Enums\OrderType;
 use Filament\Facades\Filament;
+use Filament\Support\Colors\Color;
 use Filament\Widgets\ChartWidget;
 
 class OrderTypesRevenuePieChart extends ChartWidget
@@ -27,13 +28,16 @@ class OrderTypesRevenuePieChart extends ChartWidget
                     'backgroundColor' => get_transparent_oklch($color, 20),
                 ];
             });
+        $colors = [Color::Amber, Color::Lime, Color::Purple, Color::Red, Color::Pink, Color::Blue, Color::Green];
+        $colors = array_map(fn($c) => $c[500], $colors);
+
         return [
             'datasets' => [[
                 'fill' => 'start',
                 'label' => 'تعداد سفارش',
                 'data' => $types->pluck('total')->toArray(),
-                'borderColor' => $types->pluck('borderColor')->toArray(),
-                'backgroundColor' => $types->pluck('backgroundColor')->toArray(),
+                'borderColor' => $colors,
+                'backgroundColor' => array_map(fn($c) => get_transparent_oklch($c, 30), $colors),
             ]],
             'labels' => $types->pluck('label')->toArray()
         ];
