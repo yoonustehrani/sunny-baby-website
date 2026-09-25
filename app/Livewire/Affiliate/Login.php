@@ -18,16 +18,17 @@ class Login extends Component
     #[Validate('required|string|min:8|max:50')]
     public string $password = '';
 
+    public bool $remember = false;
+
     public function login()
     {
         $this->validate();
-
         $user = User::wherePhoneNumber($this->phone_number)->first();
         if (! $user || ! Hash::check($this->password, $user->password)) {
             $this->addError('password', 'شماره تلفن و رمز عبور همخوانی ندارد');
             return;
         }
-        Auth::login($user);
+        Auth::login($user, remember: $this->remember);
         $this->redirectIntended(default: route('affiliate.dashboard', absolute: false), navigate: true);
     }
 

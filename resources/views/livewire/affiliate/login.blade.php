@@ -9,7 +9,7 @@
             </p>
         </div>
         <div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
+            {{-- <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
                 <button
                     class="col-span-full inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -28,7 +28,7 @@
                     </svg>
                     @lang('Sign in with Google')
                 </button>
-                {{-- <button
+                <button
                     class="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                     <svg width="21" class="fill-current" height="20" viewBox="0 0 21 20" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
@@ -37,16 +37,16 @@
                     </svg>
 
                     Sign in with X
-                </button> --}}
-            </div>
-            <div class="relative py-3 sm:py-5">
+                </button>
+            </div> --}}
+            {{-- <div class="relative py-3 sm:py-5">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-gray-200 dark:border-gray-800"></div>
                 </div>
                 <div class="relative flex justify-center text-sm">
                     <span class="p-2 text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">@lang('Or')</span>
                 </div>
-            </div>
+            </div> --}}
             <form wire:submit='login'>
                 <div class="space-y-5">
                     <!-- Email -->
@@ -90,7 +90,7 @@
                             <label for="checkboxLabelOne"
                                 class="flex items-center text-sm font-normal text-gray-700 cursor-pointer select-none dark:text-gray-400">
                                 <div class="relative">
-                                    <input type="checkbox" id="checkboxLabelOne" class="sr-only"
+                                    <input wire:model='remember' type="checkbox" id="checkboxLabelOne" class="sr-only"
                                         @change="checkboxToggle = !checkboxToggle" />
                                     <div :class="checkboxToggle ? 'border-brand-500 bg-brand-500' : 'bg-transparent border-gray-300 dark:border-gray-700'"
                                         class="ml-3 flex h-5 w-5 items-center justify-center rounded-md border-[1.25px]">
@@ -107,8 +107,8 @@
                                 @lang('Keep me logged in')
                             </label>
                         </div>
-                        <a href="/reset-password.html"
-                            class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400">@lang('Forgot password?')</a>
+                        {{-- <a href="/reset-password.html"
+                            class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400">@lang('Forgot password?')</a> --}}
                     </div>
                     <!-- Button -->
                     <div>
