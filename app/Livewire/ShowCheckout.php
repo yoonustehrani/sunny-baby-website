@@ -89,7 +89,7 @@ class ShowCheckout extends Component
          * @var \App\Models\User $user
          */
         $user = Auth::user();
-        return $user->orders()->suspended()->mutable()->get();
+        return $user->orders()->mutable()->get();
     }
     
     #[On('retract-order')]
