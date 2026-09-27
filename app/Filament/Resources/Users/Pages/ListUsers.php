@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -14,6 +15,10 @@ class ListUsers extends ListRecords
     {
         return [
             CreateAction::make(),
+            Action::make('stats')
+                ->label('آمار خریداران')
+                ->color('gray')
+                ->url(UserResource::getUrl('stats')),
         ];
     }
 }

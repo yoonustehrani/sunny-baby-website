@@ -146,7 +146,7 @@ class ShowCheckout extends Component
         RateLimiter::increment($methodRatelimitKey, 60);
 
         $this->form->phone = english_numbers($this->form->phone);
-        $this->form->zip = english_numbers($this->form->zip);
+        $this->form->zip = english_numbers($this->form->zip) ?? '';
         $this->form->validate();
 
         if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
@@ -250,7 +250,7 @@ class ShowCheckout extends Component
 
             if ($shipment) {
                 $shipment->fill([
-                    'is_free' => $this->freeShipping()
+                    'is_free' => $this->form->freeShipping()
                 ]);
             }
 

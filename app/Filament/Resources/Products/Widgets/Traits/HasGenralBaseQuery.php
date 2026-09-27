@@ -16,11 +16,6 @@ trait HasGenralBaseQuery
     #[Reactive]
     public ?array $categories = null;
 
-    // protected function getProductsQueryClone()
-    // {
-    //     $query = 
-    // }
-
     protected function getBaseQueryClone()
     {
         $query = OrderItem::query();
@@ -45,11 +40,4 @@ trait HasGenralBaseQuery
 
         return (clone $query);
     }
-
-    // protected function getProducts()
-    // {
-    //     return $this->record->type === ProductType::VARIABLE 
-    //         ? $this->record->variants()->get()
-    //         : collect([$this->record]);
-    // }
 }
