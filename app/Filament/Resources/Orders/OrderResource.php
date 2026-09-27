@@ -63,7 +63,7 @@ class OrderResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return OrdersTable::configure($table)->defaultSort('created_at', 'desc');
+        return OrdersTable::configure($table);
     }
 
     public static function getRelations(): array

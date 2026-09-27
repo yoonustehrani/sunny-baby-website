@@ -13,9 +13,14 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\CheckboxColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -23,6 +28,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Collection;
 use Rmsramos\Activitylog\Actions\ActivityLogTimelineTableAction;
 
@@ -31,6 +37,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('row')
                     ->rowIndex()
@@ -109,7 +116,40 @@ class OrdersTable
             ->filters([
                 SelectFilter::make('status')->translateLabel()->options(OrderStatus::class),
                 SelectFilter::make('type')->label('توسط')->options(OrderType::class),
-                TrashedFilter::make()
+                TrashedFilter::make(),
+                Filter::make('dates')
+                    ->columnSpan(2)
+                    ->columns(2)
+                    ->schema([
+                        DatePicker::make('start_date')
+                            ->label('از تاریخ')
+                            ->jalali()
+                            ->suffixAction(
+                                Action::make('remove_start_date')
+                                    ->tooltip('پاکسازی')
+                                    ->icon(Heroicon::XMark)->color('danger')
+                                    ->action(function(Set $set) {
+                                        $set('start_date', null);
+                                    })
+                                    ->hidden(fn(Get $get) => is_null($get('start_date')))
+                            ),
+                        DatePicker::make('end_date')
+                            ->label('تا تاریخ')
+                            ->jalali()
+                            ->suffixAction(
+                                Action::make('remove_end_date')
+                                    ->tooltip('پاکسازی')
+                                    ->icon(Heroicon::XMark)->color('danger')
+                                    ->action(function(Set $set) {
+                                        $set('end_date', null);
+                                    })
+                                    ->hidden(fn(Get $get) => is_null($get('end_date')))
+                            ),
+                    ])->modifyQueryUsing(function($query, $data) {
+                        $query->when($data['start_date'], fn($q) => $q->where('created_at', '>=', $data['start_date']))
+                            ->when($data['end_date'], fn($q) => $q->where('created_at', '<=', $data['end_date']));
+                    })
+                
             ], layout: FiltersLayout::AboveContent)
             ->recordActions([
                 ViewAction::make(),

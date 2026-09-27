@@ -26,7 +26,7 @@ class UserListStats extends Page
         $this->form->fill([
             'startDate' => $this->getFirstDayOfMonth(),
             'endDate' => $this->getToday(),
-            'role_types' => request('role_types', [])
+            'role_types' => [request('role_type', null)]
         ]);
     }
 

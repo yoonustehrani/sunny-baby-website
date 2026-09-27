@@ -13,12 +13,17 @@ class ListUsers extends ListRecords
 
     protected function getHeaderActions(): array
     {
+        $params = [];
+        $defaultRoleType = request('filters.role_type.value');
+        if ($defaultRoleType) {
+            $params['role_type'] = $defaultRoleType;
+        }
         return [
             CreateAction::make(),
             Action::make('stats')
                 ->label('آمار خریداران')
                 ->color('gray')
-                ->url(UserResource::getUrl('stats')),
+                ->url(UserResource::getUrl('stats', $params)),
         ];
     }
 }

@@ -101,8 +101,8 @@ class BuyerBarChart extends ChartWidget
             'scales' => [
                 'y' => [
                     'beginAtZero' => true,
-                    'type' => 'logarithmic',
-                    'min' => 0.9,
+                    // 'type' => 'logarithmic',
+                    // 'min' => 0.9,
                     'ticks' => [
                         'precision' => 0,
                         // 'stepSize' => 1
