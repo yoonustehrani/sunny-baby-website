@@ -57,7 +57,7 @@ trait CheckoutFormControllers
     public function applyDiscountCode()
     {
         $this->validateOnly('discount_code');
-        $discount = Discount::whereCode($this->discount_code)->active()->un->with('rules')->first();
+        $discount = Discount::whereCode($this->discount_code)->active()->unexpired()->with('rules')->first();
         $this->applyDiscount($discount);
     }
 
