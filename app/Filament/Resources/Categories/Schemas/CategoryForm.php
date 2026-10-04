@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories\Schemas;
 
 use App\Filament\Forms\Components\PhotoPicker;
+use App\Models\Category;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -19,18 +20,14 @@ class CategoryForm
                     ->translateLabel()
                     ->required(),
                 Select::make('parent_id')
-                    ->relationship(
-                        name: 'parent',
-                        titleAttribute: 'name',
-                        modifyQueryUsing: function(Builder $q, ?Model $record) {
-                            if ($record) {
-                                $q->where('parent_id', '<>', $record->getKey());
-                            }
-                        },
-                        ignoreRecord: true
-                    )
-                    ->preload()
-                    ->optionsLimit(3)
+                    ->options(function(?Category $record) {
+                        $categories = Category::query()
+                            ->when(!is_null($record), function ($q) use($record) {
+                                $q->where('id', $record->getKey())->where('parent_id', '<>', $record->getKey());
+                            })
+                            ->get();
+                        return flattenCategoryTree(buildCategoryTree($categories));
+                    })
                     ->searchable()
                     ->label('دسته‌بندی والد‌'),
                 PhotoPicker::make('image')
