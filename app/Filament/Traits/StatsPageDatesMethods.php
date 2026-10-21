@@ -8,6 +8,7 @@ use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Override;
@@ -97,6 +98,12 @@ trait StatsPageDatesMethods {
                             ->format('Y/m/d'),
                         ...$extra
                     ])
+                    ->footerActions([
+                        Action::make('submit')
+                            ->submit(null)
+                            ->label('اعمال')
+                    ])
+                    ->footerActionsAlignment(Alignment::Center)
                     ->columns(2),
             ])
             ->statePath('data');
