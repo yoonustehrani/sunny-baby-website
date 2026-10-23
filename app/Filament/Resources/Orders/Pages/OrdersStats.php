@@ -12,6 +12,7 @@ use App\Filament\Resources\Orders\Widgets\OrderStatusesPieChart;
 use App\Filament\Resources\Orders\Widgets\OrderTypesPieChart;
 use App\Filament\Resources\Orders\Widgets\OrderTypesRevenuePieChart;
 use App\Filament\Traits\StatsPageDatesMethods;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Resources\Pages\Page;
@@ -42,7 +43,8 @@ class OrdersStats extends Page
                 OrderStatus::PROCESSING->value,
                 OrderStatus::PACKAGED->value,
                 OrderStatus::SHIPPED->value,
-            ]
+            ],
+            'userId' => null
         ]);
     }
 
@@ -55,10 +57,29 @@ class OrdersStats extends Page
                 ->multiple()
                 ->reactive(),
             Select::make('orderType')
-                ->label('سفارش دهنده')  
+                ->label('نوع سفارش')  
                 ->options(OrderType::class)
                 ->multiple()
                 ->reactive(),
+            Select::make('userId')
+                ->reactive()
+                ->label('خریدار')
+                ->searchable()
+                ->getSearchResultsUsing(function (?string $search): array {
+                    $query = User::query();
+
+                    if (filled($search)) {
+                        $query->where('phone_number', 'like', "%{$search}%")
+                            ->orWhere('name', 'like', "{$search}%");
+                    }
+
+                    return $query->limit(5)->get()->mapWithKeys(function ($model, $key) {
+                        return [$model->getKey() => "{$model->name}($model->phone_number)"];
+                    })->toArray();
+                })
+                ->getOptionLabelUsing(
+                    fn (string $value): ?string => User::find($value)?->id
+                )
         ]);
     }
 
@@ -71,7 +92,8 @@ class OrdersStats extends Page
                 'startDate' => $this->data['startDate'] ?? null,
                 'endDate' => $this->data['endDate'] ?? null,
                 'orderStatus' => $this->data['orderStatus'],
-                'orderType' => $this->data['orderType']
+                'orderType' => $this->data['orderType'],
+                'userId' => $this->data['userId']
             ];
         }
         return [];

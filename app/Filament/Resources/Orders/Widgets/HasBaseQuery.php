@@ -22,6 +22,9 @@ trait HasBaseQuery
     #[Reactive]
     public ?array $orderType = null;
 
+    #[Reactive]
+    public null|int|string $userId = null;
+
     protected function getBaseQueryClone()
     {
         $query = Order::query()
@@ -29,7 +32,8 @@ trait HasBaseQuery
             ->when($this->startDate, fn ($q) => $q->whereDate($q->qualifyColumn('created_at'), '>=', $this->startDate))
             ->when($this->endDate, fn ($q) => $q->whereDate($q->qualifyColumn('created_at'), '<=', $this->endDate))
             ->when($this->orderStatus, fn($q) => $q->whereIn('status', $this->orderStatus))
-            ->when($this->orderType, fn($q) => $q->whereIn('type', $this->orderType));
+            ->when($this->orderType, fn($q) => $q->whereIn('type', $this->orderType))
+            ->when($this->userId, fn($q) => $q->where('user_id', $this->userId));
 
         return (clone $query);
     }
