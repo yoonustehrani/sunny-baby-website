@@ -64,46 +64,43 @@ class ProductListStats extends Page
     {
         return $this->getDateForm($schema, [
             Select::make('categories')
-                ->options(function() {
-                    $categories = Category::all();
-                    return flattenCategoryTree(buildCategoryTree($categories));
-                })
+                ->options(fn() => get_categories_tree())
                 ->multiple()
                 ->searchable()
                 ->translateLabel()
                 ->maxItems(4)
                 ->live()
                 ->reactive(),
-            Select::make('productIds')
-                ->multiple()
-                ->label('محصولات')
-                ->required()
-                ->translateLabel()
-                ->searchable()
-                ->getSearchResultsUsing(function (?string $search): array {
-                    $query = Product::query()
-                        // ->forShopList()
-                        ->with('cover_images.file');
+            // Select::make('productIds')
+            //     ->multiple()
+            //     ->label('محصولات')
+            //     ->required()
+            //     ->translateLabel()
+            //     ->searchable()
+            //     ->getSearchResultsUsing(function (?string $search): array {
+            //         $query = Product::query()
+            //             // ->forShopList()
+            //             ->with('cover_images.file');
 
-                    if (filled($search)) {
-                        $query->where('title', 'like', "%{$search}%")
-                            ->orWhere('sku', 'like', "{$search}%");
-                    }
+            //         if (filled($search)) {
+            //             $query->where('title', 'like', "%{$search}%")
+            //                 ->orWhere('sku', 'like', "{$search}%");
+            //         }
 
-                    return $query
-                        ->limit(5)
-                        ->get()
-                        ->mapWithKeys(function (Product $product): array {
-                            return [
-                                $product->id => product_select_option_html($product),
-                            ];
-                        })
-                        ->all();
-                })
-                ->allowHtml()
-                ->getOptionLabelsUsing(
-                    fn (string $value): ?string => Product::find($value)?->id
-                ),
+            //         return $query
+            //             ->limit(5)
+            //             ->get()
+            //             ->mapWithKeys(function (Product $product): array {
+            //                 return [
+            //                     $product->id => product_select_option_html($product),
+            //                 ];
+            //             })
+            //             ->all();
+            //     })
+            //     ->allowHtml()
+            //     ->getOptionLabelsUsing(
+            //         fn (string $value): ?string => Product::find($value)?->id
+            //     ),
                 // ->afterStateUpdated(function (callable $set, callable $get) {
                 //     $set('variation', false);
                 //     $set('quantity', false);

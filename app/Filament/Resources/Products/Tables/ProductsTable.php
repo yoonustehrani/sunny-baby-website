@@ -130,10 +130,7 @@ class ProductsTable
                             $query->whereHas('categories', fn($q2) => $q2->whereIn('id', $data['values']));
                         }
                     })
-                    ->options(function() {
-                        $categories = Category::all();
-                        return flattenCategoryTree(buildCategoryTree($categories));
-                    })
+                    ->options(fn() => get_categories_tree())
                     ->multiple()
                     ->searchable()
                     ->translateLabel(),

@@ -217,10 +217,7 @@ class CreateProductWizardForm
                                     titleAttribute: 'name',
                                     // modifyQueryUsing: fn (Builder $query) => $query->with('parent.parent'),
                                 )
-                                ->options(function() {
-                                    $categories = Category::all();
-                                    return flattenCategoryTree(buildCategoryTree($categories));
-                                })
+                                ->options(fn() => get_categories_tree())
                                 ->multiple()
                                 ->searchable()
                                 ->translateLabel()

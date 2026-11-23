@@ -26,7 +26,7 @@ class CategoryForm
                                 $q->where('id', $record->getKey())->where('parent_id', '<>', $record->getKey());
                             })
                             ->get();
-                        return flattenCategoryTree(buildCategoryTree($categories));
+                        return flattenCategoryTree(buildCategoryTree($categories->toArray()));
                     })
                     ->searchable()
                     ->label('دسته‌بندی والد‌'),

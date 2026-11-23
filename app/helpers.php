@@ -4,6 +4,7 @@ use App\Enums\ComparingOperatorType;
 use App\Enums\ProductType;
 use App\Facades\Shipping;
 use App\Models\Address;
+use App\Models\Category;
 use App\Models\File;
 use App\Models\Product;
 use App\Models\Setting;
@@ -13,6 +14,7 @@ use App\Services\CartService;
 use App\Services\Shipping\Carrier;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Milon\Barcode\Facades\DNS1DFacade;
@@ -108,7 +110,7 @@ if (! function_exists('slugify')) {
 }
 
 if (! function_exists('buildCategoryTree')) {
-    function buildCategoryTree(array|Collection $categories, $parentId = null, $parent_key = 'parent_id', $id_key = 'id'): array
+    function buildCategoryTree(array $categories, $parentId = null, $parent_key = 'parent_id', $id_key = 'id'): array
     {
         $branch = [];
 
@@ -129,6 +131,9 @@ if (! function_exists('buildCategoryTree')) {
 if (! function_exists('flattenCategoryTree')) {
     function flattenCategoryTree(array|Collection $categories, int $level = 0): array
     {
+        if (! is_array($categories)) {
+            $categories = $categories->toArray();
+        }
         $result = [];
 
         foreach ($categories as $category) {
@@ -361,5 +366,17 @@ if (! function_exists('product_select_option_html')) {
                 <span>{$sku}</span>
             </div>
         HTML;
+    }
+}
+
+if (! function_exists('get_categories_tree')) {
+    function get_categories_tree()
+    {
+        return Cache::remember('category-tree-flattened', 60 * 10, function() {
+            $categories = Category::all();
+            return flattenCategoryTree(
+                buildCategoryTree($categories->toArray())
+            );
+        });
     }
 }

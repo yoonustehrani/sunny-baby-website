@@ -3,17 +3,23 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Resources\Activities\ActivityResource;
+use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Pages\OrdersStats;
+use App\Filament\Resources\Products\Pages\ProductListStats;
+use App\Filament\Resources\Users\Pages\UserListStats;
 use App\Filament\Widgets\DashboardLatestReviews;
 use App\Filament\Widgets\DashboardTodaySalesStats;
 use App\Filament\Widgets\LatestProcessingOrders;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use App\Http\Controllers\ApiMediaController;
+use App\Models\Order;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -56,7 +62,24 @@ class AdminPanelProvider extends PanelProvider
                 'orange' => Color::Orange,
                 'pink' => Color::Pink,
             ])
+            ->navigationItems([
+                NavigationItem::make('آمار سفارش‌ها')
+                    ->label('آمار سفارش‌ها')
+                    ->group('تجزیه و تحلیل')
+                    ->url(fn (): string => OrdersStats::getUrl()),
+                NavigationItem::make('آمار خریداران')
+                    ->label('آمار خریداران')
+                    ->group('تجزیه و تحلیل')
+                    ->url(fn (): string => UserListStats::getUrl()),
+                NavigationItem::make('آمار محصولات')
+                    ->label('آمار محصولات')
+                    ->group('تجزیه و تحلیل')
+                    ->url(fn (): string => ProductListStats::getUrl()),
+            ])
             ->navigationGroups([
+                NavigationGroup::make()
+                    ->label('تجزیه و تحلیل')
+                    ->icon('heroicon-o-chart-bar'),
                 NavigationGroup::make()
                     ->label('فروشگاه'),
                 NavigationGroup::make()
