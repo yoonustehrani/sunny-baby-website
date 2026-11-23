@@ -73,7 +73,79 @@ class ProductListStats extends Page
                 ->translateLabel()
                 ->maxItems(4)
                 ->live()
-                ->reactive()
+                ->reactive(),
+            Select::make('productIds')
+                ->multiple()
+                ->label('محصولات')
+                ->required()
+                ->translateLabel()
+                ->searchable()
+                ->getSearchResultsUsing(function (?string $search): array {
+                    $query = Product::query()
+                        // ->forShopList()
+                        ->with('cover_images.file');
+
+                    if (filled($search)) {
+                        $query->where('title', 'like', "%{$search}%")
+                            ->orWhere('sku', 'like', "{$search}%");
+                    }
+
+                    return $query
+                        ->limit(5)
+                        ->get()
+                        ->mapWithKeys(function (Product $product): array {
+                            return [
+                                $product->id => product_select_option_html($product),
+                            ];
+                        })
+                        ->all();
+                })
+                ->allowHtml()
+                ->getOptionLabelsUsing(
+                    fn (string $value): ?string => Product::find($value)?->id
+                ),
+                // ->afterStateUpdated(function (callable $set, callable $get) {
+                //     $set('variation', false);
+                //     $set('quantity', false);
+                //     $p = $get('product');
+                //     if (is_null($p)) {
+                //         $set('parent_product_id', null);
+                //         $set('product_id', null);
+                //         return;
+                //     }
+
+                //     $p = Product::find($p);
+                //     if ($p->type == ProductType::VARIABLE) {
+                //         $set('product_id', null);
+                //         $set('parent_product_id', $p->id);
+                //     } else {
+                //         $set('product_id', $p->id);
+                //         $set('parent_product_id', null);
+                //     }
+                // }),
+            // Select::make('productIds')
+            //     ->multiple()
+            //     ->searchable()
+            //     ->translateLabel()
+            //     ->maxItems(4)
+            //     ->live()
+            //     ->reactive()
+            //     ->getSearchResultsUsing(function(string $search) {
+            //         $query = Product::query()
+            //             ->where('id', '<>', $this->getOwnerRecord()->getKey())
+            //             ->notVariants();
+            //         if ($search) {
+            //             $query->where('title', 'like', "%{$search}%")
+            //                 ->orWhere('sku', 'like', "%{$search}%");
+            //         }
+            //         return $query->limit(5)->pluck('title', 'id');
+            //     })
+            //     ->getOptionLabelsUsing(function (array $values) {
+            //         return Product::query()
+            //             ->whereIn('id', $values)
+            //             // ->pluck($columns[0], 'id')
+            //             ->toArray();
+            //     })
         ]);
     }
 }

@@ -22,30 +22,6 @@ use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-if (! function_exists('product_select_option_html')) {
-    function product_select_option_html(Product $product)
-    {
-        $img = '';
-        $relation = $product->type === ProductType::VARIANT ? $product->cover_image : ($product->cover_images[0] ?? null);
-
-        if ($relation) {
-            $img = <<<HTML
-                <img class="h-15 w-auto rounded-md shadow-md" src="{$relation->file->thumbnail_url}">
-            HTML;
-        }
-
-        $sku = $product->sku ? 'کد ' . $product->sku : '';
-
-        return <<<HTML
-            <div class="flex items-center gap-2">
-                {$img}
-                <p class="text-base">{$product->title}</p>
-                <span>{$sku}</span>
-            </div>
-        HTML;
-    }
-}
-
 class CreateOrderForm
 {
     public static function configure(Schema $schema): Schema
