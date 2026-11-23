@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Milon\Barcode\Facades\DNS1DFacade;
-use Spatie\Activitylog\Facades\CauserResolver;
+use Spatie\Activitylog\Facades\Activity;
 
 if (! function_exists('farsi_numbers')) {
     function farsi_numbers(int|string $number) {
@@ -277,13 +277,7 @@ if (! function_exists('throwRelationshipTypeError')) {
 if (! function_exists('activity_log_causer_block')) {
     function activity_log_causer_block(Model $causer, callable $callback)
     {
-        $previousCauser = CauserResolver::resolve();
-        try {
-            CauserResolver::setCauser($causer);
-            $callback();
-        } finally {
-            CauserResolver::setCauser($previousCauser);
-        }
+        return Activity::defaultCauser($causer, $callback);
     }
 }
 

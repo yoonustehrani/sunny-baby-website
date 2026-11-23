@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 #[ObservedBy(OrderObserver::class)]
 class Order extends Model implements HasAttributeKeyLabels
@@ -28,7 +28,6 @@ class Order extends Model implements HasAttributeKeyLabels
     protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type', 'notes'];
     protected $appends = ['is_mutable'];
 
-    #[Override]
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logAll()->logExcept(['updated_at'])->logOnlyDirty();
