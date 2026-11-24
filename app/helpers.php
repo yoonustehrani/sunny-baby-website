@@ -12,8 +12,10 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\Shipping\Carrier;
+use Filament\Support\Colors\Color;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -362,7 +364,7 @@ if (! function_exists('product_select_option_html')) {
         return <<<HTML
             <div class="flex items-center gap-2">
                 {$img}
-                <p class="text-base">{$product->title}</p>
+                <p class="text-sm">{$product->title}</p>
                 <span>{$sku}</span>
             </div>
         HTML;
@@ -378,5 +380,12 @@ if (! function_exists('get_categories_tree')) {
                 buildCategoryTree($categories->toArray())
             );
         });
+    }
+}
+
+if (! function_exists('get_filament_colors')) {
+    function get_filament_colors(): SupportCollection
+    {
+        return collect([Color::Amber, Color::Purple, Color::Blue, Color::Green, Color::Red, Color::Pink, Color::Gray])->map(fn($x) => $x[500]);
     }
 }

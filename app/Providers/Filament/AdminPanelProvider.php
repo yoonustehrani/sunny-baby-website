@@ -3,9 +3,6 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Resources\Activities\ActivityResource;
-use App\Filament\Resources\Orders\OrderResource;
-use App\Filament\Resources\Orders\Pages\OrdersStats;
-use App\Filament\Resources\Products\Pages\ProductListStats;
 use App\Filament\Resources\Users\Pages\UserListStats;
 use App\Filament\Widgets\DashboardLatestReviews;
 use App\Filament\Widgets\DashboardTodaySalesStats;
@@ -61,20 +58,6 @@ class AdminPanelProvider extends PanelProvider
                 'secondary' => Color::Purple,
                 'orange' => Color::Orange,
                 'pink' => Color::Pink,
-            ])
-            ->navigationItems([
-                NavigationItem::make('آمار سفارش‌ها')
-                    ->label('آمار سفارش‌ها')
-                    ->group('تجزیه و تحلیل')
-                    ->url(fn (): string => OrdersStats::getUrl()),
-                NavigationItem::make('آمار خریداران')
-                    ->label('آمار خریداران')
-                    ->group('تجزیه و تحلیل')
-                    ->url(fn (): string => UserListStats::getUrl()),
-                NavigationItem::make('آمار محصولات')
-                    ->label('آمار محصولات')
-                    ->group('تجزیه و تحلیل')
-                    ->url(fn (): string => ProductListStats::getUrl()),
             ])
             ->navigationGroups([
                 NavigationGroup::make()

@@ -2,10 +2,7 @@
 
 namespace App\Filament\Resources\Products\Widgets;
 
-use App\Enums\ProductType;
 use App\Filament\Resources\Products\Widgets\HasBaseQuery;
-use App\Models\Product;
-use Filament\Support\Colors\Color;
 
 trait CalculatesSalesData
 {
@@ -16,7 +13,6 @@ trait CalculatesSalesData
         $items = $this->getBaseQueryClone()
             ->get();
 
-        // dd($this->endDate);
         $endDate = $this->endDate ?: now()->format('Y-m-d');
 
         $diffInMonths = intval(jalali($this->startDate)->toCarbon()->diffInMonths(
@@ -46,7 +42,7 @@ trait CalculatesSalesData
             }
         }
 
-        $datasets = $this->getProducts()->map(function ($product) use($items, $monthly, $labels) {
+        $datasets = $this->getProducts()->values()->map(function ($product, $key) use($items, $monthly, $labels) {
                 $items = $items->filter(fn($x) => $x->product_id === $product->getKey())->map(fn($item) => [
                     'quantity' => $item->quantity,
                     'total' => $item->total,
@@ -63,30 +59,15 @@ trait CalculatesSalesData
                     $data->put($key, $array->sum($this->targetKey));
                 });
 
-                $allAvg = $data->avg();
-
-                $colors = $data->map(function($sum) use ($allAvg) {
-                            $color = Color::Amber[500];
-                            switch (true) {
-                                case $sum == intval($allAvg):
-                                    break;
-                                case $sum < intval($allAvg):
-                                    $color = Color::Red[500];
-                                    break;
-                                case $sum > intval($allAvg):
-                                    $color = Color::Green[500];
-                                    break;
-                            }
-                            return $color;
-                        })->values();
+                $colors = get_filament_colors()->toArray();
                 return [
                     'label' => $product->title,
                     'data' => $data,
-                    'borderColor' => $colors->toArray(),
-                    'backgroundColor' => $colors->map(fn($x) => get_transparent_oklch($x, 20))->toArray()
+                    'borderColor' => [$colors[$key]],
+                    'backgroundColor' => [get_transparent_oklch($colors[$key], 20)],
                 ];
             })->toArray();
-    
+
         return [
             'labels' => $labels,
             'datasets' => $datasets

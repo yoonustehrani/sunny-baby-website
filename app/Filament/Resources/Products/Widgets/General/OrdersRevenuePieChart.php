@@ -12,21 +12,24 @@ class OrdersRevenuePieChart extends ChartWidget
 {
     use HasGenralBaseQuery;
 
-    protected ?string $heading = 'مجموع فروش';
+    protected ?string $heading = 'مجموع فروش بر حسب دسته‌بندی';
 
     protected function getData(): array
     {
         $items = $this->getBaseQueryClone()
             ->get();
-        $categories = Category::whereIn('id', $this->categories)->get();
-        $colors = [Color::Amber, Color::Blue, Color::Red, Color::Green];
+
+        $selectedCategories = $this->categories ?: Category::whereNull('parent_id')->pluck('id')->toArray();
+        
+        $categories = Category::whereIn('id', $selectedCategories)->get();
+        $colors = [Color::Amber, Color::Blue, Color::Red, Color::Green, Color::Pink];
         $colors = array_map(fn($c) => $c[500], $colors);
 
         $labels = $categories->pluck('name');
         
         $datasets = [];
 
-        if ($this->categories) {
+        if ($selectedCategories) {
             $datasets = [[
                 'data' => $categories->map(function(Category $category) use($items) {
                     $products = $category->products()->pluck('id');

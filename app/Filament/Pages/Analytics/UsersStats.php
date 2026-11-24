@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\Users\Pages;
+namespace App\Filament\Pages\Analytics;
 
 use App\Enums\UserRoleType;
 use App\Filament\Resources\Users\UserResource;
@@ -8,18 +8,23 @@ use App\Filament\Resources\Users\Widgets\General\BuyerBarChart;
 use App\Filament\Resources\Users\Widgets\General\UsersOrdersTable;
 use App\Filament\Traits\StatsPageDatesMethods;
 use Filament\Forms\Components\Select;
-use Filament\Resources\Pages\Page;
 use Filament\Schemas\Schema;
+use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use Override;
+use UnitEnum;
 
-class UserListStats extends Page
+class UsersStats extends Page
 {
     use StatsPageDatesMethods;
 
-    protected static string $resource = UserResource::class;
+    protected string $view = 'filament.pages.analytics.users-stats';
 
-    protected string $view = 'filament.resources.users.pages.user-list-stats';
+    protected static ?string $navigationLabel = 'آمار خریداران';
+
+    protected static string|UnitEnum|null $navigationGroup = 'تجزیه و تحلیل';
+
+    protected static ?string $title = 'آمار خریداران';
 
     public function mount(): void
     {

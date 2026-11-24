@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Products\Widgets\General;
 
+use App\Filament\Pages\Analytics\ProductStats;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Products\Widgets\Traits\HasGenralBaseQuery;
 use App\Models\Product;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -25,10 +28,24 @@ class ProductSalesTable extends TableWidget
         return ProductResource::table($table)
             ->description('آمار فروش این بخش فقط مربوط به آیتم های سفارش بوده و کدهای تخفیف استفاده شده روی سفارش ها در این بخش محاسبه نمی شود.')
             ->columns([
-                TextColumn::make('title')
+                TextColumn::make('row')
                     ->translateLabel()
-                    ->url(fn(Product $record) => ProductResource::getUrl('view', ['record' => $record->getKey()]))
+                    ->rowIndex()
+                    ->toggleable(),
+                ImageColumn::make('image')
+                    ->label('')
+                    ->getStateUsing(function(Product $record) {
+                        return getProductCoverImage($record)?->thumbnail_url;
+                    })->toggleable(),
+                TextColumn::make('title')
+                    ->wrap()
+                    ->searchable()
+                    ->translateLabel()
+                    ->url(fn(Product $record) => ProductStats::getUrl(['productId' => $record->getKey()]))
                     ->color('info'),
+                TextColumn::make('type')
+                    ->translateLabel()
+                    ->badge(),
                 TextColumn::make('total_quantity')
                     ->label('تعداد فروش')
                     ->numeric()
@@ -51,7 +68,7 @@ class ProductSalesTable extends TableWidget
             ])
             ->defaultSort('total_revenue', 'desc')
             ->query(function() {
-                return Product::query()->joinSub(
+                return Product::query()->with('cover_image.file', 'cover_images.file')->joinSub(
                     $this->getBaseQueryClone()
                         ->groupBy('product_id')
                         ->selectRaw('product_id, SUM(quantity) as total_quantity,
@@ -70,9 +87,12 @@ class ProductSalesTable extends TableWidget
                 ->groupBy('products.id');
             })
             // ->filters([])
+            ->groupedBulkActions([
+
+            ])
             ->recordActions([
-                ViewAction::make()
-                    ->url(fn(Product $record) => ProductResource::getUrl('view', ['record' => $record->getKey()]))
+                Action::make('view-stats')
+                    ->url(fn(Product $record) => ProductStats::getUrl(['productId' => $record->getKey()]))
             ]);
     }
 }

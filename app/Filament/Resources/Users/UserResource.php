@@ -6,7 +6,6 @@ use App\Enums\UserRoleType;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Resources\Users\Pages\UserListStats;
 use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\RelationManagers\OrdersRelationManager;
 use App\Filament\Resources\Users\RelationManagers\ReviewsRelationManager;
@@ -90,7 +89,6 @@ class UserResource extends Resource
         return [
             'index' => ListUsers::route('/'),
             'create' => CreateUser::route('/create'),
-            'stats' => UserListStats::route('/stats'),
             'edit' => EditUser::route('/{record}/edit'),
             'view' => ViewUser::route('/{record}'),
         ];

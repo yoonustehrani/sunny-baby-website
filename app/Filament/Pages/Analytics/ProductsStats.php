@@ -1,30 +1,34 @@
 <?php
 
-namespace App\Filament\Resources\Products\Pages;
+namespace App\Filament\Pages\Analytics;
 
-use App\Filament\Resources\Products\ProductResource;
-use App\Filament\Resources\Products\Widgets\General\NumberOfOrdersChart;
-use App\Filament\Resources\Products\Widgets\General\OrdersRevenuePieChart;
-use App\Filament\Resources\Products\Widgets\General\ProductSalesOverview;
-use App\Filament\Resources\Products\Widgets\General\ProductSalesTable;
-use App\Filament\Resources\Products\Widgets\General\RevenueOfOrdersChart;
+use App\Filament\Resources\Products\Widgets\General\{
+    NumberOfOrdersChart,
+    OrdersRevenuePieChart,
+    ProductSalesOverview,
+    ProductSalesTable,
+    RevenueOfOrdersChart
+};
 use App\Filament\Traits\StatsPageDatesMethods;
-use App\Models\Category;
-use App\Models\Product;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Resources\Pages\Page;
+use Filament\Pages\Page;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 use Override;
 
-class ProductListStats extends Page
+class ProductsStats extends Page
 {
     use StatsPageDatesMethods;
 
-    protected static string $resource = ProductResource::class;
+    protected string $view = 'filament.pages.analytics.products-stats';
 
-    protected string $view = 'filament.resources.products.pages.product-list-stats';
+    protected static ?string $navigationLabel = 'آمار محصولات';
 
-    protected static ?string $title = 'آمار فروش محصولات';
+    protected static string|UnitEnum|null $navigationGroup = 'تجزیه و تحلیل';
+
+    protected static ?string $title = 'آمار محصولات';
 
     public function mount(): void
     {
@@ -33,6 +37,19 @@ class ProductListStats extends Page
             'endDate' => $this->getToday(),
             'categories' => null,
         ]);
+    }
+
+    #[Override]
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('single-stats')
+                ->icon(Heroicon::OutlinedChartPie)
+                ->label('آمار تکی')
+                ->button()
+                ->color('gray')
+                ->url(fn() => ProductStats::getUrl())
+        ];
     }
 
     #[Override]
@@ -146,3 +163,4 @@ class ProductListStats extends Page
         ]);
     }
 }
+
