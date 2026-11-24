@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Pages\Analytics\UsersStats;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -23,7 +24,7 @@ class ListUsers extends ListRecords
             Action::make('stats')
                 ->label('آمار خریداران')
                 ->color('gray')
-                ->url(UserResource::getUrl('stats', $params)),
+                ->url(fn() => UsersStats::getUrl($params)),
         ];
     }
 }

@@ -2,6 +2,11 @@
 
 @source '../views/filament/**/*.blade.php';
 @source '../../../../vendor/rmsramos/activitylog/resources/**/*';
+@source '../../../../vendor/ariaieboy/filament-jalali/resources/**/*';
+
+.fi-fo-date-time-picker-calendar {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 
 /* 1. Target when Filament applies its dark mode class to the document */
 .dark .dark-mode-filepond .filepond--panel-root {

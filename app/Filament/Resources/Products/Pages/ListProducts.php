@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Enums\ProductType;
+use App\Filament\Pages\Analytics\ProductStats;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Products\Widgets\ProductsOverview;
 use Filament\Actions\Action;
@@ -29,7 +30,7 @@ class ListProducts extends ListRecords
                 ->color('gray')
                 ->label('مشاهده آمار')
                 ->icon(Heroicon::OutlinedChartPie)
-                ->url(ProductResource::getUrl('all-stats')),
+                ->url(fn() => ProductStats::getUrl()),
         ];
     }
 

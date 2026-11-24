@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Filament\Pages\Analytics\OrdersStats;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Widgets\OrderListStatsOverview;
 use App\Models\Order;
@@ -23,7 +24,7 @@ class ListOrders extends ListRecords
                 ->color('gray')
                 ->label('مشاهده آمار')
                 ->icon(Heroicon::OutlinedChartPie)
-                ->url(filament()->getResourceUrl(Order::class, 'stats', [])),
+                ->url(fn() => OrdersStats::getUrl()),
         ];
     }
     

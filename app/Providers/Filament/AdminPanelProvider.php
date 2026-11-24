@@ -61,9 +61,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 NavigationGroup::make()
-                    ->label('تجزیه و تحلیل')
-                    ->icon('heroicon-o-chart-bar'),
-                NavigationGroup::make()
                     ->label('فروشگاه'),
                 NavigationGroup::make()
                     ->label('امور مالی')
@@ -71,6 +68,11 @@ class AdminPanelProvider extends PanelProvider
                     ->collapsed(),
                 NavigationGroup::make()
                     ->label('کاربران')
+                    ->collapsible()
+                    ->collapsed(),
+                NavigationGroup::make()
+                    ->label('تجزیه و تحلیل')
+                    ->icon('heroicon-o-chart-bar')
                     ->collapsible()
                     ->collapsed(),
                 NavigationGroup::make()
