@@ -2,18 +2,17 @@
 
 namespace App\Livewire;
 
-use App\Enums\{CheckoutType, OrderStatus};
-use App\Exceptions\ProductStockUnavailable;
+use App\Enums\OrderStatus;
+use App\Exceptions\SwalException;
 use App\Facades\{Cart, DiscountControl, Payment, Shipping, Swal};
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
-use App\Models\{Discount, Order, Shipment, User};
+use App\Models\{Discount, Order, User};
 use App\Services\{CartService, OrderService};
-use App\Services\Shipping\Carrier;
+use App\Services\Checkout\CheckoutService;
 use App\Traits\{CheckoutFormControllers, LivewireAlerts};
-use Illuminate\Database\Eloquent\{Collection, ModelNotFoundException};
-use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\{Auth, Log, RateLimiter};
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -111,224 +110,61 @@ class ShowCheckout extends Component
         }
     }
 
-    protected function alertQuestionCancellingOrder(Order $prevOrder)
+    public function getCheckoutService()
     {
-        $this->alert(
-            Swal::question(
-                sprintf("شما یک سفارش در انتظار پرداخت به شماره %s دارید. با ادامه پرداخت این فاکتور، سفارش تکمیل نشده قبلی به صورت خودکار حذف میگردد. آیا مطمعن هستید؟", $prevOrder->tracking_code)
-            )
-            ->mergeParams([
-                'confirmButtonText' => 'بله',
-                'cancelButtonText' => 'خیر',
-                'buttonsStyling' => false,
-                'customClass' => [
-                    'confirmButton' => "btn btn-success tw:mx-1",
-                    'cancelButton' =>  "btn btn-danger tw:mx-1"
-                ],
-                'livewire' => [
-                    'confirmed' => ['retract-order', ['orderId' => $prevOrder->getKey()]],
-                    // 'cancelled' => ''
-                ]
-            ])
-        );
+        $checkoutService = new CheckoutService();
+        $checkoutService->checkout
+            ->setType($this->form->checkout_type)
+            ->setMutableOrderId($this->form->mutable_order_id)
+            ->setFinalize($this->form->finalize)
+            ->setAddress($this->form->getAddress())
+            ->setDiscounts($this->form->discounts);
+
+        if ($this->form->carrier_class) {
+            $checkoutService->checkout->setCarrierClass($this->form->carrier_class);
+        }
+        return $checkoutService;
     }
 
     public function submit()
     {
-        $methodRatelimitKey = 'checkout-submit:' . request()->ip();
-        if (RateLimiter::tooManyAttempts($methodRatelimitKey, 8)) {
-            $seconds = RateLimiter::availableIn($methodRatelimitKey);
-
-            $this->alert(Swal::error("{$seconds} ثانیه دیگر تلاش کنید.")->title('درخواست بیش از حد')->toast());
-            return;
-        }
-
-        RateLimiter::increment($methodRatelimitKey, 60);
-
         $this->form->phone = english_numbers($this->form->phone);
         $this->form->zip = english_numbers($this->form->zip) ?? '';
         $this->form->validate();
-
-        if (! Auth::check() && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-            $this->alert(Swal::error("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید"));
-            return;
-        }
 
         $user = Auth::user() ?: User::firstOrCreate(
             ['phone_number' => $this->form->phone],
             ['name' => $this->form->fullname]
         );
 
-        $prevSamePendingOrderId = null;
+        $checkoutService = $this->getCheckoutService();
+        $checkout = $checkoutService->checkout->setUser($user);
 
-        if ($prevOrders = $user->orders()->where('status', OrderStatus::PENDING)->get()) {
-            if ($prevOrders->count() > 3) {
-                $this->alert(
-                    Swal::error('لطفا پس از تعیین تکلیف سفارش های تسویه نشده قبلی اقدام به ثبت سفارش جدید کنید.')
-                        ->title('شما از قبل چند سفارش در انتظار پرداخت دارید.')
-                        ->html()
-                        ->noTimer()
-                );
-                return;
-            }
-            // Checking previous unpaid orders
-            foreach ($prevOrders as $prevOrder) {
-                $prevCart = $prevOrder->items()->unpaid()->pluck('quantity', 'product_id')->toArray();
-                $newCart = Cart::getItems()->toArray();
-                ksort($prevCart);
-                ksort($newCart);
-                // if unpaid items of the prevOrder are the very current cart
-                if ($prevCart == $newCart) {
-                    // if prevOrder is mutable and is not form->mutable_order_id
-                    if (!is_null($prevOrder->mutable_until) && $prevOrder->getKey() != $this->form->mutable_order_id) {
-                        continue;
-                    }
-                    // break out of foreach to pay the pending order that is the same as current cart
-                    $prevSamePendingOrderId = $prevOrder->getKey();
-                    break;
-                } else {
-                    $this->alertQuestionCancellingOrder($prevOrder);
-                    return;
-                }
-            }
-        }
-
-        // Registering Order
         try {
-            if ($prevSamePendingOrderId) {
-                $order = Order::findOrFail($prevSamePendingOrderId);
-                if ($order->status !== OrderStatus::PENDING) {
-                    $this->alert(Swal::error('دوباره تلاش کنید.')->title('خطایی رخ داد'));
-                    return;
-                }
-                $orderService = OrderService::fromRawItems([], $order);
-            } else {
-                $order = isset($this->form->mutable_order_id) && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER
-                    ? Order::findOrFail($this->form->mutable_order_id)
-                    : null;
-
-                $orderService = OrderService::fromCart(CartService::getInstance(), $order);
-                $orderService->checkQuantity();
-                switch ($this->form->checkout_type) {
-                    case CheckoutType::MUTABLE_ORDER:
-                        $orderService->makeOrderMutable();
-                        break;
-                    case CheckoutType::ADD_TO_PREVIOUS_ORDER:
-                        if ($this->form->finalize) {
-                            $order->mutable_until = now();
-                        }
-                        break;
-                }
-            }
-            
-
-            $checkoutData = $this->getCheckoutData();
-
-            // Setting Shipment
-            $shipment = null;
-            if ($this->form->isAddressRequired()) {
-                $address = $user->addresses()->save($this->form->getAddress());
-                $shipment_cost = $checkoutData['shipping_total'];
-                $shipment = $order?->shipment ?: new Shipment();
-                $shipment->fill([
-                    'address_id' => $address->id,
-                    'carrier_class' => $this->form->carrier_class,
-                    'cost' => $shipment_cost,
-                    'discount' => $checkoutData['shipping_discount'] ?? 0,
-                ]);
-            }
-
-            if ($this->form->finalize) {
-                $shipment_cost = $checkoutData['shipping_total'];
-                $shipment = $order->shipment;
-                $shipment->fill([
-                    'carrier_class' => $this->form->carrier_class,
-                    'cost' => $shipment_cost,
-                    'discount' => $checkoutData['shipping_discount'] ?? 0,
-                ]);
-            }
-
-            if ($shipment) {
-                $shipment->fill([
-                    'is_free' => $this->form->freeShipping()
-                ]);
-            }
-
+            $orderService = $checkoutService->process();
             $orderService->setOrderNotes($this->form->note);
-
             // Saving the order (+ items and shipment)
             $order = $orderService->save(
-                user: $user,
-                shipment: $shipment,
-                discounts: $this->form->discounts
+                user: $checkout->user,
+                shipment: $checkout->shipment,
+                discounts: $checkout->discounts
             );
-
-            $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
-
-            $this->dispatch('payment-redirecting');
-            try {
-                // Redirecting to payment service
-                return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => $gatewayName]);
-            } catch (\Throwable $th) {
-                return $this->redirectRoute('user-account.orders');
-            }
-        } catch(ProductStockUnavailable $th) {
-            $product = $th->product;
-            $action = 'کسر';
-            if ($product->available_stock == 0) {
-                Cart::remove($product->getKey());
-                $action = 'حذف';
-            } else {
-                Cart::update($product->getKey(), $product->available_stock);
-            }
-            $this->alert(
-                Swal::error($th->getMessage() . '. ' . "از سبد شما $action شد.")->noTimer()
-            );
-        } catch(ModelNotFoundException $th) {
-            $this->alert(
-                Swal::error($th->getMessage())->title('خطا')->noTimer()
-            );
+        } catch(SwalException $exception) {
+            $this->alert($exception->getSweetAlert());
+            return;
         } catch (\Throwable $th) {
-            Log::error($th->getMessage());
-            $this->alert(
-                Swal::error($th->getMessage())->title('خطا')->noTimer()
-            );
+            throw $th;
         }
-    }
 
-    protected function getCheckoutData(): array
-    {
-        $data = [
-            'cart_total' => Cart::sums()['total'],
-            'shipping_total' => 0,
-            'total_discount' => 0,
-            'total' => 0,
-        ];
+        $gatewayName = array_last(explode('\\', $this->form->payment_gateway));
 
-        if ($this->form->carrier_class && $this->form->getAddressForShipment()) {
-            if (($this->form->finalize && $this->form->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) || $this->form->checkout_type == CheckoutType::DEFAULT) {
-                $data['shipping_total'] = $this->form->getCurrentCarrier()->calculate();
-            }
+        $this->dispatch('payment-redirecting');
+        try {
+            // Redirecting to payment service
+            return $this->redirectRoute('orders.pay', ['order' => $order, 'gateway' => $gatewayName]);
+        } catch (\Throwable $th) {
+            return $this->redirectRoute('user-account.orders');
         }
-        
-        $data['total'] = array_sum($data);
-        
-        if ($this->form->discounts->count() > 0) {
-            $calculatedDiscounts = DiscountControl::calculateDiscounts($data['cart_total'], $data['shipping_total'], $this->form->discounts);
-            
-            $data = array_merge($data, $calculatedDiscounts['data']);
-
-            $data['total'] -= $data['order_discount'];
-            $data['total'] -= $data['shipping_discount'];
-            
-            $data['total_discount'] += $data['shipping_discount'];
-            $data['total_discount'] += $data['order_discount'];
-
-            if ($data['total'] < 0) {
-                $data['total'] = 0;
-            }
-        }
-        return $data;
     }
 
     public function render()
@@ -336,7 +172,9 @@ class ShowCheckout extends Component
         if (Cart::count() == 0) {
             $this->redirect(ShowCart::class);
         }
-        $data = $this->getCheckoutData();
+        $checkoutService = $this->getCheckoutService();
+        $data = $checkoutService->checkout->getData();
+
         if (Auth::check()) {
             $data['user'] = Auth::user();
             if (! $this->form->phone) {
@@ -347,14 +185,14 @@ class ShowCheckout extends Component
             }
             $data['suspended_orders'] = $this->getUserSuspendedOrders();
         }
-        
+
         return view(
             'livewire.show-checkout',
             array_merge($data, [
-                'active_carriers' => $this->form->getActiveCarriers(),
+                'active_carriers' => $checkoutService->getActiveCarriers(),
                 'address_required' => $this->form->isAddressRequired(),
-                'current_carrier' => $this->form->getCurrentCarrier(),
-                'total_weight' => $this->form->getOrderTotalWeight(),
+                'current_carrier' => $checkoutService->checkout->getCurrentCarrier(),
+                'total_weight' => $checkoutService->checkout->getOrderTotalWeight(),
                 'payment_gateways' => get_payment_gateways()
             ])
         )->title(__('Check out'));

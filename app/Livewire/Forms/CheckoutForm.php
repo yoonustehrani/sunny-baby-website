@@ -3,18 +3,11 @@
 namespace App\Livewire\Forms;
 
 use App\Enums\CheckoutType;
-use App\Facades\Cart;
-use App\Facades\Shipping;
 use App\Models\Address;
-use App\Models\Discount;
-use App\Models\Order;
 use App\Models\Shipment;
-use App\Services\Shipping\Carrier;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
-use Livewire\Attributes\Validate;
 use Livewire\Form;
 
 class CheckoutForm extends Form
@@ -95,6 +88,11 @@ class CheckoutForm extends Form
         );
     }
 
+    public function isAddressRequired()
+    {
+        return $this->checkout_type !== CheckoutType::ADD_TO_PREVIOUS_ORDER;
+    }
+
     public function getAddressForShipment(): ?Address
     {
         if (! is_null($this->mutable_order_id)) {
@@ -120,61 +118,5 @@ class CheckoutForm extends Form
             'fullname'=> $this->fullname,
             'text' => $this->address
         ]);
-    }
-
-    public function isAddressRequired()
-    {
-        switch ($this->checkout_type) {
-            case CheckoutType::ADD_TO_PREVIOUS_ORDER:
-                return false;
-            default:
-                return true;
-                break;
-        }
-    }
-
-    public function getOrderTotalWeight(): int
-    {
-        $weight = Cart::getTotalWeight();
-        if ($this->mutable_order_id && $this->finalize && $this->checkout_type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
-            $previous_order = Order::find($this->mutable_order_id);
-            $weight += $previous_order->total_weight;
-        }
-        return $weight;
-    }
-
-    public function freeShipping()
-    {
-        return $this->discounts?->first(fn(Discount $discount) => $discount->hasFreeShipping()) ? true : false;
-    }
-
-    public function getCarrier(string $class): Carrier
-    {
-        return get_carrier($class, $this->getAddressForShipment(), $this->getOrderTotalWeight())
-            ->setFreeShipping($this->freeShipping());
-    }
-
-    public function getCurrentCarrier(): ?Carrier
-    {
-        if ($this->carrier_class) {
-            return $this->getCarrier($this->carrier_class);
-        }
-        return null;
-    }
-
-    public function getActiveCarriers(): ?Collection
-    {
-        if ($this->getAddressForShipment()
-            && (
-                $this->checkout_type == \App\Enums\CheckoutType::DEFAULT  
-                || ($this->checkout_type == \App\Enums\CheckoutType::ADD_TO_PREVIOUS_ORDER && $this->finalize)
-            )
-        ) {
-            return collect(Shipping::carriers())
-                ->map(fn($x) => $this->getCarrier($x))
-                ->filter(fn($x) => $x->isActive())
-                ->keyBy(fn($x) => $x::class);
-        }
-        return null;
     }
 }
