@@ -2,26 +2,22 @@
 
 namespace App\Providers;
 
-use App\Services\CartService;
+use App\Services\Cart\CartService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 class CartServiceProvider extends ServiceProvider
 {
-    /**
-     * Register services.
-     */
     public function register(): void
     {
-        $this->app->scoped(CartService::class, function(Application $app) {
-            return CartService::getInstance();
+        $this->app->scoped(CartService::class, function (Application $app): CartService {
+            $isAffiliate = (bool) ($app->get('auth')->user()?->is_affiliate ?? false);
+
+            return CartService::forContext($isAffiliate);
         });
     }
 
-    /**
-     * Bootstrap services.
-     */
-    public function boot(): void
+    public function boot(): void    
     {
         //
     }

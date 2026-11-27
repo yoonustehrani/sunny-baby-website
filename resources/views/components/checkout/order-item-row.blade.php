@@ -1,16 +1,14 @@
+@props(['item'])
 <li class="checkout-product-item">
     <figure class="img-product">
         @php
-            $item = $product->parent_id ? $product->parent : $product;
-            $image = $product->cover_images->count() > 0 ? $product->cover_images->first() : $product->cover_image;
-            if(!$image && $product->parent_id) {
-                $image = $item->cover_images->first();
-            }
+            $image = $item->getImage();
+            $product = $item->product;
         @endphp
         @if ($image)
             <img src="{{ asset($image->file->thumbnail_url) }}" alt="product">
         @endif
-        <span class="quantity">{{ $quantity }}</span>
+        <span class="quantity">{{ $item->quantity }}</span>
     </figure>
     <div class="content">
         <div class="info">
@@ -28,10 +26,10 @@
         </div>
         @if ($product->is_discounted)
             <div class="tw:flex tw:flex-col tw:grap-2 tw:items-end">
-                <span class="price tw:font-bold">{{ format_price($product->discounted_price * $quantity) }}</span>
+                <span class="price tw:font-bold">{{ format_price($product->discounted_price * $item->quantity) }}</span>
             </div>
         @else
-        <span class="price tw:font-bold">{{ format_price($product->price * $quantity) }}</span>
+        <span class="price tw:font-bold">{{ format_price($product->price * $item->quantity) }}</span>
         @endif
     </div>
 </li>

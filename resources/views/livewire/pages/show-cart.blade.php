@@ -1,4 +1,4 @@
-<section class="flat-spacing-11">
+<div class="flat-spacing-11">
     <div class="container">
         @if ($isEmpty)
         <div class="tf-page-cart text-center mt_140 mb_200">
@@ -20,8 +20,8 @@
                         </thead>
                         <tbody>
                             @if (count($items))
-                                @foreach ($items as $key => $item)
-                                    <livewire:cart-item wire:key="cart-item-{{ $item['product']->id }}" :product="$item['product']" :quantity="$item['quantity']"/>
+                                @foreach ($items as $item)
+                                    <x-cart.item-row :key='$item->product->getKey()' :$item/>
                                 @endforeach
                             @endif
                         </tbody>
@@ -110,4 +110,4 @@
         </div>
         @endif
     </div>
-</section>
+</div>

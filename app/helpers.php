@@ -10,7 +10,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Services\CartService;
+use App\Services\Cart\CartService;
 use App\Services\Shipping\Carrier;
 use Filament\Support\Colors\Color;
 use Illuminate\Database\Eloquent\Collection;
@@ -260,10 +260,21 @@ if (! function_exists('routeIs')) {
     }
 }
 
+if (! function_exists('cart')) {
+    function cart(?bool $isAffiliate = null): CartService
+    {
+        if ($isAffiliate !== null) {
+            return CartService::forContext($isAffiliate);
+        }
+
+        return app(CartService::class);
+    }
+}
+
 if (! function_exists('affiliate_cart')) {
     function affiliate_cart(): CartService
     {
-        return CartService::getInstance(is_affiliate: true);
+        return cart(isAffiliate: true);
     }
 }
 

@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Facades\Cart;
 use App\Facades\Swal;
 use App\Models\Product;
 use App\Traits\LivewireAlerts;
@@ -95,7 +94,7 @@ class AdvancedAddToCartSection extends Component
     public function addToCart(string|int $productId)
     {
         try {
-            Cart::add($productId, $this->n);
+            cart()->add($productId, $this->n);
             $this->dispatch('cart-updated');
             $this->dispatch('cart-updated-product.'. $productId);
             $this->alert(Swal::success(__("Added to cart")));

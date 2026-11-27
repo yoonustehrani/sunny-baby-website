@@ -2,7 +2,6 @@
 
 namespace App\Services\Shipping;
 
-use App\Facades\Cart;
 use App\Models\Setting;
 use Exception;
 

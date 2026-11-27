@@ -186,8 +186,8 @@
                             <hr class="tw:border-gray-400/80">
                         @endauth
                         <ul class="wrap-checkout-product">
-                            @foreach (\App\Facades\Cart::all() as $key => $item)
-                                <x-checkout.order-item wire:key="cart-item-{{ $item['product']->id }}" :product="$item['product']" :quantity="$item['quantity']"/>
+                            @foreach ($cart->all() as $item)
+                                <x-checkout.order-item-row :$item/>
                             @endforeach
                         </ul>
                         <div class="coupon-box">

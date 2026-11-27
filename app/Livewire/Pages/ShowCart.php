@@ -2,42 +2,26 @@
 
 namespace App\Livewire\Pages;
 
-use App\Facades\Cart;
 use App\Livewire\Forms\CartForm;
 use App\Livewire\ShowCheckout;
-use Illuminate\Support\Collection;
+use App\Traits\InteractsWithCart;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[On('cart-updated')]
 class ShowCart extends Component
 {
-    public Collection $items;
-    public bool $isEmpty;
-    public array $sums;
-    public CartForm $form;
+    use InteractsWithCart;
 
-    public function mount()
+    // public CartForm $form;
+
+    public function checkout(): void
     {
-        $this->updateItems();
-    }
-
-    #[On('cart-updated')]
-    public function updateItems()
-    {
-        $this->items = Cart::all();
-        $this->isEmpty = Cart::count() == 0;
-        $this->sums = Cart::sums();
-    }
-
-
-    public function checkout()
-    {
-        $this->form->save();
-        $this->redirect(ShowCheckout::class);
+        $this->redirect(ShowCheckout::class, navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.pages.cart')->title(__('Cart'));
+        return view('livewire.pages.show-cart', $this->getData())->title(__('Cart'));
     }
 }

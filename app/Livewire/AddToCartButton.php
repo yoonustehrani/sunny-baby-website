@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Facades\Cart;
 use App\Facades\Swal;
 use App\Models\Product;
 use App\Traits\LivewireAlerts;
@@ -25,13 +24,13 @@ class AddToCartButton extends Component
 
     public function updatedCount()
     {
-        Cart::update($this->product->id, $this->count);
+        cart()->update($this->product->id, $this->count);
         $this->dispatchEvents();
     }
 
     protected function getQuantity()
     {
-        return Cart::getProductQuantity($this->product->id);
+        return cart()->getProductQuantity($this->product->id);
     }
 
     protected function dispatchEvents()
@@ -43,7 +42,7 @@ class AddToCartButton extends Component
     public function add()
     {
         try {
-            Cart::add($this->product->id);
+            cart()->add($this->product->id);
             $this->dispatchEvents();
             $this->alert(Swal::success(__("Added to cart"))->toast());
         } catch (\Throwable $th) {
@@ -54,7 +53,7 @@ class AddToCartButton extends Component
     public function sub()
     {
         try {
-            Cart::update($this->product->id, $this->getQuantity() - 1);
+            cart()->update($this->product->id, $this->getQuantity() - 1);
             $this->dispatchEvents();
             $this->alert(Swal::info(__("Subtracted from cart"))->toast());
         } catch (\Throwable $th) {
@@ -65,7 +64,7 @@ class AddToCartButton extends Component
     #[On('cart-updated-product.{product.id}')]
     public function updatedInCart()
     {
-        $this->inCart = Cart::has($this->product->getKey());
+        $this->inCart = cart()->has($this->product->getKey());
         $this->count = $this->getQuantity();
     }
 

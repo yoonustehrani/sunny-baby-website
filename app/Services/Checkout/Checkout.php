@@ -3,7 +3,6 @@
 namespace App\Services\Checkout;
 
 use App\Enums\CheckoutType;
-use App\Facades\Cart;
 use App\Facades\DiscountControl;
 use App\Models\Address;
 use App\Models\Discount;
@@ -106,7 +105,7 @@ class Checkout
 
     public function getOrderTotalWeight(): int
     {
-        $weight = Cart::getTotalWeight();
+        $weight = cart()->getTotalWeight();
         if ($this->mutable_order_id && $this->finalize && $this->type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             $previous_order = Order::find($this->mutable_order_id);
             $weight += $previous_order->total_weight;
@@ -130,7 +129,7 @@ class Checkout
     public function getData(): array
     {
         $data = [
-            'cart_total' => Cart::sums()['total'],
+            'cart_total' => cart()->sums()['total'],
             'shipping_total' => 0,
             'total_discount' => 0,
             'total' => 0,

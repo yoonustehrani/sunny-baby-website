@@ -109,7 +109,7 @@ class CheckoutForm extends Form
     public function getAddress(): ?Address
     {
         $address = $this->getAddressForShipment();
-        if (!$address || ! $this->phone || !$this->fullname || !$this->address) {
+        if (!$address) {
             return null;
         }
         return $address->fill([

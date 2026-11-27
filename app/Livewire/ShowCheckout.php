@@ -4,11 +4,11 @@ namespace App\Livewire;
 
 use App\Enums\OrderStatus;
 use App\Exceptions\SwalException;
-use App\Facades\{Cart, DiscountControl, Payment, Shipping, Swal};
+use App\Facades\{DiscountControl, Payment, Shipping, Swal};
 use App\Livewire\Forms\CheckoutForm;
 use App\Livewire\Pages\ShowCart;
 use App\Models\{Discount, Order, User};
-use App\Services\{CartService, OrderService};
+use App\Services\{OrderService};
 use App\Services\Checkout\CheckoutService;
 use App\Traits\{CheckoutFormControllers, LivewireAlerts};
 use Illuminate\Database\Eloquent\Collection;
@@ -31,11 +31,11 @@ class ShowCheckout extends Component
 
     public function mount()
     {
-        if (Cart::count() == 0) {
+        if (cart()->count() == 0) {
             $this->redirect(ShowCart::class);
         }
         if ($this->form->note == '') {
-            $this->form->note = Cart::toArray()['meta']['note'] ?? '';
+            $this->form->note = cart()->toArray()['meta']['note'] ?? '';
         }
         if (! isset($this->form->discounts)) {
             $this->form->discounts = collect([]);
@@ -68,7 +68,7 @@ class ShowCheckout extends Component
             $prevDiscounts = $this->form->mutable_order_id ? Order::findOrFail($this->form->mutable_order_id)->discounts()->get() : [];
             $applicable = DiscountControl::applicableDiscounts(
                 discounts: $this->form->discounts->merge($auto_discounts)->merge($prevDiscounts),
-                cartService: CartService::getInstance(),
+                cartService: cart(),
                 paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
                 cityId: $this->form->getAddressForShipment()?->city_id,
                 provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
@@ -169,7 +169,7 @@ class ShowCheckout extends Component
 
     public function render()
     {
-        if (Cart::count() == 0) {
+        if (cart()->count() == 0) {
             $this->redirect(ShowCart::class);
         }
         $checkoutService = $this->getCheckoutService();
@@ -195,6 +195,6 @@ class ShowCheckout extends Component
                 'total_weight' => $checkoutService->checkout->getOrderTotalWeight(),
                 'payment_gateways' => get_payment_gateways()
             ])
-        )->title(__('Check out'));
+        )->with('cart', cart())->title(__('Check out'));
     }
 }

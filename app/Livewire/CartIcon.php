@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Facades\Cart;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -19,7 +18,7 @@ class CartIcon extends Component
     #[On('cart-updated')]
     public function updateCount()
     {
-        $this->count = Cart::count();
+        $this->count = cart()->count();
     }
 
     public function render()

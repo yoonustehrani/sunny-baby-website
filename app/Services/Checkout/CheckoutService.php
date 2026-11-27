@@ -6,12 +6,10 @@ use App\Enums\CheckoutType;
 use App\Enums\OrderStatus;
 use App\Exceptions\ProductStockUnavailable;
 use App\Exceptions\SwalException;
-use App\Facades\Cart;
 use App\Facades\Shipping;
 use App\Facades\Swal;
 use App\Models\Order;
 use App\Models\Shipment;
-use App\Services\CartService;
 use App\Services\OrderService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -71,7 +69,7 @@ class CheckoutService
                     ? Order::findOrFail($this->checkout->mutable_order_id)
                     : null;
 
-                $orderService = OrderService::fromCart(CartService::getInstance(), $order);
+                $orderService = OrderService::fromCart(cart(), $order);
                 $orderService->checkQuantity();
                 switch ($this->checkout->type) {
                     case CheckoutType::MUTABLE_ORDER:
@@ -125,10 +123,10 @@ class CheckoutService
             $product = $th->product;
             $action = 'کسر';
             if ($product->available_stock == 0) {
-                Cart::remove($product->getKey());
+                cart()->remove($product->getKey());
                 $action = 'حذف';
             } else {
-                Cart::update($product->getKey(), $product->available_stock);
+                cart()->update($product->getKey(), $product->available_stock);
             }
 
             throw new SwalException(
@@ -161,7 +159,7 @@ class CheckoutService
             foreach ($prevOrders as $prevOrder) {
                 $prevCart = $prevOrder->items()->unpaid()->pluck('quantity', 'product_id')->toArray();
                 // Cart?
-                $newCart = Cart::getItems()->toArray();
+                $newCart = cart()->getItems()->toArray();
                 ksort($prevCart);
                 ksort($newCart);
                 // if unpaid items of the prevOrder are the very current cart
