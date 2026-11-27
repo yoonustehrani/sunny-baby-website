@@ -127,7 +127,7 @@ class OrderInfolist
                 ->icon(Heroicon::Truck)
                 ->translateLabel()
                 ->columnSpanFull()
-                ->columns(2)
+                ->columns(3)
                 ->schema([
                     TextEntry::make('shipment.carrier_class')
                         ->formatStateUsing(fn($state) => $state ? Shipping::carrier($state)->getName() : null)
@@ -136,13 +136,22 @@ class OrderInfolist
                     TextEntry::make('shipment.tracking_number')
                         ->label('کد پیگیری')
                         ->placeholder('-'),
-                    TextEntry::make('shipment.cost')
-                        ->label('هزینه ارسال')
-                        ->placeholder('-'),
                     TextEntry::make('shipment.shipped_at')
                         ->label('تاریخ ارسال')
                         ->placeholder('-')
-                        ->jalaliDate()
+                        ->jalaliDate(),
+                    TextEntry::make('shipment.cost')
+                        ->label('هزینه ارسال')
+                        ->placeholder('-')
+                        ->suffix(' تومان'),
+                    TextEntry::make('shipment.discount')
+                        ->label('تخفیف')
+                        ->placeholder('-')
+                        ->suffix(' تومان'),
+                    TextEntry::make('shipment.pay_type')
+                        ->label('شرایط پرداخت')
+                        ->placeholder('-')
+                        ->badge(),
                 ])
                 ->hidden(fn(Model $record) => is_null($record->shipment) || is_null($record->shipment->carrier_class)),
             Section::make('آدرس')

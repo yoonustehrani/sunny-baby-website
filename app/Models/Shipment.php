@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ShipmentPayType;
 use App\Facades\Shipping;
 use App\Traits\HasMetaProperty;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +31,8 @@ class Shipment extends Model
     protected function casts()
     {
         return [
-            'shipped_at' => 'datetime'
+            'shipped_at' => 'datetime',
+            'pay_type' => ShipmentPayType::class
         ];
     }
 
