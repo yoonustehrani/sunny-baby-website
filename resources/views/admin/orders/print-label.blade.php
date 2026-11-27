@@ -164,7 +164,7 @@
                                 <th colspan="4">{{ format_price($order->subtotal) }}</th>
                             </tr>
                             <tr class="head-dates grye">
-                                <th colspan="3">مجموع تخفیف:</th>
+                                <th colspan="3">تخفیف سفارش:</th>
                                 <th colspan="4">{{ format_price($order->total_discount) }}</th>
                             </tr>
                             <tr class="head-dates grye">

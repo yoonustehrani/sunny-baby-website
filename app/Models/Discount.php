@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DiscountBasis;
 use App\Enums\DiscountMethod;
 use App\Enums\DiscountTargetType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,14 +17,31 @@ class Discount extends Model
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
     use HasFactory;
 
-    protected $fillable = ['auto_apply', 'name', 'code', 'method', 'target', 'value', 'max_discount_amount', 'is_active', 'is_exclusive', 'activates_at', 'expires_at', 'max_usage', 'max_user_usage'];
+    protected $fillable = [
+        'auto_apply',
+        'exclude_discounted_items',
+        'basis',
+        'name',
+        'code',
+        'method',
+        'target',
+        'value',
+        'max_discount_amount',
+        'is_active',
+        'is_exclusive',
+        'activates_at',
+        'expires_at',
+        'max_usage',
+        'max_user_usage'
+    ];
 
     public function casts(): array
     {
         return [
             'method' => DiscountMethod::class,
             'target' => DiscountTargetType::class,
-            'expires_at' => 'datetime'
+            'expires_at' => 'datetime',
+            'basis' => DiscountBasis::class
         ];
     }
 

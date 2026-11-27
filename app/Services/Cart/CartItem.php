@@ -54,10 +54,15 @@ readonly class CartItem
 
     public function discountTotal(bool $isAffiliate = false): float|int
     {
-        if ($isAffiliate || is_null($this->product->discount)) {
+        if ($isAffiliate || !$this->product->is_discounted) {
             return 0;
         }
 
         return $this->quantity * ($this->product->discount_amount ?? 0);
+    }
+
+    public function total(bool $isAffiliate = false)
+    {
+        return max(0, $this->subtotal($isAffiliate) - $this->discountTotal($isAffiliate));
     }
 }

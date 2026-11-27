@@ -3,12 +3,12 @@
 namespace App;
 
 use App\Enums\ComparingOperatorType;
-use App\Enums\{DiscountRuleType, DiscountTargetType, DiscountMethod};
+use App\Enums\{DiscountBasis, DiscountRuleType, DiscountTargetType, DiscountMethod};
 use App\Exceptions\DiscountException;
 use App\Facades\Payment;
 use App\Facades\Shipping;
-use App\Models\{Discount, Product, City, Category, Province};
-use App\Services\CartService;
+use App\Models\{Discount, Product, City, Category, Order, Province};
+use App\Services\Cart\CartService;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\Carrier;
 use Exception;
@@ -54,6 +54,10 @@ class DiscountManager
 
         if ($discount->target === DiscountTargetType::SHIPPING && !$carrier) {
             throw new DiscountException($discount, 'شیوه ارسال محصول تعیین نشده است.');
+        }
+
+        if ($discount->exclude_discounted_items && cart()->all()->filter(fn($item) => $item->discountTotal() == 0)->count() < 1) {
+            throw new DiscountException($discount, 'این کد فقط روی محصولات بدون تخفیف فعال می‌شود');
         }
 
         foreach ($discount->rules as $rule) {
@@ -120,24 +124,47 @@ class DiscountManager
     }
 
     /**
-     * @param int $items_total
+     * @param \Illuminate\Support\Collection<Discount> &$discounts
      * @param int $shipping_total
-     * @param \Illuminate\Support\Collection<Discount> $discounts
+     * @param Order $order
+     * @param bool $checkoutMode
      */
-    public function calculateDiscounts(int $items_total, int $shipping_total, Collection &$discounts)
+    public function calculateDiscounts(Collection &$discounts, int $shipping_total, ?Order $order = null, $checkoutMode = true)
     {
+        $cart = null;
+        $cart_sums = [];
+
+        if ($checkoutMode) {
+            $cart = cart();
+            $cart_sums = $cart->sums();
+            $items_total = $cart_sums['total'];
+        } else {
+            $items_total = $order?->subtotal ?: 0;
+        }
+
         $data = [
             'order_discount' => 0,
             'shipping_discount' => 0
         ];
 
-        $discounts->each(function(Discount $discount) use ($items_total, $shipping_total, &$data) {
+        $discounts->each(function(Discount $discount) use ($cart, $cart_sums, $checkoutMode, $items_total, $order, $shipping_total, &$data) {
             $amount = 0;
 
             switch ($discount->target) {
                 case DiscountTargetType::ORDER:
                     $key = 'order_discount';
                     $base = $items_total;
+                    if ($checkoutMode) {
+                        if ($discount->basis === DiscountBasis::ORDER && !is_null($order->getKey())) {
+                            $base += $order->subtotal;
+                        }
+                        if ($discount->exclude_discounted_items && $cart_sums['total_discount'] > 0) {
+                            // rebase on non-discounted items
+                            $base = $cart->all()
+                                ->filter(fn($x) => $x->discountTotal() <= 0)
+                                ->sum(fn($x) => $x->total());
+                        }
+                    }
                     break;
                 case DiscountTargetType::SHIPPING:
                     $key = 'shipping_discount';

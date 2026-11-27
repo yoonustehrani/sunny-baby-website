@@ -4,12 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
-use App\Facades\Cart;
 use App\Facades\Payment;
-use App\Models\Product;
 use App\Models\Transaction;
-use App\Services\Payment\Gateways\ZarinpalGateway;
-use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +39,7 @@ class TransactionController extends Controller
         if ($validated === true) {
             if (in_array($order->status, [OrderStatus::PENDING, OrderStatus::AWAITING_PAYMENT_CONFIRMATION])) {
                 // clearing cart
-                Cart::clear();
+                cart()->clear();
                 try {
                     DB::transaction(function() use($order, $transaction) {
                         $order->increment('total_paid', $transaction->amount);

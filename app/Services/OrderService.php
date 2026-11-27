@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Facades\CauserResolver;
 use App\Facades\DiscountControl;
 use App\Services\Cart\CartService;
+use App\Services\Checkout\Checkout;
 
 class OrderService
 {
@@ -186,8 +187,12 @@ class OrderService
         return $this;
     }
 
-    public function save(User $user, ?Shipment $shipment = null, ?SupportCollection $discounts = null): Order
+    // User $user,  ?Shipment $shipment = null, ?SupportCollection $discounts = null
+    public function save(Checkout $checkout): Order
     {
+        $shipment = $checkout->shipment;
+        $user = $checkout->user;
+
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->newItems))->lockForUpdate()->get();
@@ -195,13 +200,18 @@ class OrderService
             $this->checkQuantity();
             $this->order->fill($this->getOrderState());
 
-            if ($shipment) {
-                $cost = $shipment->total ?: 0;
-                $this->order->fill([
-                    'total' => ($this->order->total + $cost),
-                    'shipping_total' => $cost,
-                ]);
-            }
+            $checkout_data = $checkout->getData();
+            $this->order->fill($checkout_data);
+
+            $this->order->fill(['subtotal' => $checkout_data['cart_total']]);
+
+            // if ($shipment) {
+            //     $cost = $shipment->total ?: 0;
+            //     $this->order->fill([
+            //         'total' => ($this->order->total + $cost),
+            //         'shipping_total' => $cost,
+            //     ]);
+            // }
 
             $order = $this->order;
 
@@ -209,19 +219,20 @@ class OrderService
                 $order = $user->orders()->save($this->order);
             }
 
-            if ($discounts) {
-                $discountControl = DiscountControl::calculateDiscounts($order->subtotal, $order->shipping_total, $discounts);
-                $calculated = $discountControl['data'];
-
-                $order->fill([
-                    'total_discount' => $order->total_discount + array_sum($calculated),
-                    'total' => zero_if_negative($order->total - array_sum($calculated)),
-                    'shipping_total' => zero_if_negative($order->shipping_total - $calculated['shipping_discount'])
-                ]);
-
+            if ($order->isDirty()) {
                 $order->save();
+            }
 
-                $attachableDiscounts = $discountControl['discounts']->mapWithKeys(fn($item) => [
+            if ($checkout->discounts) {
+                // $order->fill([
+                //     'total_discount' => $order->total_discount + array_sum($calculated),
+                //     'total' => zero_if_negative($order->total - array_sum($calculated)),
+                //     'shipping_total' => zero_if_negative($order->shipping_total - $calculated['shipping_discount'])
+                // ]);
+
+                // $order->save();
+
+                $attachableDiscounts = $checkout->discounts->mapWithKeys(fn($item) => [
                     $item->id => ['total' => $item->applied_amount, 'user_id' => Auth::id()]
                 ])->toArray();
 
@@ -317,8 +328,8 @@ class OrderService
             ]);
 
             $order->fill([
-                'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
-                'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
+                'subtotal' => $items->sum(fn(OrderItem $x) => $x->total),
+                'total_discount' => $total_discount,
                 'shipping_total' => 0,
                 'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() - $total_discount,
                 'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),

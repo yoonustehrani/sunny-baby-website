@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Enums\ProductType;
+use App\Filament\Pages\Analytics\ProductStats;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use Filament\Actions\Action;
@@ -35,7 +36,7 @@ class ViewProduct extends ViewRecord
                 ->label('آمار محصول')
                 ->icon(Heroicon::OutlinedChartPie)
                 ->color('gray')
-                ->url(fn (Product $record): string => filament()->getResourceUrl($record::class, 'stats', ['record' => $record]))
+                ->url(fn (Product $record): string => ProductStats::getUrl(['productId' => $record->getKey()]))
                 ->openUrlInNewTab()
                 ->hidden(fn(Product $record) => $record->type === ProductType::VARIANT)
         ];

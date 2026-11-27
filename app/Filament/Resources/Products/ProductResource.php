@@ -58,7 +58,7 @@ class ProductResource extends Resource
             'variants' => SubProductsRelationManager::class,
             CategoriesRelationManager::class,
             DescriptorsRelationManager::class,
-            ActivitylogRelationManager::class,
+            // ActivitylogRelationManager::class,
             FeaturedProductsRelationManager::class,
             ReviewsRelationManager::class,
         ];

@@ -52,7 +52,7 @@ class DiscountsRelationManager extends RelationManager
                     ->suffix(' تومان')
             ])
             ->recordUrl(
-                fn ($record) => DiscountResource::getUrl('view', ['record' => $record])
+                fn ($record) => DiscountResource::getUrl('edit', ['record' => $record])
             );
     }
 }

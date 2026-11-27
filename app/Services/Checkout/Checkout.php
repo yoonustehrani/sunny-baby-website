@@ -18,12 +18,13 @@ class Checkout
     public CheckoutType $type;
     public User $user;
     public int|string|null $mutable_order_id;
-    public bool $finalize;
+    public ?bool $finalize = false;
     public ?string $carrier_class = null;
     public ?Address $address;
     public ?Shipment $shipment;
     public bool $freeShipping;
     public ?Collection $discounts;
+    public ?Order $mutableOrder = null;
 
     private function __construct()
     {
@@ -53,6 +54,9 @@ class Checkout
             throw new Exception('Mutable OrderId may be set only if checkout type is ADD_TO_PREVIOUS_ORDER');
         }
         $this->mutable_order_id = $orderId;
+        if ($orderId) {
+            $this->mutableOrder = Order::findOrFail($orderId);
+        }
         return $this;
     }
 
@@ -144,7 +148,7 @@ class Checkout
         $data['total'] = array_sum($data);
         
         if ($this->discounts->count() > 0) {
-            $calculatedDiscounts = DiscountControl::calculateDiscounts($data['cart_total'], $data['shipping_total'], $this->discounts);
+            $calculatedDiscounts = DiscountControl::calculateDiscounts($this->discounts, $data['shipping_total'], $this->mutableOrder);
             
             $data = array_merge($data, $calculatedDiscounts['data']);
 

@@ -74,7 +74,6 @@ class DiscountResource extends Resource
         return [
             'index' => ListDiscounts::route('/'),
             'create' => CreateDiscount::route('/create'),
-            'view' => ViewDiscount::route('/{record}'),
             'edit' => EditDiscount::route('/{record}/edit'),
         ];
     }

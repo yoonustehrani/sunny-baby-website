@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-#[On('cart-updated')]
 class ShowCheckout extends Component
 {
     use LivewireAlerts, CheckoutFormControllers;
@@ -53,6 +52,12 @@ class ShowCheckout extends Component
                 $this->form->note = Order::find($this->form->mutable_order_id)->notes;
                 break;
         }
+        $this->applyAutoDiscounts();
+    }
+
+    #[On('cart-updated')]
+    public function fresh()
+    {
         $this->applyAutoDiscounts();
     }
 
@@ -144,11 +149,7 @@ class ShowCheckout extends Component
             $orderService = $checkoutService->process();
             $orderService->setOrderNotes($this->form->note);
             // Saving the order (+ items and shipment)
-            $order = $orderService->save(
-                user: $checkout->user,
-                shipment: $checkout->shipment,
-                discounts: $checkout->discounts
-            );
+            $order = $orderService->save($checkout);
         } catch(SwalException $exception) {
             $this->alert($exception->getSweetAlert());
             return;

@@ -72,7 +72,7 @@ class OrderResource extends Resource
             'items' => RelationManagers\ItemsRelationManager::class,
             'transactions' => RelationManagers\TransactionsRelationManager::class,
             'discounts' => RelationManagers\DiscountsRelationManager::class,
-            ActivitylogRelationManager::class,
+            // ActivitylogRelationManager::class,
         ];
     }
 

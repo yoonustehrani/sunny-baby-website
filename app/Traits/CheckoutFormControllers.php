@@ -6,9 +6,10 @@ use App\Exceptions\DiscountException;
 use App\Facades\DiscountControl;
 use App\Facades\Payment;
 use App\Facades\Shipping;
+use App\Facades\Swal;
 use App\Models\Discount;
 use App\Models\Order;
-use App\Services\CartService;
+use App\Services\Cart\CartService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 
@@ -21,12 +22,12 @@ trait CheckoutFormControllers
     {
         if (! $discount) {
             $this->addError('discount_code', __('Invalid code'));
-            $this->dispatch('alert', type: 'error', message: __("Invalid code"));
+            $this->alert(Swal::error(__("Invalid code")));
             return;
         }
         
         if ($this->form->discounts->count() > 0 && $this->form->discounts->firstWhere('id', $discount->getKey())) {
-            $this->dispatch('alert', type: 'error', message: __("Code already applied"));
+            $this->alert(Swal::error(__("Code already applied")));
             return;
         }
 
@@ -35,7 +36,7 @@ trait CheckoutFormControllers
         try {
             DiscountControl::validateDiscounts(
                 discounts: $this->form->discounts->merge([$discount])->merge($prevDiscounts),
-                cartService: CartService::getInstance(),
+                cartService: cart(),
                 paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
                 cityId: $this->form->getAddressForShipment()?->city_id,
                 provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
@@ -43,13 +44,13 @@ trait CheckoutFormControllers
             );
         } catch(DiscountException $th) {
             $this->addError('discount_code', $th->getMessage());
-            $this->dispatch('alert', type: 'error', message: $th->getMessage());
+            $this->alert(Swal::error($th->getMessage()));
             return;
         } catch (\Throwable $th) {
             throw $th;
         }
         
-        $this->dispatch('alert', type: 'success', message: __("Code applied"));
+        $this->alert(Swal::success(__("Code applied")));
         $this->form->discounts = $this->form->discounts->push($discount);
         $this->discount_code = '';
     }

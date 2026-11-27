@@ -18,6 +18,8 @@ class DiscountsTable
     {
         return $table
             ->columns([
+                TextColumn::make('#')
+                    ->rowIndex(),
                 TextColumn::make('name')
                     ->label('نام')
                     ->toggleable()
@@ -54,6 +56,10 @@ class DiscountsTable
                 //     ->sortable(),
                 IconColumn::make('is_active')
                     ->label('فعال')
+                    ->toggleable()
+                    ->boolean(),
+                IconColumn::make('auto_apply')
+                    ->label('خودکار')
                     ->toggleable()
                     ->boolean(),
                 IconColumn::make('is_exclusive')
