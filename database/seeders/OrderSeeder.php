@@ -2,10 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\OrderStatus;
-use App\Enums\OrderType;
-use App\Enums\ProductType;
-use App\Enums\UserRoleType;
+use App\Enums\{OrderStatus, OrderType, ProductType, UserRoleType, ShipmentPayType};
 use App\Exceptions\ProductStockUnavailable;
 use App\Models\Address;
 use App\Models\Order;
@@ -18,6 +15,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+
 
 class OrderSeeder extends Seeder
 {
@@ -71,7 +69,7 @@ class OrderSeeder extends Seeder
                     'carrier_class' => PishtazCarrier::class,
                     'cost' => 0,
                     'discount' => 0,
-                    'is_free' => boolval(random_int(0, 10)),
+                    'pay_type' => boolval(random_int(0, 10)) ? ShipmentPayType::FREIGHT_FORWARD : ShipmentPayType::FREE,
                 ]);
                 if ($customer && boolval(random_int(0, 30))) {
                     $service->makeOrderMutable()->markOrderAsFinalized();

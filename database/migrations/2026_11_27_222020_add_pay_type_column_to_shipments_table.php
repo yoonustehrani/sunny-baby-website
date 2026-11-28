@@ -13,7 +13,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('shipments', function (Blueprint $table) {
-            $table->dropColumn(['is_free']);
             $table->integer('pay_type')->after('tracking_number')->default(ShipmentPayType::FREIGHT_FORWARD->value);
         });
     }
@@ -25,7 +24,6 @@ return new class extends Migration
     {
         Schema::table('shipments', function (Blueprint $table) {
             $table->dropColumn(['pay_type']);
-            $table->boolean('is_free')->default(false);
         });
     }
 };
