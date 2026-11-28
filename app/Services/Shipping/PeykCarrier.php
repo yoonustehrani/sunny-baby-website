@@ -2,7 +2,9 @@
 
 namespace App\Services\Shipping;
 
+use App\Enums\ShipmentPayType;
 use App\Models\City;
+use Illuminate\Support\Facades\Cache;
 
 class PeykCarrier extends Carrier
 {
@@ -11,6 +13,7 @@ class PeykCarrier extends Carrier
         $this->name = 'پیک موتوری';
         $this->description = 'مخصوص مشهد | تحویل ۲ روز کاری';
         $this->logo_url = asset('images/logo/snappbox-logo.svg');
+        $this->pay_type = ShipmentPayType::FREIGHT_FORWARD;
     }
 
     protected function calculateCost(): int
@@ -20,7 +23,7 @@ class PeykCarrier extends Carrier
 
     public function isActive(): bool
     {
-        $mashhadId = City::whereName('مشهد')->firstOrFail()->getKey();
+        $mashhadId = Cache::rememberForever(self::class . ':mashhadId', fn() => City::whereName('مشهد')->firstOrFail()->getKey());
         return $this->address->city_id == $mashhadId;
     }
 }

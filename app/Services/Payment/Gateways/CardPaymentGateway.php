@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Services\Payment\PaymentGateway;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Override;
 
@@ -41,7 +42,7 @@ class CardPaymentGateway extends PaymentGateway
 
     public function validateTransaction(): bool
     {
-        if (Auth::user()->isAdmin()) {
+        if (Auth::user()->isAdmin() && Gate::allows('update', $this->transaction)) {
             $this->transaction->markAsPaid();
             return true;
         }

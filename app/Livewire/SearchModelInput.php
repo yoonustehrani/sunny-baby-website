@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class SearchModelInput extends Component
@@ -21,10 +22,12 @@ class SearchModelInput extends Component
     public function mount()
     {
         $query = app($this->modelClass)->orderBy($this->getSearchKeys()[0]);
+        $cache_key = 'select-options:' . $this->name;
         if (isset($this->where)) {
+            $cache_key .= '@' . str_replace("'", '_', $this->where);
             $query->whereRaw($this->where);
         }
-        $this->results = $query->get();
+        $this->results = Cache::rememberForever($cache_key, fn() => $query->get());
     }
 
     protected function getSearchKeys()
@@ -48,6 +51,7 @@ class SearchModelInput extends Component
         $this->dispatch("unselect.option.{$this->name}");
     }
 
+    // TODO: take this to front
     public function updatedSearch()
     {
         if (strlen($this->search) < 2) {

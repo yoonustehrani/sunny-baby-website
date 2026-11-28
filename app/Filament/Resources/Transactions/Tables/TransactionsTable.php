@@ -61,11 +61,13 @@ class TransactionsTable
                     // ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->translateLabel()
+                    ->jalaliDateTime()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->translateLabel()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

@@ -15,6 +15,7 @@ use App\Traits\TranslatableFilamentModelLabels;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -111,10 +112,12 @@ class TransactionResource extends Resource
                                         ->url(fn ($state) => $state)
                                         ->openUrlInNewTab(),
                                     Action::make('approve')
-                                        ->label('تایید تراکنش')
+                                        ->label('تایید تراکنش کارت‌به‌کارت')
                                         ->icon('heroicon-o-check-circle')
                                         ->color('success')
-                                        ->url(fn(Model $record) => route('transactions.validate', ['transaction' => $record->id, 'gateway' => array_last(explode('\\', $record->method)), 'redirect_back' => true]))
+                                        ->action(fn($livewire, Transaction $record) => $livewire->redirect(
+                                            route('transactions.validate', ['transaction' => $record->id, 'gateway' => array_last(explode('\\', $record->method)), 'redirect_back' => true])
+                                        ))
                                         ->requiresConfirmation()
                                         ->visible(fn(Model $record) => $record->status === TransactionStatus::AWAITING_CONFIRMATION),
                                     Grid::make()
@@ -129,7 +132,9 @@ class TransactionResource extends Resource
                                                 ->numeric()
                                                 ->label('کارمزد')
                                                 ->suffix(' ریال'),
-                                        ])
+                                        ]),
+                                    KeyValueEntry::make('meta')
+                                        ->label('متا'),
                                 ])
                         ])
                         ->columnSpan(4),

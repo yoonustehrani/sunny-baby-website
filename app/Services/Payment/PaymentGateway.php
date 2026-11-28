@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Payment\Gateways\ZarinpalGateway;
 use App\Traits\ServiceGeneralMethods;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 abstract class PaymentGateway
 {
@@ -37,14 +38,23 @@ abstract class PaymentGateway
 
     public static function createTransaction(int $amount, User $user, Model $payable)
     {
-        $transaction = new Transaction([
-            'method' => static::class,
-            'amount' => $amount,
-            'status' => TransactionStatus::PENDING
-        ]);
-        $transaction->payable()->associate($payable);
-        $transaction = $user->transactions()->save($transaction);
-        $transaction->refresh();
-        return new static($transaction);
+        try {
+            DB::beginTransaction();
+            $payable->transactions()->whereStatus(TransactionStatus::PENDING)->lockForUpdate()->get()
+                ->each(fn($trx) => $trx->markAsCancelled('کاربر تراکنش جدیدی ایجاد کرد.'));
+            $transaction = new Transaction([
+                'method' => static::class,
+                'amount' => $amount,
+                'status' => TransactionStatus::PENDING
+            ]);
+            $transaction->payable()->associate($payable);
+            $transaction = $user->transactions()->save($transaction);
+            DB::commit();
+            $transaction->refresh();
+            return new static($transaction);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
     }
 }

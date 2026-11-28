@@ -9,12 +9,14 @@ use App\Models\Discount;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Services\Cart\CartService;
 use App\Services\Shipping\Carrier;
 use Exception;
 use Illuminate\Support\Collection;
 
 class Checkout
 {
+    public CartService $cart;
     public CheckoutType $type;
     public User $user;
     public int|string|null $mutable_order_id;
@@ -34,6 +36,12 @@ class Checkout
     public static function getInstance()
     {
         return new static();
+    }
+
+    public function setCart(CartService $cart)
+    {
+        $this->cart = $cart;
+        return $this;
     }
 
     public function setType(CheckoutType $type)
@@ -109,7 +117,7 @@ class Checkout
 
     public function getOrderTotalWeight(): int
     {
-        $weight = cart()->getTotalWeight();
+        $weight = $this->cart->getTotalWeight();
         if ($this->mutable_order_id && $this->finalize && $this->type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             $previous_order = Order::find($this->mutable_order_id);
             $weight += $previous_order->total_weight;
@@ -133,7 +141,7 @@ class Checkout
     public function getData(): array
     {
         $data = [
-            'cart_total' => cart()->sums()['total'],
+            'cart_total' => $this->cart->sums()['total'],
             'shipping_total' => 0,
             'total_discount' => 0,
             'total' => 0,

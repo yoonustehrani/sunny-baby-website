@@ -2,6 +2,7 @@
 
 namespace App\Services\Shipping;
 
+use App\Enums\ShipmentPayType;
 use App\Models\Setting;
 use Exception;
 
@@ -19,6 +20,7 @@ class PishtazCarrier extends Carrier
             throw new Exception('نرخ های پست پیشتاز تنظیم نشده اند.');
         }
         $this->config = $config;
+        $this->pay_type = ShipmentPayType::PREPAID;
     }
 
     protected function getConfig(): array

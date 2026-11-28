@@ -11,6 +11,7 @@ use App\Facades\Swal;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Services\OrderService;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -53,7 +54,7 @@ class CheckoutService
         $this->checkSubmitRateLimit();
         $this->checkLoginRequired();
         $this->checkForRepeatedOrder();
-
+        $this->checkIfCartDefined();
         // Creating OrderService
         try {
             if ($this->repeatedOrderId) {
@@ -69,7 +70,7 @@ class CheckoutService
                     ? Order::findOrFail($this->checkout->mutable_order_id)
                     : null;
 
-                $orderService = OrderService::fromCart(cart(), $order);
+                $orderService = OrderService::fromCart($this->checkout->cart, $order);
                 $orderService->checkQuantity();
                 switch ($this->checkout->type) {
                     case CheckoutType::MUTABLE_ORDER:
@@ -112,7 +113,7 @@ class CheckoutService
 
             if ($shipment) {
                 $shipment->fill([
-                    'is_free' => $this->checkout->freeShipping
+                    'pay_type' => $this->checkout->getCurrentCarrier()->pay_type
                 ]);
             }
 
@@ -123,10 +124,10 @@ class CheckoutService
             $product = $th->product;
             $action = 'کسر';
             if ($product->available_stock == 0) {
-                cart()->remove($product->getKey());
+                $this->checkout->cart->remove($product->getKey());
                 $action = 'حذف';
             } else {
-                cart()->update($product->getKey(), $product->available_stock);
+                $this->checkout->cart->update($product->getKey(), $product->available_stock);
             }
 
             throw new SwalException(
@@ -144,6 +145,11 @@ class CheckoutService
         }
     }
 
+    protected function placeOrder()
+    {
+        
+    }
+
     protected function checkForRepeatedOrder(): void
     {
         if ($prevOrders = $this->checkout->user->orders()->where('status', OrderStatus::PENDING)->get()) {
@@ -159,7 +165,7 @@ class CheckoutService
             foreach ($prevOrders as $prevOrder) {
                 $prevCart = $prevOrder->items()->unpaid()->pluck('quantity', 'product_id')->toArray();
                 // Cart?
-                $newCart = cart()->getItems()->toArray();
+                $newCart = $this->checkout->cart->getItems()->toArray();
                 ksort($prevCart);
                 ksort($newCart);
                 // if unpaid items of the prevOrder are the very current cart
@@ -211,6 +217,13 @@ class CheckoutService
     {
         if (! Auth::check() && $this->checkout->type == CheckoutType::ADD_TO_PREVIOUS_ORDER) {
             throw new SwalException(Swal::error("برای افزودن به سبد خرید قبلی باید وارد حساب شده باشید"));
+        }
+    }
+
+    protected function checkIfCartDefined(): void
+    {
+        if (! isset($this->checkout->cart)) {
+            throw new Exception('No cart defined');
         }
     }
 }

@@ -119,6 +119,7 @@ class ShowCheckout extends Component
     {
         $checkoutService = new CheckoutService();
         $checkoutService->checkout
+            ->setCart(cart())
             ->setType($this->form->checkout_type)
             ->setMutableOrderId($this->form->mutable_order_id)
             ->setFinalize($this->form->finalize)

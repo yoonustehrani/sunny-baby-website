@@ -28,6 +28,7 @@ class OrderService
     protected array $items = [];
     protected array $newItems = [];
     protected ?CartService $cart = null;
+    public Collection $products;
     /**
      * Create a new class instance.
      */
@@ -58,10 +59,13 @@ class OrderService
         }
 
         foreach ($rawOrderItems as $key => $value) {
-            $this->items[$key] = $value;
+            $prev = $this->items[$key] ?? 0;
+            $this->items[$key] = $prev + $value;
         }
 
         $this->newItems = $rawOrderItems;
+
+        $this->products = Product::whereIn('id', array_keys($this->items))->get();
 
         return $this;
     }
@@ -84,30 +88,37 @@ class OrderService
         $this->order->notes = $notes;
     }
 
+    protected function getProductById(int|string $productId): ?Product
+    {
+        return $this->products->firstWhere('id', $productId);
+    }
+
     public function checkQuantity()
     {
-        $products = $this->getItemsAsProduct();
         foreach ($this->newItems as $id => $quantity) {
-            $p = $products->firstWhere('id', $id);
+            $p = $this->getProductById($id);
+            $exception = null;
+
             if (! $p) {
                 $exception = (new ModelNotFoundException)->setModel(
                     Product::class, array_diff([$id], array_keys($this->items))
-                );
-                
+                );           
             }
+
             if ($p->available_stock < $quantity) {
-                throw new ProductStockUnavailable($p);
+                $exception = new ProductStockUnavailable($p);
             }
+
+            if ($exception) throw new $exception;
         }
         return $this;
     }
 
     public function getUnavailableNewItems(): Collection
     {
-        $products = $this->getNewItemsAsProduct();
         $filtered = [];
         foreach ($this->newItems as $id => $quantity) {
-            $p = $products->firstWhere('id', $id);
+            $p = $this->getProductById($id);
             if (! $p) {
                 throw (new ModelNotFoundException)->setModel(
                     Product::class, array_diff([$id], array_keys($this->items))
@@ -117,25 +128,14 @@ class OrderService
                 $filtered[] = $p->id;
             }
         }
-        return $products->filter(fn($x) => in_array($x->id, $filtered));
-    }
-
-    public function getItemsAsProduct(): Collection
-    {
-        return Product::whereIn('id', array_keys($this->items))->get();
-    }
-
-    public function getNewItemsAsProduct(): Collection
-    {
-        return Product::whereIn('id', array_keys($this->newItems))->get();
+        return $this->products->filter(fn($x) => in_array($x->id, $filtered));
     }
 
     public function getOrderItemsCollection(bool $onlyNewItems = false)
     {
-        $products = $this->getItemsAsProduct();
         $items = $onlyNewItems ? $this->newItems : $this->items;
-        return collect($items)->map(function($quantity, $key) use ($products) {
-            $product = $products->firstWhere('id', $key);
+        return collect($items)->map(function($quantity, $productId) {
+            $product = $this->getProductById($productId);
             $order_item = new OrderItem([
                 'product_id' => $product->getKey(),
                 'quantity' => $quantity,
@@ -149,8 +149,6 @@ class OrderService
     protected function getOrderState()
     {
         $items = $this->getOrderItemsCollection();
-        $products = $this->getItemsAsProduct();
-        $get_product = fn($id) => $products->firstWhere('id', $id);
 
         $shipping_total = 0;
 
@@ -159,13 +157,14 @@ class OrderService
         if ($this->order->getKey()) {
             $total_discount = $this->order->discounts()->get()->map(fn($d) => $d->pivot->total)->sum();
         }
+        $subtotal = $items->sum(fn(OrderItem $x) => $x->total);
 
         return [
-            'subtotal' => $items->map(fn(OrderItem $x) => $x->unit_price * $x->quantity)->sum(),
-            'total_discount' => $items->map(fn(OrderItem $x) => $x->unit_discount * $x->quantity)->sum() + $total_discount,
+            'subtotal' => $subtotal,
+            'total_discount' => $total_discount,
             'shipping_total' => $shipping_total,
-            'total' => $items->map(fn(OrderItem $x) => $x->total)->sum() + $shipping_total - $total_discount,
-            'total_weight' => $items->map(fn(OrderItem $x) => $get_product($x->product_id)->weight * $x->quantity)->sum(),
+            'total' => ($subtotal + $shipping_total) - $total_discount,
+            'total_weight' => $items->map(fn(OrderItem $x) => $this->getProductById($x->product_id)->weight * $x->quantity)->sum(),
             'status' => OrderStatus::PENDING
         ];
     }
@@ -187,11 +186,11 @@ class OrderService
         return $this;
     }
 
-    // User $user,  ?Shipment $shipment = null, ?SupportCollection $discounts = null
     public function save(Checkout $checkout): Order
     {
         $shipment = $checkout->shipment;
         $user = $checkout->user;
+        $checkoutData = $checkout->getData();
 
         try {
             DB::beginTransaction();
@@ -200,44 +199,49 @@ class OrderService
             $this->checkQuantity();
             $this->order->fill($this->getOrderState());
 
-            $checkout_data = $checkout->getData();
-            $this->order->fill($checkout_data);
-
-            $this->order->fill(['subtotal' => $checkout_data['cart_total']]);
-
-            // if ($shipment) {
-            //     $cost = $shipment->total ?: 0;
-            //     $this->order->fill([
-            //         'total' => ($this->order->total + $cost),
-            //         'shipping_total' => $cost,
-            //     ]);
-            // }
+            if ($shipment) {
+                $cost = $shipment->total ?: 0;
+                $this->order->fill([
+                    'total' => ($this->order->total + $cost),
+                    'shipping_total' => $cost,
+                ]);
+            }
 
             $order = $this->order;
+
+            $attachableDiscounts = [];
+
+            if ($checkout->discounts) {
+                $total_discount = $checkoutData['total_discount'];
+                $total = $checkoutData['total'];
+                if ($checkout->mutable_order_id) {
+                    $total_discount += $order->total_discount;
+                    $total += $order->total;
+                }
+                $order->fill([
+                    'total_discount' => $total_discount,
+                    'total' => $total,
+                    // needs to be checked when order is repeated
+                    'shipping_total' => $checkoutData['shipping_total']
+                    // max(0, $order->shipping_total - $checkoutData['shipping_discount'])
+                ]);
+
+                $attachableDiscounts = $checkout->discounts->mapWithKeys(fn($item) => [
+                    $item->id => ['total' => $item->applied_amount, 'user_id' => $user->getKey()]
+                ])->toArray();
+            }
 
             if (! $order->getKey()) {
                 $order = $user->orders()->save($this->order);
             }
 
-            if ($order->isDirty()) {
-                $order->save();
-            }
+            if ($order->isDirty()) $order->save();
 
-            if ($checkout->discounts) {
-                // $order->fill([
-                //     'total_discount' => $order->total_discount + array_sum($calculated),
-                //     'total' => zero_if_negative($order->total - array_sum($calculated)),
-                //     'shipping_total' => zero_if_negative($order->shipping_total - $calculated['shipping_discount'])
-                // ]);
-
-                // $order->save();
-
-                $attachableDiscounts = $checkout->discounts->mapWithKeys(fn($item) => [
-                    $item->id => ['total' => $item->applied_amount, 'user_id' => Auth::id()]
-                ])->toArray();
-
-                if (count($attachableDiscounts)) {
+            if (count($attachableDiscounts)) {
+                if ($checkout->mutable_order_id) {
                     $order->discounts()->attach($attachableDiscounts);
+                } else {
+                    $order->discounts()->sync($attachableDiscounts);
                 }
             }
 

@@ -146,7 +146,15 @@
                             </div>
                             @if ($form->provinceId)
                                 <div>
-                                    <livewire:search-model-input required where="province_id='{{ $form->provinceId }}'" modelClass='\App\Models\City' :value='$form->cityId' name='city' :label='__("City") . "/" . __("Town")'/>
+                                    <livewire:search-model-input 
+                                        wire:key='province-{{ $form->provinceId }}-cities'
+                                        required
+                                        where="province_id='{{ $form->provinceId }}'"
+                                        modelClass='\App\Models\City'
+                                        :value='$form->cityId'
+                                        name='city'
+                                        :label='__("City") . "/" . __("Town")'
+                                    />
                                     <x-error name='form.cityId'/>
                                 </div>
                             @endif

@@ -44,9 +44,11 @@
                         تاریخ سفارش : <i>{{ jalali($order->updated_at)->format('Y/m/d') }}</i>
                     </span>
                 </div>
-                <div class="my-barcode">
-                    {!! generate_barcode($order->tracking_code ?: strVal($order->getKey())) !!}
-                </div>
+                @unless ($invoiceMode)
+                    <div class="my-barcode">
+                        {!! generate_barcode($order->tracking_code ?: strVal($order->getKey())) !!}
+                    </div>
+                @endunless
             </div>
         </header>
         <main>
@@ -57,8 +59,8 @@
                         <!-- هدر برگه -->
                         <tbody>
                             <tr>
-                                <th class="tab-head seller">گیرنده</th>
-                                <th class="tab-head shoper ">فرستنده</th>
+                                <th class="tab-head seller">{{ $invoiceMode ? 'خریدار' : 'گیرنده' }}</th>
+                                <th class="tab-head shoper ">{{ $invoiceMode ? 'فروشنده' : 'فرستنده' }}</th>
                             </tr>
 
                             <tr>
@@ -164,16 +166,21 @@
                                 <th colspan="4">{{ format_price($order->subtotal) }}</th>
                             </tr>
                             <tr class="head-dates grye">
-                                <th colspan="3">تخفیف سفارش:</th>
+                                <th colspan="3">هزینه ارسال:</th>
+                                @if ($order->shipping_total)
+                                    <th colspan="2">{{ format_price($order->shipping_total) }}</th>
+                                @else
+                                    <th colspan="2">{{ $order->shipment->pay_type->getLabel() }}</th>
+                                @endif
+                                <th colspan="2">{{ $order->shipment->getMethod()?->getName() }}</th>
+                            </tr>
+                            <tr class="head-dates grye">
+                                <th colspan="3">تخفیف فاکتور:</th>
                                 <th colspan="4">{{ format_price($order->total_discount) }}</th>
                             </tr>
                             <tr class="head-dates grye">
                                 <th colspan="3">قابل پرداخت:</th>
                                 <th colspan="4">{{ format_price($order->total) }}</th>
-                            </tr>
-                            <tr class="head-dates grye">
-                                <th colspan="3">روش حمل و نقل:</th>
-                                <th colspan="4">{{ $order->shipment->getMethod()?->getName() }}</th>
                             </tr>
                             @endif
                         </tbody>

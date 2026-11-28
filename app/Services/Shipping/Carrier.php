@@ -2,6 +2,7 @@
 
 namespace App\Services\Shipping;
 
+use App\Enums\ShipmentPayType;
 use App\Models\Address;
 use App\Traits\ServiceGeneralMethods;
 
@@ -12,6 +13,7 @@ abstract class Carrier
     public Address $address;
     public int $weight;
     public bool $free_shipping = false;
+    public ShipmentPayType $pay_type;
     abstract public function isActive(): bool;
     abstract protected function calculateCost(): int;
 
@@ -20,10 +22,18 @@ abstract class Carrier
         return $this->free_shipping ? 0 : $this->calculateCost();
     }
 
+    public function getShipmentType(): ShipmentPayType
+    {
+        if (!$this->free_shipping && $this->calculate() == 0) {
+            $this->pay_type = ShipmentPayType::FREIGHT_FORWARD;
+        }
+        return $this->pay_type;
+    }
+
     public function getPriceLabel()
     {
         $total = $this->calculate();
-        $label = $this->free_shipping ? 'ارسال رایگان' : 'پس کرایه';
+        $label = $this->getShipmentType()->getLabel();
         
         return $total > 0 ? format_price($total) : $label;
     }
@@ -31,6 +41,9 @@ abstract class Carrier
     public function setFreeShipping(bool $free)
     {
         $this->free_shipping = $free;
+        if($free) {
+            $this->pay_type = ShipmentPayType::FREE;
+        }
         return $this;
     }
 

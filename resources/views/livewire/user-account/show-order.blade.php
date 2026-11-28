@@ -1,6 +1,9 @@
 <div class="my-account-content account-order tw:p-0!">
     <div class="tw:bg-white tw:border-1 tw:border-black/10 tw:shadow-md tw:rounded-md tw:p-4 tw:mb-12 tw:text-base tw:lg:text-lg">
-        <h4 class="tw:text-2xl tw:font-bold tw:mb-6">اطلاعات سفارش</h4>
+        <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mb-6">
+            <h4 class="tw:text-2xl tw:font-bold">اطلاعات سفارش</h4>
+            <a class="tw:disabled:bg-gray-300 tw:disabled:bg-gray-200 tw:disabled:border-0 tf-btn btn-fill animate-hover-btn radius-3 tw:w-fit justify-content-center" target="_blank" href="{{ route('label.single', ['order' => $order->getKey(), 'invoice' => true]) }}">دریافت فاکتور</a>
+        </div>
         <div class="tw:grid tw:gap-y-1 tw:grid-cols-2 tw:lg:grid-cols-4 tw:text-center">
             <p class="tw:font-bold tw:bg-gray-300 tw:p-1 tw:mr-1">شناسه پیگیری</p>
             <p class="tw:bg-gray-200 tw:p-1">{{ $order->tracking_code }}</p>

@@ -9,7 +9,8 @@ use Illuminate\Http\Request;
 
 class PrintLabelController extends Controller
 {
-    public function single(Order $order)
+    // make this safe
+    public function single(Order $order, Request $request)
     {
         $order->load(['shipment.address.city.province', 'items.product' => function($query) {
             $query->with('variables', 'parent');
@@ -20,12 +21,12 @@ class PrintLabelController extends Controller
         if (! in_array($order->status, [OrderStatus::PROCESSING, OrderStatus::PACKAGED])) {
             abort(403, 'وضعیت سفارش برای چاپ برچسب ارسال مناسب نیست.');
         }
-        // return $order;
-        return view('admin.orders.print-label', ['orders' => [$order]]);
+        return view('admin.orders.print-label', ['orders' => [$order], 'invoiceMode' => request()->has('invoice')]);
     }
 
     public function bulk(Request $request)
     {
+        abort_if(! $request->user()->isAdmin(), 403);
         $request->validate([
             'orders' => 'required',
             // 'orders.*' => 'numeric'
@@ -35,6 +36,6 @@ class PrintLabelController extends Controller
             $query->with('variables', 'parent');
         }]);
         $orders->load('user.business.logo');
-        return view('admin.orders.print-label', compact('orders'));
+        return view('admin.orders.print-label', compact('orders'))->with('invoiceMode', false);
     }
 }
