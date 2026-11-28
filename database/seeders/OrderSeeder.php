@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Enums\{OrderStatus, OrderType, ProductType, UserRoleType, ShipmentPayType};
+use App\Enums\{CheckoutType, OrderStatus, OrderType, ProductType, UserRoleType, ShipmentPayType};
 use App\Exceptions\ProductStockUnavailable;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Services\Checkout\CheckoutService;
 use App\Services\OrderService;
 use App\Services\Shipping\PishtazCarrier;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -74,11 +75,17 @@ class OrderSeeder extends Seeder
                 if ($customer && boolval(random_int(0, 30))) {
                     $service->makeOrderMutable()->markOrderAsFinalized();
                 }
+                $checkoutService = new CheckoutService();
+                $checkoutService->checkout
+                    ->setUser($user)
+                    ->setCart(cart())
+                    ->setType(CheckoutType::DEFAULT)
+                    ->setAddress($address)
+                    ->setShipment($shipment)
+                    ->setDiscounts(collect([]));
+
                 try {
-                    $savedOrder = $service->save(
-                        user: $user,
-                        shipment: $shipment,
-                    );
+                    $savedOrder = $service->save($checkoutService->checkout);
                     $savedOrder->status = OrderStatus::PROCESSING;
                     $date = $order['date'];
                     $savedOrder->created_at = $date;

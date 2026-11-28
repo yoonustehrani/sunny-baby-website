@@ -109,7 +109,7 @@ class OrderService
                 $exception = new ProductStockUnavailable($p);
             }
 
-            if ($exception) throw new $exception;
+            if ($exception) throw $exception;
         }
         return $this;
     }
@@ -211,7 +211,7 @@ class OrderService
 
             $attachableDiscounts = [];
 
-            if ($checkout->discounts) {
+            if ($checkout->discounts->count() > 0) {
                 $total_discount = $checkoutData['total_discount'];
                 $total = $checkoutData['total'];
                 if ($checkout->mutable_order_id) {

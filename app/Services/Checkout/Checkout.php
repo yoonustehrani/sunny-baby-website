@@ -19,7 +19,7 @@ class Checkout
     public CartService $cart;
     public CheckoutType $type;
     public User $user;
-    public int|string|null $mutable_order_id;
+    public int|string|null $mutable_order_id = null;
     public ?bool $finalize = false;
     public ?string $carrier_class = null;
     public ?Address $address;
