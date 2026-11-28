@@ -4,9 +4,9 @@ namespace App\Traits;
 
 trait ServiceGeneralMethods
 {
-    protected string $name;
-    protected string $description;
-    protected string $logo_url;
+    public string $name;
+    public string $description;
+    public string $logo_url;
 
     public function getName(): string
     {

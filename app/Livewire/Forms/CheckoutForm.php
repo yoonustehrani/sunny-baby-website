@@ -90,7 +90,7 @@ class CheckoutForm extends Form
 
     public function isAddressRequired()
     {
-        return $this->checkout_type !== CheckoutType::ADD_TO_PREVIOUS_ORDER;
+        return $this->checkout_type !== CheckoutType::ADD_TO_PREVIOUS_ORDER || $this->finalize;
     }
 
     public function getAddressForShipment(): ?Address
@@ -116,7 +116,8 @@ class CheckoutForm extends Form
             'zip'=> $this->zip ?: '1111111111',
             'phone_number'=> $this->phone,
             'fullname'=> $this->fullname,
-            'text' => $this->address
+            'text' => $this->address,
+            'city_id' => $this->cityId
         ]);
     }
 }

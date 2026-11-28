@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
 use App\Facades\Payment;
 use App\Models\Transaction;
+use App\Services\Payment\Gateways\WalletPaymentGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -32,6 +33,7 @@ class TransactionController extends Controller
             $transaction->refresh();
         }
         $transaction->load('payable', 'user');
+
         /**
          * @var \App\Models\Order $order
          */
@@ -41,12 +43,15 @@ class TransactionController extends Controller
                 // clearing cart
                 cart()->clear();
                 try {
-                    DB::transaction(function() use($order, $transaction) {
+                    DB::transaction(function() use($gateway, $order, $transaction) {
                         $order->increment('total_paid', $transaction->amount);
                         $order->update([
                             'status' => $order->is_mutable ? OrderStatus::SUSPENDED : OrderStatus::PROCESSING
                         ]);
                         $transaction->user->changeCredit(-1 * $transaction->amount, $transaction);
+                        if ($gateway instanceof WalletPaymentGateway) {
+                            $transaction->markAsPaid(); 
+                        }
                     });
                 } catch (\Throwable $th) {
                     // $transaction->update(['status' => TransactionStatus::PENDING]);

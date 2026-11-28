@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Facades\CauserResolver;
 use App\Facades\DiscountControl;
+use App\Models\Transaction;
 use App\Services\Cart\CartService;
 use App\Services\Checkout\Checkout;
 
@@ -191,7 +192,7 @@ class OrderService
         $shipment = $checkout->shipment;
         $user = $checkout->user;
         $checkoutData = $checkout->getData();
-
+        
         try {
             DB::beginTransaction();
             $products = Product::whereIn('id', array_keys($this->newItems))->lockForUpdate()->get();
@@ -255,6 +256,10 @@ class OrderService
                 $order->items()->saveMany($this->getOrderItemsCollection(onlyNewItems: true));
             });
 
+            // add to credit in special cases of order-based discounts
+            if ($checkoutData['total'] == 0 && $checkoutData['total_discount'] >= $checkoutData['cart_total']) {
+                $user->changeCredit($checkoutData['total_discount']);
+            }
             DB::commit();
             return $order;
         } catch (\Throwable $th) {

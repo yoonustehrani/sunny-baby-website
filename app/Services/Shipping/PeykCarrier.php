@@ -24,6 +24,6 @@ class PeykCarrier extends Carrier
     public function isActive(): bool
     {
         $mashhadId = Cache::rememberForever(self::class . ':mashhadId', fn() => City::whereName('مشهد')->firstOrFail()->getKey());
-        return $this->address->city_id == $mashhadId;
+        return strval($this->address->city_id) == strval($mashhadId);
     }
 }

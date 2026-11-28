@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Discounts\Schemas;
 
 use App\DiscountManager;
 use App\Enums\ComparingOperatorType;
+use App\Enums\DiscountBasis;
 use App\Enums\DiscountMethod;
 use App\Enums\DiscountRuleType;
 use App\Enums\DiscountTargetType;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\{Get, Set};
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
@@ -66,6 +68,13 @@ class CreateDiscountForm
                     Step::make('مقدار تخفیف')
                         ->columns(6)
                         ->schema([
+                            Radio::make('basis')
+                                ->label('مبنای محاسبه')
+                                ->options(DiscountBasis::class)
+                                ->default(DiscountBasis::CART)
+                                ->required()
+                                ->columnSpan(2)
+                                ->columns(2),
                             Radio::make('method')
                                 ->label('روش تخفیف')
                                 ->options(DiscountMethod::class)
@@ -102,9 +111,6 @@ class CreateDiscountForm
                             DateTimePicker::make('expires_at')
                                 ->label('تاریخ انقضا')
                                 ->jalali(),
-                            Toggle::make('is_exclusive')
-                                ->label('انحصاری')
-                                ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
                             Grid::make(2)->columnSpan(2)->schema([
                                 TextInput::make('max_usage')
                                     ->label('محدودیت استفاده')
@@ -114,7 +120,15 @@ class CreateDiscountForm
                                     ->label('محدودیت استفاده هر کاربر')
                                     ->numeric()
                                     ->default(null),
-                            ])
+                            ]),
+                            Section::make([
+                                Toggle::make('is_exclusive')
+                                    ->label('انحصاری')
+                                    ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
+                                Toggle::make('exclude_discounted_items')
+                                    ->label('فقط برای محصولاتی که تخفیف ندارند')
+                                    ->afterLabel('این کد تخفیف برای محصولاتی که تخفیف دارند محاسبه نمی‌شود.')
+                            ])->columnSpanFull()
                         ]),
                     Step::make('شرایط')
                         ->schema([

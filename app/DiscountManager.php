@@ -3,12 +3,13 @@
 namespace App;
 
 use App\Enums\ComparingOperatorType;
-use App\Enums\{DiscountBasis, DiscountRuleType, DiscountTargetType, DiscountMethod};
+use App\Enums\{CheckoutType, DiscountBasis, DiscountRuleType, DiscountTargetType, DiscountMethod};
 use App\Exceptions\DiscountException;
 use App\Facades\Payment;
 use App\Facades\Shipping;
 use App\Models\{Discount, Product, City, Category, Order, Province};
 use App\Services\Cart\CartService;
+use App\Services\Checkout\Checkout;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\Carrier;
 use Exception;
@@ -27,11 +28,11 @@ class DiscountManager
         
     }
 
-    public function applicableDiscounts(Collection|EloquentCollection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
+    public function applicableDiscounts(Collection|EloquentCollection $discounts, Checkout $checkout, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
-        return $discounts->filter(function (Discount $discount) use($cartService, $paymentGateway, $cityId, $provinceId, $carrier) {
+        return $discounts->filter(function (Discount $discount) use($checkout, $paymentGateway, $cityId, $provinceId, $carrier) {
             try {
-                $this->validateDiscount($discount, $cartService, $paymentGateway, $cityId, $provinceId, $carrier);
+                $this->validateDiscount($discount, $checkout, $paymentGateway, $cityId, $provinceId, $carrier);
                 return true;
             } catch (\Throwable $th) {
                 // throw $th;
@@ -40,7 +41,7 @@ class DiscountManager
         });
     }
 
-    protected function validateDiscount(Discount $discount, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
+    protected function validateDiscount(Discount $discount, Checkout $checkout, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
         if ($discount->expires_at?->lt(now())) {
             throw new DiscountException($discount, 'کد تخفیف منقضی شده است.');
@@ -60,13 +61,26 @@ class DiscountManager
             throw new DiscountException($discount, 'این کد فقط روی محصولات بدون تخفیف فعال می‌شود');
         }
 
+        if ($discount->basis === DiscountBasis::ORDER && $checkout->type != CheckoutType::DEFAULT) {
+            if (
+                $checkout->type == CheckoutType::MUTABLE_ORDER
+                ||
+                (!is_null($checkout->mutable_order_id) && !$checkout->finalize) // add-to-order but not finalized
+            ) {
+                throw new DiscountException($discount, 'فقط در صورتی که سفارش نهایی شود می‌توانید استفاده کنید.');
+            }
+        }
+
         foreach ($discount->rules as $rule) {
             $value1 = null;
             $value2 = $rule->value;
             try {
                 switch ($rule->type) {
                     case DiscountRuleType::CART_TOTAL:
-                        $value1 = $cartService->sums()['total'];
+                        $value1 = $checkout->cart->sums()['total'];
+                        if ($discount->basis === DiscountBasis::ORDER && $checkout->mutable_order_id) {
+                            $value1 += $checkout->mutableOrder->subtotal;
+                        }
                         break;
                     case DiscountRuleType::ORDER_ADDRESS_CITY:
                         if (is_null($cityId)) {
@@ -81,7 +95,7 @@ class DiscountManager
                         $value1 = $provinceId;
                         break;
                     case DiscountRuleType::SPECIFIC_PRODUCT_IN_CART:
-                        $value1 = $cartService->all()->pluck('product.id');
+                        $value1 = $checkout->cart->all()->pluck('product.id');
                         break;
                     case DiscountRuleType::SUCCESSFUL_PREVIOUS_ORDERS:
                         if (! Auth::check()) {
@@ -110,7 +124,7 @@ class DiscountManager
         }
     }
 
-    public function validateDiscounts(Collection $discounts, CartService $cartService, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
+    public function validateDiscounts(Collection $discounts, Checkout $checkout, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
         foreach ($discounts as $discount) {
             if ($discount->is_exclusive && $discounts->count() > 1) {
@@ -119,7 +133,7 @@ class DiscountManager
             if ($discounts->where('id', $discount->getKey())->count() > 1) {
                 throw new DiscountException($discount, __("Code already applied"));
             }
-            $this->validateDiscount($discount, $cartService, $paymentGateway, $cityId, $provinceId, $carrier);
+            $this->validateDiscount($discount, $checkout, $paymentGateway, $cityId, $provinceId, $carrier);
         }
     }
 
@@ -147,22 +161,24 @@ class DiscountManager
             'shipping_discount' => 0
         ];
 
-        $discounts->each(function(Discount $discount) use ($cart, $cart_sums, $checkoutMode, $items_total, $order, $shipping_total, &$data) {
-            $amount = 0;
+        $ALLOW_SUBZERO = false;
 
+        $discounts->each(function(Discount $discount) use (&$ALLOW_SUBZERO, $cart, $cart_sums, $checkoutMode, $items_total, $order, $shipping_total, &$data) {
+            $amount = 0;
             switch ($discount->target) {
                 case DiscountTargetType::ORDER:
                     $key = 'order_discount';
                     $base = $items_total;
                     if ($checkoutMode) {
-                        if ($discount->basis === DiscountBasis::ORDER && !is_null($order->getKey())) {
-                            $base += $order->subtotal;
-                        }
                         if ($discount->exclude_discounted_items && $cart_sums['total_discount'] > 0) {
                             // rebase on non-discounted items
                             $base = $cart->all()
                                 ->filter(fn($x) => $x->discountTotal() <= 0)
                                 ->sum(fn($x) => $x->total());
+                        }
+                        if ($discount->basis === DiscountBasis::ORDER && !is_null($order?->getKey())) {
+                            $base += $order->subtotal;
+                            $ALLOW_SUBZERO = true;
                         }
                     }
                     break;
@@ -178,6 +194,7 @@ class DiscountManager
                 DiscountMethod::FIXED_AMOUNT => $discount->value,
                 DiscountMethod::PERCENTAGE => intval($base * ($discount->value / 100)),
             };
+
             $amount = intval($amount / 1000) * 1000;
 
             if (!is_null($discount->max_discount_amount) && $discount->max_discount_amount < $amount) {
@@ -189,7 +206,7 @@ class DiscountManager
             $data[$key] += $amount;
         });
 
-        if ($data['order_discount'] > $items_total) {
+        if ($data['order_discount'] > $items_total && !$ALLOW_SUBZERO) {
             $data['order_discount'] = $items_total;
         }
         

@@ -20,7 +20,7 @@
                         <div class="d-flex align-items-center justify-content-between mb_15">
                             <div class="fs-18">تاریخ و زمان پرداخت</div>
                             <p class="tw:flex tw:flex-row-reverse tw:gap-2">
-                                <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ jalali($transaction->paid_at) }}</span>
+                                <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ jalali($transaction->paid_at)->format('Y/m/d') }}</span>
                                 <span class="tw:bg-gray-300 tw:px-2 tw:rounded-md">{{ $transaction->paid_at->format('H:i:s') }}</span>
                             </p>
                         </div>

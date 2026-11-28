@@ -4,6 +4,7 @@ namespace App\Services\Checkout;
 
 use App\Enums\CheckoutType;
 use App\Enums\OrderStatus;
+use App\Enums\ShipmentPayType;
 use App\Exceptions\ProductStockUnavailable;
 use App\Exceptions\SwalException;
 use App\Facades\Shipping;
@@ -30,7 +31,7 @@ class CheckoutService
 
     public function isAddressRequired()
     {
-        return $this->checkout->type !== CheckoutType::ADD_TO_PREVIOUS_ORDER;
+        return $this->checkout->type !== CheckoutType::ADD_TO_PREVIOUS_ORDER || $this->checkout->finalize;
     }
 
     public function getActiveCarriers(): ?Collection
@@ -113,7 +114,7 @@ class CheckoutService
 
             if ($shipment) {
                 $shipment->fill([
-                    'pay_type' => $this->checkout->getCurrentCarrier()->pay_type
+                    'pay_type' => $this->checkout->getCurrentCarrier()?->pay_type ?: ShipmentPayType::FREIGHT_FORWARD
                 ]);
             }
 

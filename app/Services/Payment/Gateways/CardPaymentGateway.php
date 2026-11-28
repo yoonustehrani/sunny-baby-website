@@ -14,7 +14,7 @@ use Override;
 class CardPaymentGateway extends PaymentGateway
 {
     public string $name = 'کارت به کارت';
-    protected string $description = 'پرداخت از طریق واریز وجه نقد با کارت';
+    public string $description = 'پرداخت از طریق واریز وجه نقد با کارت';
     public string $logo_url = 'images/logo/shetab-logo.png'; 
 
     #[Override]
