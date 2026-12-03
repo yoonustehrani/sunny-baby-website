@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+// use App\Filament\Resources\Activities\ActivityResource;
+
 use App\Filament\Resources\Activities\ActivityResource;
 use App\Filament\Resources\Users\Pages\UserListStats;
 use App\Filament\Widgets\DashboardLatestReviews;
@@ -153,16 +155,16 @@ class AdminPanelProvider extends PanelProvider
                     ->customizeDatePicker(function ($field) {
                         return $field->jalali();
                     })
-                    ->translateSubject(fn($label) => match ($label) {
-                        'order' => 'سفارش',
-                        default => $label,
-                    })
-                    ->translateLogKey(fn($label) => match ($label) {
-                        'id' => 'شناسه',
-                        'type' => 'نوع',
-                        'status' => 'وضعیت',
-                        $label => $label,
-                    })
+                //     ->translateSubject(fn($label) => match ($label) {
+                //         'order' => 'سفارش',
+                //         default => $label,
+                //     })
+                //     ->translateLogKey(fn($label) => match ($label) {
+                //         'id' => 'شناسه',
+                //         'type' => 'نوع',
+                //         'status' => 'وضعیت',
+                //         $label => $label,
+                //     })
             ])
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s');

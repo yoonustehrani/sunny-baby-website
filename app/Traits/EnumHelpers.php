@@ -2,7 +2,7 @@
 
 namespace App\Traits;
 
-use App\Attributes\BadgeColor;
+use App\Attributes\{BadgeColor, BadgeIcon};
 use App\Attributes\TitleFa;
 use BackedEnum;
 use ReflectionEnumUnitCase;
@@ -26,7 +26,11 @@ trait EnumHelpers
 
     public function getAttribute(string $attribute): mixed
     {
-        return (new ReflectionEnumUnitCase($this::class, $this->name))->getAttributes($attribute)[0]?->getArguments()[0] ?? null;
+        $attrs = (new ReflectionEnumUnitCase($this::class, $this->name))->getAttributes($attribute);
+        if (isset($attrs[0])) {
+            return $attrs[0]?->getArguments()[0] ?? null;
+        }
+        return null;
     }
 
     public function getTitleFa(): string|null
@@ -42,5 +46,10 @@ trait EnumHelpers
     public function getColor(): ?string
     {
         return $this->getAttribute(BadgeColor::class);
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->getAttribute(BadgeIcon::class);
     }
 }

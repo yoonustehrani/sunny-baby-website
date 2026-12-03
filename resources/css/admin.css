@@ -31,6 +31,14 @@
     @apply relative duration-300 p-1 aspect-square cursor-pointer rounded-md transition border-2 flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-800;
 }
 
+@theme {
+    --font-yekan: "YekanBakh" !important; 
+}
+
+.fi-in-key-value tbody {
+    @apply font-yekan!;
+}
+
 /* 2. Optional: Fallback for system preferences if class switching hasn't booted yet */
 @media (prefers-color-scheme: dark) {
     .dark-mode-filepond .filepond--panel-root {

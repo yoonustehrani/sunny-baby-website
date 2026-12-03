@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products;
 
+use App\Filament\Resources\Activities\Managers\ActivityRelationManager;
 use App\Filament\Resources\Products\Pages\{CreateProduct, EditProduct, ListProducts, ViewProduct};
 use App\Filament\Resources\Products\RelationManagers\CategoriesRelationManager;
 use App\Filament\Resources\Products\RelationManagers\DescriptorsRelationManager;
@@ -17,7 +18,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
 use BackedEnum;
 use Override;
 use UnitEnum;
@@ -58,7 +58,7 @@ class ProductResource extends Resource
             'variants' => SubProductsRelationManager::class,
             CategoriesRelationManager::class,
             DescriptorsRelationManager::class,
-            // ActivitylogRelationManager::class,
+            ActivityRelationManager::class,
             FeaturedProductsRelationManager::class,
             ReviewsRelationManager::class,
         ];

@@ -16,13 +16,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Models\Concerns\HasActivity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model implements HasAttributeKeyLabels
 {
-    use DiscountMethods, Searchable, HasUniqueSlug, HasMedia, LogsActivity, SoftDeletes;
+    use DiscountMethods, Searchable, HasUniqueSlug, HasActivity, HasMedia, LogsActivity, SoftDeletes;
 
     protected $fillable = ['is_active', 'reviews_allowed', 'parent_id', 'title', 'sku', 'slug', 'description', 'stock', 'low_stock_count', 'weight', 'type', 'imported_id', 'price', 'discounted_price', 'brand_id'];
 

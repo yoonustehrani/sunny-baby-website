@@ -2,21 +2,19 @@
 
 namespace App\Filament\Resources\Activities;
 
-// use Filament\Tables\Table;
-// use Override;
-
+use App\Enums\LogName;
+use App\Filament\Resources\Activities\Managers\ActivityRelationManager;
 use App\Filament\Resources\Activities\Pages\ListActivities;
 use App\Filament\Resources\Activities\Pages\ViewActivity;
-use App\Filament\Resources\Activities\Tables\ActivitiesTable;
-use App\Models\User;
-use Filament\Actions\ViewAction;
+use App\Filament\Resources\Activities\Schemas\ActivityForm;
+use App\Filament\Resources\Activities\Schemas\ActivityInfolist;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\HtmlString;
 use Override;
 use Rmsramos\Activitylog\Resources\Activitylog\ActivitylogResource;
+use Spatie\Activitylog\Models\Activity;
 
 class ActivityResource extends ActivitylogResource
 {
@@ -36,83 +34,118 @@ class ActivityResource extends ActivitylogResource
     }
 
     #[Override]
+    public static function form(Schema $schema): Schema
+    {
+        return ActivityForm::configure($schema);
+    }
+
+    #[Override]
+    public static function infolist(Schema $schema): Schema
+    {
+        return ActivityInfolist::configure($schema);
+    }
+
+    #[Override]
     public static function table(Table $table): Table
     {
-        return parent::table($table)->columns([
-            TextColumn::make('row')
-                ->translateLabel()
-                ->rowIndex(),
-            static::getSubjectTypeColumnComponent()
-            ->url(function ($state, Model $record) {
-                return filament()->getResourceUrl($state, 'view', ['record' => $record->subject_id]);
-            })
-            ->color('info')
-            ->formatStateUsing(function ($state, Model $record) {
-                $modelResource = filament()->getModelResource($state);
-                if ($modelResource && !is_null($record->subject)) {
-                    $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
-                    return $modelResource::getModelLabel() . ' > ' . $record->subject->{$attr};
-                }
-                
-                /** @var Activity $record */
-                if (! $state) {
-                    return '-';
-                }
+        return $table
+            ->columns([
+                TextColumn::make('log_name')
+                    ->label('گروه')
+                    ->state(fn ($record) => LogName::tryFrom(lcfirst($record->log_name)))
+                    ->placeholder('-')
+                    ->badge(),
+                parent::getEventColumnComponent()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'draft'    => 'gray',
+                        'updated'  => 'warning',
+                        'created'  => 'success',
+                        'deleted'  => 'danger',
+                        'restored' => 'info',
+                        'logout' => 'danger',
+                        'login' => 'success',
+                        default    => 'primary',
+                    }),
+                TextColumn::make('subject_type')
+                    ->wrap()
+                    ->label(__('activitylog::tables.columns.subject_type.label'))
+                    ->formatStateUsing(function ($state, Model $record) {
+                        /** @var Activity $record */
+                        if (! $state) {
+                            return '-';
+                        }
 
-                $subjectInfo = \Str::of($state)->afterLast('\\')->headline() . ' # ' . $record->subject_id;
+                        $model = $record->subject;
+                        $id = $record->subject_id;
 
-                if ($record->subject) {
-                    if (method_exists($record->subject, 'trashed') && $record->subject->trashed()) {
-                        $subjectInfo .= __('activitylog::tables.columns.subject_type.soft_deleted');
-                    }
-                } else {
-                    $subjectInfo .= __('activitylog::tables.columns.subject_type.deleted');
-                }
+                        $modelResource = filament()->getModelResource($model);
 
-                return $subjectInfo;
-            }),
-            parent::getEventColumnComponent()
-                ->color(fn (?string $state): string => match ($state) {
-                    'draft'    => 'gray',
-                    'updated'  => 'warning',
-                    'created'  => 'success',
-                    'deleted'  => 'danger',
-                    'restored' => 'info',
-                    'login' => 'success',
-                    'logout' => 'gray',
-                    default    => 'primary',
-                }),
-            static::getCauserNameColumnComponent()
-                ->getStateUsing(function (Model $record) {
-                    /** @var Activity $record */
-                    if ($record->causer_id === null || $record->causer === null) {
-                        return new HtmlString('&mdash;');
-                    }
+                        if ($modelResource) {
+                            $modelResource = app($modelResource);
+                            $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
+                            return $modelResource::getModelLabel() . ' > ' . $model->{$attr};
+                        }
 
-                    $modelResource = filament()->getModelResource($record->causer::class);
+                        $subjectInfo = str($state)->afterLast('\\')->headline() . ' # ' . $id;
 
-                    if ($modelResource) {
-                        $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
-                        return $modelResource::getModelLabel() . ' > ' . $record->causer->{$attr};
-                    }
-                    
-                    return $record->causer->name ?? new HtmlString('&mdash;');
-                })
-                ->url(function ($state, Model $record) {
-                    if ($record->causer) {
-                        return filament()->getResourceUrl($record->causer::class, 'view', ['record' => $record->causer_id]);
-                    }
-                    return false;
-                })
-                ->color('info'),
-            static::getPropertiesColumnComponent(),
-            static::getCreatedAtColumnComponent(),
-            parent::getLogNameColumnComponent()
-                ->formatStateUsing(fn ($state) => $state ? __('activitylog::action.log_name.' . $state) : '-'),
-            // ->toggleable(isToggledHiddenByDefault: true)
-        ])
-        ->recordActions([
-            ViewAction::make()
-        ]);
+                        if ($model) {
+                            if (method_exists($model, 'trashed') && $model->trashed()) {
+                                $subjectInfo .= __('activitylog::tables.columns.subject_type.soft_deleted');
+                            }
+                        } else {
+                            $subjectInfo .= __('activitylog::tables.columns.subject_type.deleted');
+                        }
+
+                        return $subjectInfo;
+                    })
+                    // ->searchable()
+                    ->icon(fn($record) => app(filament()->getModelResource($record->subject_type))::getNavigationIcon())
+                    ->hidden(fn ($livewire) => $livewire instanceof ActivityRelationManager),
+                TextColumn::make('causer_type')
+                    ->wrap()
+                    ->label(__('activitylog::tables.columns.causer.label'))
+                    ->formatStateUsing(function ($state, Model $record) {
+                        /** @var Activity $record */
+                        if (! $state) {
+                            return '-';
+                        }
+
+                        $model = $record->causer;
+                        $id = $record->causer_id;
+
+                        $modelResource = filament()->getModelResource($model);
+
+                        if ($modelResource) {
+                            $modelResource = app($modelResource);
+                            $attr = $modelResource::getRecordTitleAttribute() ?: 'id';
+                            return $modelResource::getModelLabel() . ' > ' . $model->{$attr};
+                        }
+
+                        $causerInfo = str($state)->afterLast('\\')->headline() . ' # ' . $id;
+
+                        if ($model) {
+                            if (method_exists($model, 'trashed') && $model->trashed()) {
+                                $causerInfo .= __('activitylog::tables.columns.causer.soft_deleted');
+                            }
+                        } else {
+                            $causerInfo .= __('activitylog::tables.columns.causer.deleted');
+                        }
+
+                        return $causerInfo;
+                    })
+                    // ->searchable()
+                    ->icon(fn($record) => app(filament()->getModelResource($record->causer_type))::getNavigationIcon()),
+                parent::getPropertiesColumnComponent(),
+                parent::getCreatedAtColumnComponent(),
+            ])
+            ->defaultSort(
+                config('filament-activitylog.resources.default_sort_column', 'created_at'),
+                config('filament-activitylog.resources.default_sort_direction', 'desc')
+            )
+            ->filters([
+                static::getDateFilterComponent(),
+                static::getEventFilterComponent(),
+                static::getLogNameFilterComponent(),
+            ]);
     }
 }

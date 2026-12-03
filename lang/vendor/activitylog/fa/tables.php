@@ -9,12 +9,12 @@ return [
             'label' => 'رویداد',
         ],
         'subject_type' => [
-            'label'        => 'اعمال بر روی',
+            'label'        => 'مورد هدف',
             'soft_deleted' => ' (حذف نرم شده)',
             'deleted'      => ' (حذف شده)',
         ],
         'causer' => [
-            'label' => 'توسط',
+            'label' => 'عامل',
         ],
         'properties' => [
             'label' => 'تغییرات',

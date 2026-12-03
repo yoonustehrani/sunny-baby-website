@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Orders\RelationManagers;
 use UnitEnum;
 use Override;
-use Rmsramos\Activitylog\RelationManagers\ActivitylogRelationManager;
+use App\Filament\Resources\Activities\Managers\ActivityRelationManager;
 
 class OrderResource extends Resource
 {
@@ -72,7 +72,7 @@ class OrderResource extends Resource
             'items' => RelationManagers\ItemsRelationManager::class,
             'transactions' => RelationManagers\TransactionsRelationManager::class,
             'discounts' => RelationManagers\DiscountsRelationManager::class,
-            // ActivitylogRelationManager::class,
+            ActivityRelationManager::class
         ];
     }
 

@@ -63,22 +63,22 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, function (Login $event) {
             if ($event->user->isAdmin()) {
                 activity()
-                    ->useLog('Auth')
+                    ->useLog('auth')
                     ->causedBy($event->user)
                     ->performedOn($event->user)
                     ->event('login')
-                    ->log('User logged in');
+                    ->log(__('User logged in'));
             }
         });
 
         Event::listen(Logout::class, function (Logout $event) {
             if ($event->user->isAdmin()) {
                 activity()
-                    ->useLog('Auth')
+                    ->useLog('auth')
                     ->causedBy($event->user)
                     ->performedOn($event->user)
                     ->event('logout')
-                    ->log('User logged out');
+                    ->log(__('User logged out'));
             }
         });
     }

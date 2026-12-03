@@ -10,10 +10,10 @@ return [
             'label' => 'رویداد',
         ],
         'subject_type' => [
-            'label' => 'موضوع مورد سیاهه',
+            'label' => 'مورد هدف',
         ],
         'causer' => [
-            'label' => 'کاربر',
+            'label' => 'عامل',
         ],
         'description' => [
             'label' => 'توضیحات',
@@ -22,13 +22,13 @@ return [
             'label' => 'تغییرات',
         ],
         'created_at' => [
-            'label' => 'ورود به سیستم در',
+            'label' => 'تاریخ ثبت در سیستم',
         ],
         'old' => [
-            'label' => 'قدیمی',
+            'label' => 'مقادیر قدیمی',
         ],
         'attributes' => [
-            'label' => 'جدید',
+            'label' => 'مقادیر جدید',
         ],
     ],
 ];

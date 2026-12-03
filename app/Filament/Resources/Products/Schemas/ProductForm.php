@@ -332,7 +332,7 @@ class ProductForm
             ]),
             Section::make('وضعیت')->hidden($hideWhenVariant)
                 ->schema([
-                    Toggle::make('is_active')->label('نمایش محصول')->belowLabel('وقتی فعال باشد محصول در وبسایت نمایش داده می شود.'),
+                    Toggle::make('is_active')->label('انتشار محصول')->belowLabel('وقتی فعال باشد محصول در وبسایت نمایش داده می شود.'),
                     Toggle::make('reviews_allowed')->label('نظرات کاربران')->belowLabel('وقتی فعال باشد کاربران می توانند نظر دهند.')
                 ]),
             Section::make('گروه بندی')->hidden($hideWhenVariant)

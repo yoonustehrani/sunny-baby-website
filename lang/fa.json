@@ -205,6 +205,8 @@
     "inactive_products_count": "{0} محصول غیرفعالی وجود ندارد|[1,*] :count محصول غیرفعال وجود دارد",
     "Product :title was not found": "محصول :title از فروشگاه حذف شده است.",
     "Customer": "مشتری",
-    "Affiliate price": "قیمت همکار"
+    "Affiliate price": "قیمت همکار",
+    "User logged out": "از حساب کاربری خارج شد.",
+    "User logged in": "وارد حساب کاربری شد."
 }
 
