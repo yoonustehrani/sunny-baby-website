@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Override;
+use Spatie\Activitylog\Models\Concerns\HasActivity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -23,7 +24,7 @@ use Spatie\Activitylog\Support\LogOptions;
 class Order extends Model implements HasAttributeKeyLabels
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
-    use HasFactory, SoftDeletes, HasUniqueTrackingCode, LogsActivity;
+    use HasFactory, SoftDeletes, HasUniqueTrackingCode, LogsActivity, HasActivity;
 
     protected $fillable = ['subtotal', 'total_discount', 'total', 'total_weight', 'shipping_total', 'status', 'mutable_until', 'type', 'notes'];
     protected $appends = ['is_mutable'];
