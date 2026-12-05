@@ -351,7 +351,8 @@ class CreateProductWizardForm
                             ->columns(2)
                     ]),
                     Section::make([
-                        Hidden::make('is_active'),
+                        Hidden::make('is_active')
+                            ->default(true),
                         Toggle::make('draft')
                             ->label('پیش نویس')
                             ->hint('در این حالت محصول در فروشگاه منتشر نمی‌شود.')

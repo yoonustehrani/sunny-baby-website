@@ -5,12 +5,21 @@ namespace App\Models;
 use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 class Category extends Model
 {
     use HasUniqueSlug, HasMedia;
     
     protected $fillable = ['name', 'slug', 'parent_id'];
+
+    #[Override]
+    protected static function booted()
+    {
+        static::saving(function(Category $category) {
+            $category->slug = str_replace(' ', '-', $category->name);
+        });
+    }
     
     public function products()
     {
