@@ -4,12 +4,15 @@ namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Filament\Exports\OrderExporter;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
@@ -169,8 +172,16 @@ class OrdersTable
                 //     ])
                     // EditAction::make(),
             ])
+            ->headerActions([
+                ExportAction::make()
+                    ->label('خروجی سفارش‌ها')
+                    ->exporter(OrderExporter::class),
+            ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ExportBulkAction::make()
+                        ->label('خروجی سفارش‌های انتخاب شده')
+                        ->exporter(OrderExporter::class),
                     BulkAction::make('Group Invoice')
                         ->label('پرینت گروهی فاکتور')
                         ->action(function (Collection $records, \Livewire\Component $livewire) {
@@ -233,6 +244,7 @@ class OrdersTable
                         })
                         // ->requiresConfirmation()
                         ->deselectRecordsAfterCompletion(),
+                    
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

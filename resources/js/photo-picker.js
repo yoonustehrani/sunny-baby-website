@@ -133,7 +133,7 @@ document.addEventListener('alpine:init', () => {
                         const source = axios.CancelToken.source();
 
                         // Upload with axios
-                        axios.post('http://localhost/api/files', formData, {
+                        axios.post(window.location.origin + '/api/files', formData, {
                             // headers: {
                             //     'Content-Type': 'multipart/form-data',
                             //     'Authorization': 'Bearer your-token'
