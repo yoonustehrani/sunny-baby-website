@@ -11,6 +11,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -115,6 +116,7 @@ class EditProduct extends EditRecord
                     break;
                 
                 case ProductType::VARIABLE:
+                    $product->features()->whereNotIn('feature_id', array_map(fn($x) => $x['feature'], $rawFeatures))->delete();
                     foreach ($rawFeatures as $state) {
                         $feature = $product->features()->firstOrCreate(
                             ['feature_id' => $state['feature']],
@@ -125,22 +127,64 @@ class EditProduct extends EditRecord
                             $feature->variables()->sync($ids);
                         }
                     }
-                    // dd($rawFeatures);
-                    // $features = $product->features()->where('use_for_variants', true)->with('variables')->get();
-                    // $staticFeatureIds = $features->pluck('feature_id')->toArray();
-                    // $staticVariables = $features->map(fn($x) => $x->variables->pluck('id'))->flatten()->unique()->toArray();
-                    // $ids = [];
 
-                    // foreach ($rawFeatures as $state) {
-                    //     $variableIds = $state['use_for_variants'] ? $state['variables'] : [$state['variable']];
-                    //     // if (! in_array($state['feature'], $staticFeatureIds)) {
-                    //         array_push($ids, ...$variableIds);
-                    //     // }
-                    // }
-                    // // dd(array_unique($ids));
-                    // if ($ids) {
-                    //     $product->variables()->sync($ids);
-                    // }
+                    $featureMatrix = $product->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('id')->toArray())->toArray();
+                    $keys = array_map(fn($id) => array_map('strVal', $id), $featureMatrix);
+
+                    if (empty($keys)) {
+                        $product->variants()->delete();
+                        DB::commit();
+                        return;
+                    }
+
+                    sort($keys);
+                    $keysCrossJoin = Arr::crossJoin(...$keys);
+
+                    $prevVariants = $product->variants()->with('variables')->get();
+
+                    // different matrix level
+                    if (count($keysCrossJoin[0]) !== $prevVariants->first()->variables->count()) {
+                        $product->variants()->delete();
+
+                        // create new variants
+                        foreach ($keysCrossJoin as $variableIds) {
+                            $v = $product->variants()->save(new Product([
+                                'type' => ProductType::VARIANT,
+                            ]));
+
+                            $v->variables()->sync($variableIds);
+
+                            $v->title = $product->title . ' - ' . $v->getVariantTitle();
+                            
+                            $v->save();
+                        }
+                    } else {
+                        $toBeRemoved = $prevVariants->filter(function(Product $p) use($keysCrossJoin) {
+                            $indexArray = $p->variables->pluck('id')->sort()->map('strVal')->toArray();
+                            return !in_array($indexArray, $keysCrossJoin, true);
+                        });
+                        
+                        foreach ($toBeRemoved as $x) {
+                            $x->delete();
+                        }
+
+                        $inDBIndexes = $prevVariants->map(fn(Product $p) => $p->variables->pluck('id')->sort()->map('strVal')->toArray())->toArray();
+
+                        // to be added
+                        foreach ($keysCrossJoin as $variableIds) {
+                            if (!in_array($variableIds, $inDBIndexes)) {
+                                $v = $product->variants()->save(new Product([
+                                    'type' => ProductType::VARIANT,
+                                ]));
+
+                                $v->variables()->sync($variableIds);
+
+                                $v->title = $product->title . ' - ' . $v->getVariantTitle();
+                                
+                                $v->save();
+                            }
+                        }
+                    }
                     break;
             }
             DB::commit();
