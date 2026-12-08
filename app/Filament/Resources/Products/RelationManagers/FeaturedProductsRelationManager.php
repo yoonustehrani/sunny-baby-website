@@ -17,7 +17,7 @@ class FeaturedProductsRelationManager extends RelationManager
 {
     protected static string $relationship = 'featured_products';
 
-    protected static ?string $title = 'محصولات پیشنهادی';
+    protected static ?string $title = 'محصولات مرتبط/پیشنهادی';
 
     protected static ?string $relatedResource = ProductResource::class;
 
@@ -31,8 +31,12 @@ class FeaturedProductsRelationManager extends RelationManager
         return $table
             ->headerActions([
                 AttachAction::make()
+                    ->action(function($data) {
+                        $this->getOwnerRecord()->featured_products()->attach($data['recordId']);
+                    })
                     ->schema([
                         Select::make('recordId')
+                            ->label('انتخاب محصول')
                             ->searchable()
                             ->getSearchResultsUsing(function(string $search) {
                                 $query = Product::query()
