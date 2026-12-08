@@ -143,7 +143,7 @@ class EditProduct extends EditRecord
                     $prevVariants = $product->variants()->with('variables')->get();
 
                     // different matrix level
-                    if (count($keysCrossJoin[0]) !== $prevVariants->first()->variables->count()) {
+                    if (count($keysCrossJoin[0]) !== $prevVariants->first()?->variables->count()) {
                         $product->variants()->delete();
 
                         // create new variants

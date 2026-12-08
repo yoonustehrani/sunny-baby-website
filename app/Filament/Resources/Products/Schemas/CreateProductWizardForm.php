@@ -33,8 +33,7 @@ class CreateProductWizardForm
 {
     public static function configure(Schema $schema): Schema
     {
-        $parentId = $schema->getRecord()?->parent_id ?: request()->query('parent_id');
-        $parentProduct = $parentId ? Product::find($parentId) : null;
+        $whenVariable = fn (Get $get) => $get('type') === ProductType::VARIABLE;
 
         return $schema
             ->components(
@@ -46,38 +45,37 @@ class CreateProductWizardForm
                                 Select::make('type')
                                     ->label('نوع محصول')
                                     ->options(ProductType::class)
-                                    ->default($parentProduct?->id ? 'V' : 'S')
+                                    // ->default($parentProduct?->id ? 'V' : 'S')
                                     ->required()
-                                    ->disabled(fn() => $parentProduct?->id)
+                                    ->disableOptionWhen(fn(string $value) => ProductType::tryFrom($value) === ProductType::VARIANT)
                                     ->afterStateUpdated(function(Set $set) {
                                         $set('features', []);
                                     })
-                                    ->reactive(),
-                                Select::make('parent_id')
-                                    ->relationship('parent', 'title')
-                                    ->disabled(fn() => $parentProduct?->id)
-                                    ->default($parentProduct?->id)
-                                    ->label('محصول والد')
-                                    ->hiddenJs(function (Get $get) {
-                                        return $get('type') !== ProductType::VARIANT;
-                                    })
-                                    ->preload()
-                                    ->optionsLimit(3)
-                                    ->searchable()
-                                    ->required(function (Get $get) {
-                                        return $get('type') === ProductType::VARIANT;
-                                    })
-                                    ->reactive(),
+                                    ->live(),
+                                // Select::make('parent_id')
+                                //     ->relationship('parent', 'title')
+                                //     // ->disabled(fn() => $parentProduct?->id)
+                                //     // ->default($parentProduct?->id)
+                                //     ->label('محصول والد')
+                                //     ->hiddenJs(function (Get $get) {
+                                //         return $get('type') !== ProductType::VARIANT;
+                                //     })
+                                //     ->preload()
+                                //     ->optionsLimit(3)
+                                //     ->searchable()
+                                //     ->required(function (Get $get) {
+                                //         return $get('type') === ProductType::VARIANT;
+                                //     })
+                                //     ->live(),
                                 
                                 Section::make()
                                     ->columnSpanFull()
-                                    ->schema(function (Model|null $record, Get $get) use ($parentProduct) {
-                                        if (! $parentProduct) {
-                                            $parentProduct = Product::find($get('parent_id'));
-                                        }
-
+                                    // use ($parentProduct)
+                                    ->schema(function (Model|null $record, Get $get) {
+                                        // if (! $parentProduct) {
+                                        //     $parentProduct = Product::find($get('parent_id'));
+                                        // }
                                         $recordType = $get('type');
-
                                         switch ($recordType) {
                                             case ProductType::VARIABLE:
                                             case ProductType::SIMPLE:
@@ -113,7 +111,7 @@ class CreateProductWizardForm
                                                             })
                                                             ->searchable()
                                                             ->optionsLimit(3)
-                                                            ->reactive()
+                                                            ->live()
                                                             ->afterStateUpdated(function (callable $set) {
                                                                 $set('variables', null);
                                                                 $set('variable', null);
@@ -162,38 +160,38 @@ class CreateProductWizardForm
                                                                 return !$get('feature');
                                                             }),
                                                     ])
-                                                    ->reactive()
+                                                    ->live()
                                                 ];
                                             case ProductType::VARIANT:
+                                                return [];
+                                                // if (! $parentProduct) {
+                                                //     return [];
+                                                // }
+
+                                                // $parentProduct->load('features.variables', 'variants.variables');
+
+                                                // $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
+
+                                                // $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
                                                 
-                                                if (! $parentProduct) {
-                                                    return [];
-                                                }
-
-                                                $parentProduct->load('features.variables', 'variants.variables');
-
-                                                $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
-
-                                                $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
+                                                // $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
+                                                // $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
+                                                // $keysCrossJoin = Arr::crossJoin(...$keys);
                                                 
-                                                $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
-                                                $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
-                                                $keysCrossJoin = Arr::crossJoin(...$keys);
-                                                
-                                                $combination = array_combine(
-                                                    keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
-                                                    values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
-                                                );
+                                                // $combination = array_combine(
+                                                //     keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
+                                                //     values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
+                                                // );
 
-                                                return [
-                                                    Radio::make('features')
-                                                        ->required()
-                                                        ->columns(count($valuesCrossJoin[0]))
-                                                        ->columnSpanFull()
-                                                        ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
-                                                        ->label('ویژگی متغیر')
-                                                        ->options($combination)
-                                                ];
+                                                // return [
+                                                //     Radio::make('features')
+                                                //         ->required()
+                                                //         ->columns(count($valuesCrossJoin[0]))
+                                                //         ->columnSpanFull()
+                                                //         ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
+                                                //         ->label('ویژگی متغیر')
+                                                //         ->options($combination)
+                                                // ];
                                         }
                                     }),
                             ])->columns(2),
@@ -296,9 +294,6 @@ class CreateProductWizardForm
                                     })
                             ]),
                         Step::make('قیمت گذاری و انبار')
-                            ->hidden(function (Get $get) {
-                                return $get('type') === ProductType::VARIABLE;
-                            })
                             ->schema([
                                 Section::make('قیمت گذاری')
                                     ->schema([
@@ -333,6 +328,7 @@ class CreateProductWizardForm
                                             ->translateLabel()
                                             ->unique(),
                                         TextInput::make('stock')
+                                            ->hidden($whenVariable)
                                             ->translateLabel()
                                             ->required()
                                             ->numeric()

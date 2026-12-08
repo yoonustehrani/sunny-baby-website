@@ -51,17 +51,26 @@ class CreateProduct extends CreateRecord
                 $keys = array_map(fn($id) => array_map('strVal', $id), $featureMatrix);
                 $keysCrossJoin = Arr::crossJoin(...$keys);
                 
+                $shared_keys = ['price', 'affiliate_price', 'discounted_price', 'low_stock_count', 'weight'];
+                $shared_data = $product->only($shared_keys);
+                $i = 1;
                 foreach ($keysCrossJoin as $variableIds) {
-                    $v = $product->variants()->save(new Product([
-                        'type' => ProductType::VARIANT,
-                    ]));
-
+                    $v = $product->variants()->save(new Product(
+                        array_merge($shared_data, [
+                            'type' => ProductType::VARIANT,
+                            'sku' => $product->sku ? "{$product->sku}-{$i}" : null
+                        ])
+                    ));
                     $v->variables()->sync($variableIds);
 
                     $v->title = $product->title . ' - ' . $v->getVariantTitle();
-                    
                     $v->save();
+                    $i++;
                 }
+                foreach ($shared_keys as $k) {
+                    $product->{$k} = null;
+                }
+                $product->save();
             }
 
             $ids = [];
