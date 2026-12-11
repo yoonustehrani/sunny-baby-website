@@ -6,6 +6,7 @@ use App\Facades\Shipping;
 use App\Models\Address;
 use App\Models\Category;
 use App\Models\File;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Milon\Barcode\Facades\DNS1DFacade;
@@ -398,5 +400,26 @@ if (! function_exists('get_filament_colors')) {
     function get_filament_colors(): SupportCollection
     {
         return collect([Color::Amber, Color::Purple, Color::Blue, Color::Green, Color::Red, Color::Pink, Color::Gray])->map(fn($x) => $x[500]);
+    }
+}
+
+if (! function_exists('calculate_commission')) {
+    function calculate_commission(float|int $percentage, int $amount) {
+        $percentage = intval($percentage * 100);
+        return ($amount * $percentage) / 10_000;
+    }
+}
+
+if (! function_exists('get_user_order_totals')) {
+    function get_user_orders_count_and_sum(int $userId, string $startDate, string $endDate) {
+        return Order::query()
+            ->whereUserId($userId)
+            ->paid()
+            ->whereDate('created_at', '>=', $startDate)
+            ->whereDate('created_at', '<=', $endDate)
+            ->select([
+                DB::raw('COUNT(id) as orders_count'),
+                DB::raw('SUM(total_paid) as total_paid_sum')
+            ])->first();
     }
 }

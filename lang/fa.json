@@ -207,6 +207,8 @@
     "Customer": "مشتری",
     "Affiliate price": "قیمت همکار",
     "User logged out": "از حساب کاربری خارج شد.",
-    "User logged in": "وارد حساب کاربری شد."
+    "User logged in": "وارد حساب کاربری شد.",
+    "Start date": "تاریخ شروع",
+    "End date": "تاریخ پایان"
 }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AffiliateCommission;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Discount;
@@ -21,5 +22,6 @@ return [
     FeatureVariable::class => 'متغیر|متغیرها',
     Category::class => 'دسته‌بندی|دسته‌بندی‌ها',
     Discount::class => 'تخفیف|تخفیف‌ها',
-    Review::class => 'نظر|نظرات'
+    Review::class => 'نظر|نظرات',
+    AffiliateCommission::class => 'پورسانت همکاری|پورسانت‌های همکاری'
 ];

@@ -91,6 +91,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasOne(AffiliateBusiness::class);
     }
 
+    public function commissions()
+    {
+        return $this->hasMany(AffiliateCommission::class);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isAdmin();
