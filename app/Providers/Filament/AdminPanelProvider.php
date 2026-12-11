@@ -57,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
 
-                'secondary' => Color::Purple,
+                'secondary' => Color::Indigo,
                 'orange' => Color::Orange,
                 'pink' => Color::Pink,
             ])

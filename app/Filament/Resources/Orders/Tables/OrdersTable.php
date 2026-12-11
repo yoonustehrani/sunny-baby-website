@@ -174,7 +174,9 @@ class OrdersTable
             ])
             ->headerActions([
                 ExportAction::make()
+                    ->color('primary')
                     ->label('خروجی سفارش‌ها')
+                    ->icon(Heroicon::DocumentArrowUp)
                     ->exporter(OrderExporter::class),
             ])
             ->toolbarActions([
