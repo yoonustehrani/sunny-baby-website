@@ -2,12 +2,20 @@
 
 namespace App\Traits;
 
+use App\Facades\Swal;
 use Livewire\Attributes\On;
 
 trait ProductCartMethods
 {
+    use LivewireAlerts;
+
     public bool $inCart;
     public int $count;
+
+    protected function getCart()
+    {
+        return affiliate_cart();
+    }
 
     public function mount()
     {
@@ -17,44 +25,44 @@ trait ProductCartMethods
     public function add()
     {
         try {
-            affiliate_cart()->add($this->product->getKey());
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->getCart()->add($this->product->getKey());
+            $this->alert(Swal::success(__("Added to cart"))->toast());
             $this->dispatchEvents();
         } catch (\Throwable $th) {
-            $this->dispatch('alert', type: 'error', message: $th->getMessage());
+            $this->alert(Swal::error($th->getMessage())->toast());
         }
     }
 
     public function sub()
     {
         try {
-            affiliate_cart()->sub($this->product->getKey());
-            $this->dispatch('alert', type: 'success', message: __("Subtracted from cart"));
+            $this->getCart()->sub($this->product->getKey());
+            $this->alert(Swal::success(__("Subtracted from cart"))->toast());
             $this->dispatchEvents();
         } catch (\Throwable $th) {
-            $this->dispatch('alert', type: 'error', message: $th->getMessage());
+            $this->alert(Swal::error($th->getMessage())->toast());
         }
     }
 
     public function addToCart()
     {
         try {
-            affiliate_cart()->update($this->product->getKey(), 1);
-            $this->dispatch('alert', type: 'success', message: __("Added to cart"));
+            $this->getCart()->update($this->product->getKey(), 1);
+            $this->alert(Swal::success(__("Added to cart"))->toast());
             $this->dispatchEvents();
         } catch (\Throwable $th) {
-            $this->dispatch('alert', type: 'error', message: $th->getMessage());
+            $this->alert(Swal::error($th->getMessage())->toast());
         }
     }
 
     public function removeFromCart()
     {
         try {
-            affiliate_cart()->remove($this->product->getKey());
-            $this->dispatch('alert', type: 'success', message: __("Removed from cart"));
+            $this->getCart()->remove($this->product->getKey());
+            $this->alert(Swal::success(__("Removed from cart"))->toast());
             $this->dispatchEvents();
         } catch (\Throwable $th) {
-            $this->dispatch('alert', type: 'error', message: $th->getMessage());
+            $this->alert(Swal::error($th->getMessage())->toast());
         }
     }
 
@@ -67,7 +75,7 @@ trait ProductCartMethods
     #[On('cart-updated-product.{product.id}')]
     public function updatedInCart()
     {
-        $count = affiliate_cart()->getProductQuantity($this->product->getKey());
+        $count = $this->getCart()->getProductQuantity($this->product->getKey());
         $this->inCart = $count > 0;
         $this->count = $count;
     }

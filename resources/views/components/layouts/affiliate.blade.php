@@ -34,7 +34,7 @@
             @include('affiliate.header')
             <main class="h-full w-full overflow-y-auto overflow-x-hidden">
                 <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
-                    <div class="h-fit w-full relative">
+                    <div class="h-fit w-full relative" id="main">
                         {{ $slot }}
                     </div>
                 </div>

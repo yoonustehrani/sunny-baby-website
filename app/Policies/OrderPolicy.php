@@ -19,7 +19,10 @@ class OrderPolicy
 
     public function view(AuthUser $authUser, Order $order): bool
     {
-        return $authUser->can('View:Order');
+        if ($authUser->isAdmin()) {
+            return $authUser->can('View:Order');
+        }
+        return $order->user_id === $authUser->getKey();
     }
 
     public function create(AuthUser $authUser): bool

@@ -59,7 +59,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                             @foreach ($cart->all() as $item)
-                                <livewire:affiliate.order-row :index="$loop->index + 1" :product="$item['product']" key='af-order-item-{{ $item["product"]->getKey() }}'>
+                                <livewire:affiliate.order-row :index="$loop->index + 1" :product="$item->product" key='af-order-item-{{ $item->product->getKey() }}'>
                             @endforeach
                         </tbody>
                     </table>

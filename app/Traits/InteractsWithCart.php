@@ -11,9 +11,15 @@ trait InteractsWithCart
 {
     use LivewireAlerts;
 
+    protected function getCart()
+    {
+        $affiliate = isset($this->affiliate) && $this->affiliate;
+        return cart($affiliate);
+    }
+
     protected function getData()
     {
-        $cart = cart();
+        $cart = $this->getCart();
         return [
             'items' => $cart->all(),
             'isEmpty' => $cart->count() == 0,
@@ -29,17 +35,17 @@ trait InteractsWithCart
 
     public function increment(int $productId): void
     {
-        $this->handleCartMutation(fn () => cart()->add($productId));
+        $this->handleCartMutation(fn () => $this->getCart()->add($productId));
     }
 
     public function decrement(int $productId): void
     {
-        $this->handleCartMutation(fn () => cart()->sub($productId));
+        $this->handleCartMutation(fn () => $this->getCart()->sub($productId));
     }
 
     public function removeItem(int $productId): void
     {
-        $this->handleCartMutation(fn () => cart()->remove($productId));
+        $this->handleCartMutation(fn () => $this->getCart()->remove($productId));
     }
 
     protected function handleCartMutation(callable $action): void

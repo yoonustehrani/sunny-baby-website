@@ -12,6 +12,8 @@ use Livewire\Component;
 class ShowCart extends Component
 {
     use InteractsWithCart;
+    
+    public $affiliate = true;
 
     // public CartForm $form;
 

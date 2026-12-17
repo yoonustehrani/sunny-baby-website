@@ -10,7 +10,7 @@
         <div class="px-5 py-3 lg:py-4 sm:px-6 order-2">
             <div class="flex items-center">
                 <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                    <span>کد محصول: </span>
+                    <span class="md:hidden">کد محصول: </span>
                     {{ $product->sku ?: 'تعریف نشده' }}
                 </p>
             </div>

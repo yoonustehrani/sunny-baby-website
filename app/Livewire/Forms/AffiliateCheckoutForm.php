@@ -49,7 +49,7 @@ class AffiliateCheckoutForm extends Form
     public CheckoutType $checkout_type = CheckoutType::DEFAULT;
 
     #[Session]
-    public ?int $mutable_order_id;
+    public ?int $mutable_order_id = null;
 
     #[Session]
     public ?Address $selectedAddress = null;
