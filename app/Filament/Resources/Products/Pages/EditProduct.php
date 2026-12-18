@@ -12,6 +12,7 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -192,5 +193,6 @@ class EditProduct extends EditRecord
             DB::rollBack();
             throw $th;
         }
+        Cache::forget('new-arrivals');
     }
 }

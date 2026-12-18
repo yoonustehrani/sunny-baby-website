@@ -13,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -91,6 +92,7 @@ class CreateProduct extends CreateRecord
             DB::rollBack();
             throw $th;
         }
+        Cache::forget('new-arrivals');
     }
 
     #[Override]
