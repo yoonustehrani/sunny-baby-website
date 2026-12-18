@@ -148,10 +148,12 @@
                                                     >
                                                     پرداخت
                                                 </a>
+                                            @else
+                                                <a class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-warning-700 dark:bg-warning-500/15 dark:text-warning-500 bg-warning-50" target="_blank" href="{{ route('label.single', ['order' => $order->getKey(), 'invoice' => true]) }}">دریافت فاکتور</a>
                                             @endif
                                             <a
                                                 href="{{ route('affiliate.orders.show', ['order' => $order->getKey()]) }}"
-                                                class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-warning-700 dark:bg-warning-500/15 dark:text-warning-500 bg-warning-50"
+                                                class="rounded-md ml-2 px-2 py-0.5 flex items-center gap-2 text-theme-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-500 bg-emerald-50"
                                                 >
                                                 مشاهده
                                             </a>
