@@ -28,4 +28,6 @@ enum DiscountRuleType: string implements HasLabel
     case PAYMENT_METHOD = 'PMM';
     #[TitleFa('روش ارسال')]
     case SHIPPING_METHOD = 'SHM';
+    // #[TitleFa('نوع سبد خرید')]
+    // case CART_TYPE = 'CRT';
 }

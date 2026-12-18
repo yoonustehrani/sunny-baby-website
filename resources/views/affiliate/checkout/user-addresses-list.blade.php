@@ -126,7 +126,7 @@
                                 <tr wire:click='setSelectedAddress({{ $address->id }})' @class([
                                     'bg-sky-100 dark:bg-sky-900' =>
                                         $form->selectedAddress?->id === $address->id,
-                                    'text-gray-800 dark:text-white/90 cursor-pointer hover:bg-sky-100 dark:hover:bg-sky-900',
+                                    'text-gray-800 dark:text-white/90 cursor-pointer hover:bg-sky-100 dark:hover:bg-sky-900 text-sm',
                                 ])>
                                     <th class="px-5 py-4 sm:px-6 text-right">
                                         <span>{{ $loop->index + 1 }}</span>

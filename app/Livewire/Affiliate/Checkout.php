@@ -2,16 +2,10 @@
 
 namespace App\Livewire\Affiliate;
 
-use App\Enums\OrderStatus;
-use App\Enums\OrderType;
 use App\Livewire\Forms\AffiliateCheckoutForm;
-use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
-use App\Models\Shipment;
+use App\Models\User;
 use App\Services\Checkout\CheckoutService;
-use App\Services\OrderService;
-use Exception;
+use App\Traits\SupportForDiscounts;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -22,9 +16,17 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.affiliate')]
 class Checkout extends Component
 {
-    use WithPagination;
+    use WithPagination, SupportForDiscounts;
 
     public AffiliateCheckoutForm $form;
+
+    public function mount()
+    {
+        if (! isset($this->form->discounts)) {
+            $this->form->discounts = collect([]);
+        }
+        $this->applyAutoDiscounts();
+    }
 
     #[On('select.option.province')]
     public function provinceSelected(int $id)
@@ -59,16 +61,25 @@ class Checkout extends Component
             $this->form->selectedAddress = null;
             return;
         }
-        $address = Auth::user()->addresses()->findOrFail($addressId);
+        $address = $this->getUser()->addresses()->findOrFail($addressId);
         $this->form->selectedAddress = $address;
+    }
+
+    protected function getUser(): User
+    {
+        $user = Auth::user();
+
+        if (! $user) $this->redirect(route('affiliate.login'));
+
+        return $user;
     }
 
     public function submit()
     {
         $this->form->validate();
 
-        $user = Auth::user();
-        if (! $user) return $this->redirect(route('affiliate.login'));
+        $user = $this->getUser();
+        
 
         $checkoutService = $this->getCheckoutService();
         $checkout = $checkoutService->checkout->setUser($user);
@@ -105,8 +116,7 @@ class Checkout extends Component
             ->setMutableOrderId($this->form->mutable_order_id)
             ->setFinalize($this->form->finalize)
             ->setAddress($this->form->getAddress())
-            // $this->form->discounts
-            ->setDiscounts(collect([]));
+            ->setDiscounts($this->form->discounts);
 
         if ($this->form->carrier_class) {
             $checkoutService->checkout->setCarrierClass($this->form->carrier_class);
@@ -116,18 +126,17 @@ class Checkout extends Component
 
     public function render()
     {
-        $user = Auth::user();
-        $addresses = $user->addresses()->with('city.province')->paginate(10);
-
         $checkoutService = $this->getCheckoutService();    
 
-        $data = array_merge($checkoutService->checkout->getData(), [
-            'active_carriers' => $checkoutService->getActiveCarriers(),
-            'address_required' => $checkoutService->isAddressRequired(),
-            'current_carrier' => $checkoutService->checkout->getCurrentCarrier(),
-            'total_weight' => $checkoutService->checkout->getOrderTotalWeight(),
-        ]);
-
-        return view('livewire.affiliate.checkout', array_merge(compact('addresses'), $data))->title(__('Checkout'));
+        return view('livewire.affiliate.checkout', array_merge(
+            $checkoutService->checkout->getData(), 
+            [
+                'active_carriers' => $checkoutService->getActiveCarriers(),
+                'address_required' => $checkoutService->isAddressRequired(),
+                'current_carrier' => $checkoutService->checkout->getCurrentCarrier(),
+                'total_weight' => $checkoutService->checkout->getOrderTotalWeight(),
+                'addresses' => $this->getUser()->addresses()->with('city.province')->paginate(10)
+            ]
+        ))->title(__('Checkout'));
     }
 }

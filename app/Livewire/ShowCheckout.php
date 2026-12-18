@@ -11,7 +11,7 @@ use App\Models\{Discount, Order, User};
 use App\Services\{OrderService};
 use App\Services\Checkout\CheckoutService;
 use App\Services\Payment\Gateways\WalletPaymentGateway;
-use App\Traits\{CheckoutFormControllers, LivewireAlerts};
+use App\Traits\{CheckoutFormControllers, LivewireAlerts, SupportForDiscounts};
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
@@ -19,7 +19,7 @@ use Livewire\Component;
 
 class ShowCheckout extends Component
 {
-    use LivewireAlerts, CheckoutFormControllers;
+    use LivewireAlerts, CheckoutFormControllers, SupportForDiscounts;
 
     public CheckoutForm $form;
 
@@ -60,31 +60,6 @@ class ShowCheckout extends Component
     public function fresh()
     {
         $this->applyAutoDiscounts();
-    }
-
-    protected function applyAutoDiscounts()
-    {
-        // $ids = $this->form->discounts?->pluck('id')->toArray() ?: [];
-        $auto_discounts = Discount::with('rules')
-            ->active()->unexpired()
-            ->where('auto_apply', true)
-            // ->whereNotIn('id', $ids)
-            ->get();
-        if ($auto_discounts->count() > 0) {
-            $prevDiscounts = $this->form->mutable_order_id ? Order::findOrFail($this->form->mutable_order_id)->discounts()->get() : [];
-            $applicable = DiscountControl::applicableDiscounts(
-                discounts: $this->form->discounts->merge($auto_discounts)->merge($prevDiscounts),
-                checkout: $this->getCheckoutService()->checkout,
-                paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
-                cityId: $this->form->getAddressForShipment()?->city_id,
-                provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
-                carrier: $this->form->carrier_class ? Shipping::carrier($this->form->carrier_class) : null
-            );
-            $this->form->discounts = $this->form->discounts
-                ->filter(fn(Discount $discount) => !$auto_discounts->pluck('id')->contains($discount->getKey()))
-                ->merge($applicable)
-                ->unique('id');
-        }
     }
 
     protected function getUserSuspendedOrders(): null|Collection

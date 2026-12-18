@@ -3,15 +3,17 @@
 namespace App;
 
 use App\Enums\ComparingOperatorType;
-use App\Enums\{CheckoutType, DiscountBasis, DiscountRuleType, DiscountTargetType, DiscountMethod};
+use App\Enums\{CheckoutType, DiscountBasis, DiscountRuleType, DiscountTargetType, DiscountMethod, UserRoleType};
 use App\Exceptions\DiscountException;
 use App\Facades\Payment;
 use App\Facades\Shipping;
 use App\Models\{Discount, Product, City, Category, Order, Province};
 use App\Services\Cart\CartService;
 use App\Services\Checkout\Checkout;
+use App\Services\Checkout\CheckoutService;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Shipping\Carrier;
+use BackedEnum;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -35,7 +37,6 @@ class DiscountManager
                 $this->validateDiscount($discount, $checkout, $paymentGateway, $cityId, $provinceId, $carrier);
                 return true;
             } catch (\Throwable $th) {
-                // throw $th;
                 return false;
             }
         });
@@ -43,6 +44,9 @@ class DiscountManager
 
     protected function validateDiscount(Discount $discount, Checkout $checkout, ?PaymentGateway $paymentGateway = null, ?int $cityId = null, ?int $provinceId = null, ?Carrier $carrier = null)
     {
+        if ($checkout->cart->isAffiliate() && $discount->available_to_affiliate != true) {
+            throw new DiscountException($discount, 'این کد تخفیف برای همکاران قابل استفاده نیست.');
+        }
         if ($discount->expires_at?->lt(now())) {
             throw new DiscountException($discount, 'کد تخفیف منقضی شده است.');
         }
@@ -57,7 +61,7 @@ class DiscountManager
             throw new DiscountException($discount, 'شیوه ارسال محصول تعیین نشده است.');
         }
 
-        if ($discount->exclude_discounted_items && cart()->all()->filter(fn($item) => $item->discountTotal() == 0)->count() < 1) {
+        if ($discount->exclude_discounted_items && $checkout->cart->all()->filter(fn($item) => $item->discountTotal() == 0)->count() < 1) {
             throw new DiscountException($discount, 'این کد فقط روی محصولات بدون تخفیف فعال می‌شود');
         }
 
@@ -137,86 +141,6 @@ class DiscountManager
         }
     }
 
-    /**
-     * @param \Illuminate\Support\Collection<Discount> &$discounts
-     * @param int $shipping_total
-     * @param Order $order
-     * @param bool $checkoutMode
-     */
-    public function calculateDiscounts(Collection &$discounts, int $shipping_total, ?Order $order = null, $checkoutMode = true)
-    {
-        $cart = null;
-        $cart_sums = [];
-
-        if ($checkoutMode) {
-            $cart = cart();
-            $cart_sums = $cart->sums();
-            $items_total = $cart_sums['total'];
-        } else {
-            $items_total = $order?->subtotal ?: 0;
-        }
-
-        $data = [
-            'order_discount' => 0,
-            'shipping_discount' => 0
-        ];
-
-        $ALLOW_SUBZERO = false;
-
-        $discounts->each(function(Discount $discount) use (&$ALLOW_SUBZERO, $cart, $cart_sums, $checkoutMode, $items_total, $order, $shipping_total, &$data) {
-            $amount = 0;
-            switch ($discount->target) {
-                case DiscountTargetType::ORDER:
-                    $key = 'order_discount';
-                    $base = $items_total;
-                    if ($checkoutMode) {
-                        if ($discount->exclude_discounted_items && $cart_sums['total_discount'] > 0) {
-                            // rebase on non-discounted items
-                            $base = $cart->all()
-                                ->filter(fn($x) => $x->discountTotal() <= 0)
-                                ->sum(fn($x) => $x->total());
-                        }
-                        if ($discount->basis === DiscountBasis::ORDER && !is_null($order?->getKey())) {
-                            $base += $order->subtotal;
-                            $ALLOW_SUBZERO = true;
-                        }
-                    }
-                    break;
-                case DiscountTargetType::SHIPPING:
-                    $key = 'shipping_discount';
-                    $base = $shipping_total;
-                    break;
-                default:
-                    throw new Exception('Unknown DiscountTargetType');
-            }
-
-            $amount = match ($discount->method) {
-                DiscountMethod::FIXED_AMOUNT => $discount->value,
-                DiscountMethod::PERCENTAGE => intval($base * ($discount->value / 100)),
-            };
-
-            $amount = intval($amount / 1000) * 1000;
-
-            if (!is_null($discount->max_discount_amount) && $discount->max_discount_amount < $amount) {
-                $amount = $discount->max_discount_amount;
-            }
-
-            $discount->applied_amount = $amount;
-
-            $data[$key] += $amount;
-        });
-
-        if ($data['order_discount'] > $items_total && !$ALLOW_SUBZERO) {
-            $data['order_discount'] = $items_total;
-        }
-        
-        if ($data['shipping_discount'] > $shipping_total) {
-            $data['shipping_discount'] = $shipping_total;
-        }
-
-        return compact('data', 'discounts');
-    }
-
     public function getOperators(DiscountRuleType $discountRuleType)
     {
         $comparative = [
@@ -243,6 +167,7 @@ class DiscountManager
             case DiscountRuleType::ORDER_ADDRESS_CITY:
             case DiscountRuleType::PAYMENT_METHOD:
             case DiscountRuleType::SHIPPING_METHOD:
+            // case DiscountRuleType::CART_TYPE:
                 return $collection;
             default:
                 return ComparingOperatorType::cases();
@@ -272,6 +197,8 @@ class DiscountManager
                     ->toArray();
             case DiscountRuleType::CART_TOTAL:
                 return 'price';
+            // case DiscountRuleType::CART_TYPE:
+            //     return UserRoleType::class;
             default:
                 return null;
         }

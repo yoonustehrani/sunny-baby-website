@@ -5,6 +5,7 @@ namespace App\Livewire\Forms;
 use App\Enums\CheckoutType;
 use App\Models\Address;
 use App\Models\Discount;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
@@ -54,6 +55,9 @@ class AffiliateCheckoutForm extends Form
     #[Session]
     public ?Address $selectedAddress = null;
 
+    #[Session]
+    public ?Collection $discounts;
+
     protected function rules()
     {
         if ($this->selectedAddress) {
@@ -94,7 +98,10 @@ class AffiliateCheckoutForm extends Form
     public function getAddress(): ?Address
     {
         $address = $this->getAddressForShipment();
-        if (!$address || ! $this->phone_number || !$this->fullname || !$this->address) {
+        if ($address->getKey()) {
+            return $address;
+        }
+        if (! $this->phone_number || !$this->fullname || !$this->address) {
             return null;
         }
         if ($this->zip) {

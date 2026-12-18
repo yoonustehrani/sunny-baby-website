@@ -8,6 +8,7 @@ use App\Enums\DiscountBasis;
 use App\Enums\DiscountMethod;
 use App\Enums\DiscountRuleType;
 use App\Enums\DiscountTargetType;
+use BackedEnum;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -21,6 +22,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\{Get, Set};
 use Filament\Schemas\Schema;
+use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
@@ -130,19 +132,22 @@ class DiscountForm
                                         ->numeric()
                                         ->default(null)
                                 ]),
-                                Section::make([
-                                    Toggle::make('is_exclusive')
-                                        ->label('انحصاری')
-                                        ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
-                                    Toggle::make('exclude_discounted_items')
-                                        ->label('فقط برای محصولاتی که تخفیف ندارند')
-                                        ->afterLabel('این کد تخفیف برای محصولاتی که تخفیف دارند محاسبه نمی‌شود.')
-                                ])->columnSpanFull()
                             ]),
                         Tab::make('شرایط')
                             ->icon(Heroicon::NumberedList)
                             ->key('conditions')
                             ->schema([
+                                Section::make('شرایط عمومی')->schema([
+                                    Toggle::make('exclude_discounted_items')
+                                        ->label('فقط برای محصولاتی که تخفیف ندارند')
+                                        ->afterLabel('این کد تخفیف برای محصولاتی که تخفیف دارند محاسبه نمی‌شود.'),
+                                    Toggle::make('available_to_affiliate')
+                                        ->label('برای همکاران هم قابل استفاده است.')
+                                        ->afterLabel('همکاران در فروش هم می‌توانند از این کد تخفیف استفاده کنند.'),
+                                    Toggle::make('is_exclusive')
+                                        ->label('انحصاری')
+                                        ->afterLabel('اگر این گزینه فعال باشد با کد تخفیف های دیگر نمی‌تواند ترکیب شود.'),
+                                ])->columns(2),
                                 Repeater::make('rules')
                                     ->label('شرایط')
                                     ->relationship('rules')
@@ -233,8 +238,19 @@ class DiscountForm
                                 ->stripCharacters(',')
                                 ->suffix('تومان')
                         ];
+                    } else if (enum_exists($valueProvider)) {
+                        $multiple = !!in_array($operator, [ComparingOperatorType::IN->value, ComparingOperatorType::NOT_IN->value]);
+
+                        return [
+                            Select::make('value')
+                                ->label('مقدار')
+                                ->options($valueProvider)
+                                ->multiple($multiple)
+                                ->key($get('id').$type->value.$operator)
+                                ->required(),
+                        ];
                     }
-                    return [];
+                    break;
                 case is_array($valueProvider):
                     if (count($valueProvider) && $valueProvider[0] instanceof Builder) {
                         [$query, $columns] = $valueProvider;
@@ -284,9 +300,9 @@ class DiscountForm
                             ->options($valueProvider)
                             ->required()
                     ];
-                default:
-                    return [];
             }
+
+            return [];
         });
     }
 }

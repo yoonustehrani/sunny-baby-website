@@ -11,29 +11,35 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
 use Illuminate\Support\Facades\Auth;
+use Override;
 
 class Discount extends Model
 {
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'auto_apply',
-        'exclude_discounted_items',
-        'basis',
-        'name',
-        'code',
-        'method',
-        'target',
-        'value',
-        'max_discount_amount',
-        'is_active',
-        'is_exclusive',
-        'activates_at',
-        'expires_at',
-        'max_usage',
-        'max_user_usage'
-    ];
+    #[Override]
+    public function getFillable()
+    {
+        return [
+            'auto_apply',
+            'exclude_discounted_items',
+            'basis',
+            'name',
+            'code',
+            'method',
+            'target',
+            'value',
+            'max_discount_amount',
+            'is_active',
+            'is_exclusive',
+            'activates_at',
+            'expires_at',
+            'max_usage',
+            'max_user_usage',
+            'available_to_affiliate'
+        ];
+    }
 
     public function casts(): array
     {

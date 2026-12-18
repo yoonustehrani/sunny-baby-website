@@ -3,6 +3,9 @@
 namespace App\Services\Checkout;
 
 use App\Enums\CheckoutType;
+use App\Enums\DiscountBasis;
+use App\Enums\DiscountMethod;
+use App\Enums\DiscountTargetType;
 use App\Facades\DiscountControl;
 use App\Models\Address;
 use App\Models\Discount;
@@ -156,9 +159,7 @@ class Checkout
         $data['total'] = array_sum($data);
         
         if ($this->discounts->count() > 0) {
-            $calculatedDiscounts = DiscountControl::calculateDiscounts($this->discounts, $data['shipping_total'], $this->mutableOrder);
-            
-            $data = array_merge($data, $calculatedDiscounts['data']);
+            $data = array_merge($data, $this->calculateDiscounts($data['shipping_total']));
 
             $data['total'] -= $data['order_discount'];
             $data['total'] -= $data['shipping_discount'];
@@ -170,6 +171,87 @@ class Checkout
                 $data['total'] = 0;
             }
         }
+        return $data;
+    }
+
+    public function calculateDiscounts(int $shipping_total)
+    {
+        $checkoutMode = true;
+
+        $cart = null;
+        $cart_sums = [];
+
+        $order = $this->mutableOrder;
+
+        if ($checkoutMode) {
+            $cart = $this->cart;
+            $cart_sums = $cart->sums();
+            $items_total = $cart_sums['total'];
+        } else {
+            $items_total = $order?->subtotal ?: 0;
+        }
+
+        $data = [
+            'order_discount' => 0,
+            'shipping_discount' => 0
+        ];
+
+        $ALLOW_SUBZERO = false;
+
+        /**
+         * @var Discount $discount
+         */
+        foreach ($this->discounts as $discount) {
+            $amount = 0;
+            switch ($discount->target) {
+                case DiscountTargetType::ORDER:
+                    $key = 'order_discount';
+                    $base = $items_total;
+                    if ($checkoutMode) {
+                        if ($discount->exclude_discounted_items && $cart_sums['total_discount'] > 0) {
+                            // rebase on non-discounted items
+                            $base = $cart->all()
+                                ->filter(fn($x) => $x->discountTotal() <= 0)
+                                ->sum(fn($x) => $x->total());
+                        }
+                        if ($discount->basis === DiscountBasis::ORDER && !is_null($order?->getKey())) {
+                            $base += $order->subtotal;
+                            $ALLOW_SUBZERO = true;
+                        }
+                    }
+                    break;
+                case DiscountTargetType::SHIPPING:
+                    $key = 'shipping_discount';
+                    $base = $shipping_total;
+                    break;
+                default:
+                    throw new Exception('Unknown DiscountTargetType');
+            }
+
+            $amount = match ($discount->method) {
+                DiscountMethod::FIXED_AMOUNT => $discount->value,
+                DiscountMethod::PERCENTAGE => intval($base * ($discount->value / 100)),
+            };
+
+            $amount = intval($amount / 1000) * 1000;
+
+            if (!is_null($discount->max_discount_amount) && $discount->max_discount_amount < $amount) {
+                $amount = $discount->max_discount_amount;
+            }
+
+            $discount->applied_amount = $amount;
+
+            $data[$key] += $amount;
+        }
+
+        if ($data['order_discount'] > $items_total && !$ALLOW_SUBZERO) {
+            $data['order_discount'] = $items_total;
+        }
+        
+        if ($data['shipping_discount'] > $shipping_total) {
+            $data['shipping_discount'] = $shipping_total;
+        }
+
         return $data;
     }
 }
