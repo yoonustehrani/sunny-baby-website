@@ -118,6 +118,7 @@ class EditProduct extends EditRecord
                 
                 case ProductType::VARIABLE:
                     $product->features()->whereNotIn('feature_id', array_map(fn($x) => $x['feature'], $rawFeatures))->delete();
+                    $productVariableIds = [];
                     foreach ($rawFeatures as $state) {
                         $feature = $product->features()->firstOrCreate(
                             ['feature_id' => $state['feature']],
@@ -126,8 +127,11 @@ class EditProduct extends EditRecord
                         if ($feature) {
                             $ids = $state['use_for_variants'] ? $state['variables'] : [$state['variable']];
                             $feature->variables()->sync($ids);
+                            array_push($productVariableIds, ...$ids);
                         }
                     }
+
+                    $product->variables()->sync($productVariableIds);
 
                     $featureMatrix = $product->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('id')->toArray())->toArray();
                     $keys = array_map(fn($id) => array_map('strVal', $id), $featureMatrix);

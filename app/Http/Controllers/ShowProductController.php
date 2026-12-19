@@ -12,7 +12,7 @@ class ShowProductController extends Controller
      */
     public function __invoke(Request $request, string $slug)
     {
-        $product = Product::whereSlug($slug)->firstOrFail();
+        $product = Product::whereSlug($slug)->active()->firstOrFail();
         // 'categories', 
         $product->load(['descriptors', 'variables.feature', 'variants.variables']);
 
@@ -31,7 +31,7 @@ class ShowProductController extends Controller
             $gallery->push(...$product->variants->pluck('cover_image'));
         }
 
-        $gallery = $gallery->unique('file_id');
+        $gallery = $gallery->unique('file_id')->filter();
 
         $product->fresh();
 
