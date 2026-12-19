@@ -76,4 +76,17 @@ class Category extends Model
             fn() => Category::with('image.file')->whereNull('parent_id')->get()
         );
     }
+
+    public static function getChildren(int $parentId): Collection
+    {
+        return Cache::rememberForever(
+            self::getChildrenCacheKey($parentId),
+            fn() => Category::with('image.file')->where('parent_id', $parentId)->get()
+        );
+    }
+
+    public static function getChildrenCacheKey(int $parentId)
+    {
+        return 'subcategories@cat-' . $parentId;
+    }
 }

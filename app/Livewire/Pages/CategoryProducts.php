@@ -20,9 +20,8 @@ class CategoryProducts extends Component
 
     public function render()
     {
-        $topCategories = Category::with('image')->where('parent_id', $this->category->getKey())->get();
         return view('livewire.pages.shop', array_merge(['brands' => collect([])], $this->getMetaData()))
-            ->with('topCategories', $topCategories)
+            ->with('topCategories', Category::getChildren($this->category->getKey()))
             ->title('دسته بندی محصولات: ' . $this->category->name);
     }
 }
