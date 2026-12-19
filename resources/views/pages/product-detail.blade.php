@@ -42,7 +42,7 @@
                                 <div dir="ltr" class="swiper tf-product-media-thumbs other-image-zoom" data-direction="vertical">
                                     <div class="swiper-wrapper stagger-wrap">
                                         @foreach ($gallery as $img)
-                                        <div class="swiper-slide stagger-item">
+                                        <div class="swiper-slide stagger-item" data-productid="{{ $img->mediable_id }}">
                                             <div class="item">
                                                 <img class="lazyload" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
                                             </div>

@@ -16,12 +16,12 @@ trait HasMedia
 
     public function medium()
     {
-        return $this->morphOne(Mediable::class, 'mediable');
+        return $this->morphOne(Mediable::class, 'mediable')->with('file');
     }
 
     public function media()
     {
-        return $this->morphMany(Mediable::class, 'mediable');
+        return $this->morphMany(Mediable::class, 'mediable')->with('file');
     }
 
     protected function mediaRelationCollection(string $relationName, string|array $collection)
