@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Override;
 
 class Category extends Model
@@ -12,6 +14,8 @@ class Category extends Model
     use HasUniqueSlug, HasMedia;
     
     protected $fillable = ['name', 'slug', 'parent_id'];
+
+    public static $topCategoriesCacheKey = 'categories:top-collection';
 
     #[Override]
     protected static function booted()
@@ -63,5 +67,13 @@ class Category extends Model
         }
 
         return $ancestors;
+    }
+
+    public static function getTop(): Collection
+    {
+        return Cache::rememberForever(
+            self::$topCategoriesCacheKey,
+            fn() => Category::with('image.file')->whereNull('parent_id')->get()
+        );
     }
 }

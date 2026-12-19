@@ -19,7 +19,7 @@ class ProductObserver
     protected static function decideOnProductCaches(Product $product)
     {
         $latestIds = Product::forShopList()->select('id')->take(12)->pluck('id');
-        if ($latestIds->includes($product->getKey())) {
+        if ($latestIds->contains($product->getKey())) {
             self::forgetNewArrivals();
         }
     }

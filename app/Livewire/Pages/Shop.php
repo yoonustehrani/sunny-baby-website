@@ -14,12 +14,11 @@ class Shop extends Component
 
     public function render()
     {
-        $topCategories = Category::with('image.file')->whereNull('parent_id')->get();
         return view('livewire.pages.shop', array_merge(
                 $this->getMetaData(),
                 ['brands' => $this->getBrands()]
             ))
-            ->with('topCategories', $topCategories)
+            ->with('topCategories', Category::getTop())
             ->title(__('Shop'));
     }
 }
