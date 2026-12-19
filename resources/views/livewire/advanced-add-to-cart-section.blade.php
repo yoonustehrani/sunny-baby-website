@@ -90,12 +90,16 @@
         <div class="container">
             <div class="tf-height-observer w-100 d-flex align-items-center">
                 <div class="tf-sticky-atc-product d-flex align-items-center">
-                    @isset ($product->cover_images[0])
-                        <div class="tf-sticky-atc-img">
-                            <img class="lazyloaded" data-src="{{ asset($product->cover_images[0]->file->url) }}" alt="" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}">
+                    @php
+                        $item = $variant ?: $product;
+                        $image = $item->isVariant() ? $item->cover_image : ($item->cover_images[0] ?? null);
+                    @endphp
+                    @if ($image)
+                        <div class="tf-sticky-atc-img" x-data='{}' @if($item->isVariant()) x-init="slideToProductImage({{ $item->getKey() }})" @endif>
+                            <img class="lazyloaded" data-src="{{ asset($image->file->url) }}" alt="" src="{{ asset($image->file->thumbnail_url) }}">
                         </div>
-                    @endisset
-                    <div class="tf-sticky-atc-title fw-5 d-xl-block d-none">{{ $product->title }}</div>
+                    @endif
+                    <div class="tf-sticky-atc-title fw-5 d-xl-block d-none">{{ $item->title }}</div>
                 </div>
                 <div class="tf-sticky-atc-infos">
                     <form class="tw:flex tw:items-center tw:gap-6">

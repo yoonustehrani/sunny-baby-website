@@ -29,18 +29,20 @@
         </div> --}}
     </div>
     <!-- default -->
-    <section class="tw:px-3">
+    {{-- x-data='{ gallery: JSON.parse("{{ $gallery->toJson() }}") }'  --}}
+    {{-- x-init='console.log(gallery)' --}}
+    <section class="tw:p-3">
         <div class="tf-main-product section-image-zoom">
             <div class="container">
                 <div class="row">
-                    @isset($product->gallery)
+                    @isset($gallery)
                     <div class="col-md-6">
                         <div class="tf-product-media-wrap sticky-top">
                             <div class="thumbs-slider">
                                 <div dir="ltr" class="swiper tf-product-media-thumbs other-image-zoom" data-direction="vertical">
                                     <div class="swiper-wrapper stagger-wrap">
-                                        @foreach ($product->gallery as $img)
-                                        <div class="swiper-slide stagger-item">
+                                        @foreach ($gallery as $img)
+                                        <div class="swiper-slide stagger-item" data-productid="{{ $img->mediable_id }}">
                                             <div class="item">
                                                 <img class="lazyload" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
                                             </div>
@@ -50,7 +52,7 @@
                                 </div>
                                 <div class="swiper tf-product-media-main" id="gallery-swiper-started">
                                     <div class="swiper-wrapper" >
-                                        @foreach ($product->gallery as $img)
+                                        @foreach ($gallery as $img)
                                         <div class="swiper-slide">
                                             <a href="{{ asset($img->file->url) }}" target="_blank" class="item" data-pswp-width="770px" data-pswp-height="1075px">
                                                 <img class="tf-image-zoom lazyload" data-zoom="{{ asset($img->file->url) }}" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
@@ -178,7 +180,7 @@
     <section class="flat-spacing-17 pt_0">
         <div class="container">
             <div class="row tw:grid tw:grid-cols-1 tw:gap-3">
-                <div class="col-12">
+                <div class="col-12" x-data x-cloak x-show='document.getElementById("product-description").innerText.trim().length > 0'>
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
                             <li class="item-title active">
@@ -186,12 +188,13 @@
                             </li>
                         </ul>
                         <div class="widget-content-tab">
-                            <div class="widget-content-inner active">
+                            <div class="widget-content-inner active" id="product-description">
                                 {!! $product->description !!}
                             </div>
                         </div>
                     </div>
                 </div>
+                @if ($product->variables->count() > 0)
                 <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">
@@ -231,6 +234,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
                 <div class="col-12">
                     <div class="widget-tabs style-has-border tw:bg-white">
                         <ul class="widget-menu-tab">

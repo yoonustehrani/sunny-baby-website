@@ -12,14 +12,29 @@ class ShowProductController extends Controller
      */
     public function __invoke(Request $request, string $slug)
     {
-        $product = Product::whereSlug($slug)->firstOrFail();
-        $product->load(['cover_images.file', 'categories', 'descriptors', 'variables.feature', 'variants.variables']);
+        $product = Product::whereSlug($slug)->active()->firstOrFail();
+        // 'categories', 
+        $product->load(['descriptors', 'variables.feature', 'variants.variables']);
+
+        $gallery = collect([]);
+        $gallery->push(...$product->gallery()->get());
+
+        if ($gallery->isEmpty()) {
+            $gallery->push(...$product->cover_images()->get());
+        }
+
         if ($product->isVariable()) {
             $product->load([
                 'variant_features' => fn($q) => $q->with('variables', 'feature'),
-                'variants.variables'
+                'variants' => fn($q) => $q->with('variables', 'cover_image')
             ]);
+            $gallery->push(...$product->variants->pluck('cover_image'));
         }
-        return view('pages.product-detail', compact('product'));
+
+        $gallery = $gallery->unique('file_id')->filter();
+
+        $product->fresh();
+
+        return view('pages.product-detail', compact('product', 'gallery'));
     }
 }

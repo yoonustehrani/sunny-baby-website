@@ -130,7 +130,7 @@ if ($(".thumbs-slider").length > 0) {
       direction: "vertical",
     },
   });
-  var main = new Swiper(".tf-product-media-main", {
+  const mainSwipper = new Swiper(".tf-product-media-main", {
     spaceBetween: 0,
     observer: true,
     observeParents: true,
@@ -142,6 +142,12 @@ if ($(".thumbs-slider").length > 0) {
       swiper: thumbs,
     },
   });
+  window.slideToProductImage = function(productId)
+  {
+    const slide = document.querySelector(`.swiper-slide[data-productid="${productId}"]`);
+    const index = [...slide.parentElement.children].indexOf(slide);
+    mainSwipper.slideTo(index)
+  }
 }
 
 if ($(".tf-sw-collection").length > 0) {
