@@ -2,23 +2,15 @@
 
 namespace App\Livewire;
 
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Cache;
+use App\Models\Product;
 use Livewire\Component;
 
 class NewArrivalsSection extends Component
 {
-    public Collection $products;
-
-    public function mount()
-    {
-        $this->products = Cache::remember('new-arrivals', 60 * 60, function() {
-            return \App\Models\Product::forShopList()->with('variants', 'cover_images')->take(12)->latest()->get();
-        });
-    }
-
     public function render()
     {
-        return view('livewire.new-arrivals-section');
+        return view('livewire.new-arrivals-section', [
+            'products' => Product::getLatest()
+        ]);
     }
 }

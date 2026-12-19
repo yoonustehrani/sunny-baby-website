@@ -7,9 +7,22 @@ use App\Events\ProductLowStock;
 use App\Events\ProductOutOfStock;
 use App\Jobs\RecountVariableProductStock;
 use App\Models\Product;
+use Illuminate\Support\Facades\Cache;
 
 class ProductObserver
 {
+    protected static function forgetNewArrivals()
+    {
+        Cache::forget(Product::$newArrivalsKey);
+    }
+
+    protected static function decideOnProductCaches(Product $product)
+    {
+        $latestIds = Product::forShopList()->select('id')->take(12)->pluck('id');
+        if ($latestIds->includes($product->getKey())) {
+            self::forgetNewArrivals();
+        }
+    }
 
     public function saving(Product $product): void
     {
@@ -24,6 +37,7 @@ class ProductObserver
             $product->slug = null;
         }
     }
+
     /**
      * Handle the Product "created" event.
      */
@@ -31,6 +45,9 @@ class ProductObserver
     {
         if ($product->isVariant()) {
             $product->categories()->sync($product->parent()->first()->categories()->pluck('id'));
+        }
+        if ($product->is_active) {
+            self::forgetNewArrivals();
         }
     }
 
@@ -55,6 +72,7 @@ class ProductObserver
                 'brand_id' => $product->brand_id,
             ]);
         }
+        self::decideOnProductCaches($product);
     }
 
     /**
@@ -62,7 +80,7 @@ class ProductObserver
      */
     public function deleted(Product $product): void
     {
-        //
+        self::decideOnProductCaches($product);
     }
 
     /**
@@ -70,7 +88,7 @@ class ProductObserver
      */
     public function restored(Product $product): void
     {
-        //
+        self::decideOnProductCaches($product);
     }
 
     /**
@@ -78,6 +96,6 @@ class ProductObserver
      */
     public function forceDeleted(Product $product): void
     {
-        //
+        self::decideOnProductCaches($product);
     }
 }

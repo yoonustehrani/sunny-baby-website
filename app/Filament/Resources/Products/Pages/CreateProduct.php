@@ -92,7 +92,6 @@ class CreateProduct extends CreateRecord
             DB::rollBack();
             throw $th;
         }
-        Cache::forget('new-arrivals');
     }
 
     #[Override]

@@ -12,9 +12,11 @@ use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Scout\Searchable;
 use Spatie\Activitylog\Models\Concerns\HasActivity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -24,6 +26,8 @@ use Spatie\Activitylog\Support\LogOptions;
 class Product extends Model implements HasAttributeKeyLabels
 {
     use DiscountMethods, Searchable, HasUniqueSlug, HasActivity, HasMedia, LogsActivity, SoftDeletes;
+
+    public static $newArrivalsKey = 'products:new-arrivals-collection';
 
     #[Override]
     public function getFillable()
@@ -293,5 +297,13 @@ class Product extends Model implements HasAttributeKeyLabels
         return \Illuminate\Support\Arr::dot(Arr::only($array, [
             'id', 'sku', 'updated_at', 'title', 'description', 'slug', 'brand', 'categories', 'features'
         ]));
+    }
+
+    public static function getLatest(): Collection
+    {
+        return Cache::rememberForever(
+            self::$newArrivalsKey,
+            fn() => Product::forShopList()->with('variants', 'cover_images')->take(12)->latest()->get()
+        );
     }
 }

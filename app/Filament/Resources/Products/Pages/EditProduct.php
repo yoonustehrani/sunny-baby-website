@@ -193,6 +193,5 @@ class EditProduct extends EditRecord
             DB::rollBack();
             throw $th;
         }
-        Cache::forget('new-arrivals');
     }
 }
