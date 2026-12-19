@@ -12,6 +12,7 @@ use App\Filament\Widgets\LatestProcessingOrders;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use App\Http\Controllers\ApiMediaController;
 use App\Models\Order;
+use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -140,6 +141,9 @@ class AdminPanelProvider extends PanelProvider
                         'default' => 1,
                         'sm' => 2,
                     ]),
+                FilamentJobsMonitorPlugin::make()
+                    ->navigationGroup('سیستم')
+                    ->enableNavigation(),
                 \Rmsramos\Activitylog\ActivitylogPlugin::make() 
                     ->resource(ActivityResource::class)
                     ->label('لاگ')

@@ -35,18 +35,25 @@
             </div>
         @endif
         {{-- <x-product-item.size-list /> --}}
-        @if (! $product->isVariable())
+        @if (! $product->isVariable() && $product->available_stock > 1)
             <livewire:add-to-cart-button :key="'add-to-cart-' . $product->id" :$product style='hover'/>
         @endif
     </div>
     <div class="card-product-info tw:px-2! tw:grow" x-data='{}'>
         <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="link tw:text-sm tw:md:text-base tw:mx-auto tw:font-normal">{{ $product->title }}</a>
         <x-product-price :$product/>
-        @if ($product->isVariable())
-            <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="tw:h-fit tw:block tw:w-full tw:md:w-auto tw:text-sm tw:text-center tw:rounded-md tw:shadow-sm tw:border tw:border-transparent tw:duration-300 tw:hover:border-gray-700 tw:bg-dun tw:px-2 tw:lg:px-3 tw:py-1 tw:mb-3 tw:mt-1 tw:mx-auto">@lang('View')</a>
+        @if ($product->available_stock > 1)
+            @if ($product->isVariable())
+                <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="tw:h-fit tw:block tw:w-full tw:md:w-auto tw:text-sm tw:text-center tw:rounded-md tw:shadow-sm tw:border tw:border-transparent tw:duration-300 tw:hover:border-gray-700 tw:bg-dun tw:px-2 tw:lg:px-3 tw:py-1 tw:mb-3 tw:mt-1 tw:mx-auto">@lang('View')</a>
+            @else
+                <livewire:add-to-cart-button :key="'add-to-cart-main-' . $product->id" :$product/>
+            @endif
         @else
-            <livewire:add-to-cart-button :key="'add-to-cart-main-' . $product->id" :$product/>
+            <p 
+                class="tw:h-fit tw:block tw:w-full tw:md:w-auto tw:text-sm tw:text-center tw:rounded-md tw:border tw:border-transparent tw:duration-300 tw:bg-gray-300 tw:text-gray-600 tw:px-2 tw:lg:px-3 tw:py-1 tw:mb-3 tw:mt-1 tw:mx-auto"
+            >@lang('Unavailable')</p>
         @endif
+        
         {{-- <ul class="list-color-product">
             <li class="list-color-item color-swatch active">
                 <span class="tooltip">Grey</span>
