@@ -177,13 +177,16 @@ class OrdersTable
                     ->color('primary')
                     ->label('خروجی سفارش‌ها')
                     ->icon(Heroicon::DocumentArrowUp)
-                    ->exporter(OrderExporter::class),
+                    ->exporter(OrderExporter::class)
+                    ->columnMappingColumns(3),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     ExportBulkAction::make()
                         ->label('خروجی سفارش‌های انتخاب شده')
-                        ->exporter(OrderExporter::class),
+                        ->exporter(OrderExporter::class)
+                        ->columnMappingColumns(3)
+                        ->icon(Heroicon::DocumentArrowUp),
                     BulkAction::make('Group Invoice')
                         ->label('پرینت گروهی فاکتور')
                         ->action(function (Collection $records, \Livewire\Component $livewire) {

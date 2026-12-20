@@ -40,18 +40,14 @@ class OrderExporter extends Exporter
                 }),
 
             ExportColumn::make('total')
-                ->label(__('Total'))
-                ->formatStateUsing(fn ($state) => filled($state) ? Number::format($state) : ''),
+                ->label(__('Total')),
 
             ExportColumn::make('total_paid')
-                ->label('مجموع پرداختی')
-                ->formatStateUsing(fn ($state) => filled($state) ? Number::format($state) : ''),
+                ->label('مجموع پرداختی'),
 
             ExportColumn::make('surplus')
                 ->label('باقی مانده')
-                ->state(function (Order $record): float {
-                    return Number::format($record->total - $record->total_paid);
-                }),
+                ->state(fn (Order $record) => $record->total - $record->total_paid),
 
             ExportColumn::make('created_at')
                 ->label(__('Created at'))
@@ -65,10 +61,10 @@ class OrderExporter extends Exporter
 
     public static function getCompletedNotificationBody(Export $export): string
     {
-        $body = 'خروجی سفارش‌ها انجام شد و' . Number::format($export->successful_rows) . ' ردیف' . ' خروجی گرفته شد.';
+        $body = 'خروجی سفارش‌ها انجام شد و' . Number::format($export->successful_rows) . ' ردیف ' . ' خروجی گرفته شد.';
 
         if ($failedRowsCount = $export->getFailedRowsCount()) {
-            $body .= ' ' . Number::format($failedRowsCount) . ' ' . str('row')->plural($failedRowsCount) . ' failed to export.';
+            $body .= ' ' . Number::format($failedRowsCount) . ' ردیف ' . ' خروجی انجام نشد.';
         }
 
         return $body;

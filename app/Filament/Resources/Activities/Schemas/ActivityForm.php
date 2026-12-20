@@ -19,39 +19,6 @@ use Rmsramos\Activitylog\ActivitylogPlugin;
 use Rmsramos\Activitylog\Helpers\ActivityChanges;
 use Spatie\Activitylog\Models\Activity;
 
-if (! function_exists('formatCastedAttributes')) {
-    function formatCastedAttributes(array $attributes, Model $record): array {
-        $subjectClass = $record->subject_type;
-
-        if (! $subjectClass || ! class_exists($subjectClass)) {
-            return $attributes;
-        }
-
-        $model = new $subjectClass;
-        $model->setRawAttributes($attributes);
-
-        return collect($attributes)->mapWithKeys(function ($value, $key) use ($model) {
-            $casted = $model->getAttribute($key);
-
-            // Convert casted objects/enums into printable values for the KeyValue field
-            $formatted = match (true) {
-                $casted instanceof HasLabel => $casted->getLabel(),
-                $casted instanceof \BackedEnum => $casted->value,
-                $casted instanceof \UnitEnum => $casted->name,
-                $casted instanceof \DateTimeInterface => $casted->format('Y-m-d H:i:s'),
-                is_array($casted), is_object($casted) => json_encode($casted),
-                default => $casted,
-            };
-
-            if ($model instanceof HasAttributeKeyLabels) {
-                $key = $model->getAttributeKeyLabels()[$key] ?? $key;
-            };
-
-            return [$key => $formatted];
-        })->all();
-    }
-}
-
 class ActivityForm
 {
     public static function configure(Schema $schema): Schema
