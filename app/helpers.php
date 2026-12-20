@@ -3,6 +3,7 @@
 use App\Enums\ComparingOperatorType;
 use App\Enums\ProductType;
 use App\Facades\Shipping;
+use App\HasAttributeKeyLabels;
 use App\Models\Address;
 use App\Models\Category;
 use App\Models\File;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Services\Cart\CartService;
 use App\Services\Shipping\Carrier;
 use Filament\Support\Colors\Color;
+use Filament\Support\Contracts\HasLabel;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
@@ -421,5 +423,45 @@ if (! function_exists('get_user_order_totals')) {
                 DB::raw('COUNT(id) as orders_count'),
                 DB::raw('SUM(total_paid) as total_paid_sum')
             ])->first();
+    }
+}
+
+if (! function_exists('check_or_cross')) {
+    function check_or_cross(int|bool $bool)
+    {
+        return boolval($bool) ? '✅' : '❌';
+    }
+}
+
+if (! function_exists('formatCastedAttributes')) {
+    function formatCastedAttributes(array $attributes, Model $record): array {
+        $subjectClass = $record->subject_type;
+
+        if (! $subjectClass || ! class_exists($subjectClass)) {
+            return $attributes;
+        }
+
+        $model = new $subjectClass;
+        $model->setRawAttributes($attributes);
+
+        return collect($attributes)->mapWithKeys(function ($value, $key) use ($model) {
+            $casted = $model->getAttribute($key);
+
+            // Convert casted objects/enums into printable values for the KeyValue field
+            $formatted = match (true) {
+                $casted instanceof HasLabel => $casted->getLabel(),
+                $casted instanceof \BackedEnum => $casted->value,
+                $casted instanceof \UnitEnum => $casted->name,
+                $casted instanceof \DateTimeInterface => $casted->format('Y-m-d H:i:s'),
+                is_array($casted), is_object($casted) => json_encode($casted),
+                default => $casted,
+            };
+
+            if ($model instanceof HasAttributeKeyLabels) {
+                $key = $model->getAttributeKeyLabels()[$key] ?? $key;
+            };
+
+            return [$key => $formatted];
+        })->all();
     }
 }
