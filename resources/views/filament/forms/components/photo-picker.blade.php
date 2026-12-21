@@ -118,7 +118,7 @@
             {{-- x-on:click.away.stop="isMetaOpen = false" --}}
             <div class="fi-modal-window bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 rounded-xl max-w-md w-full flex flex-col overflow-hidden shadow-2xl p-6">
                 
-                <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Image Metadata Attributes</h3>
+                <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4">مقادیر متادیتای تصویر</h3>
                 
                 <div class="space-y-4 flex-1">
                     <!-- Alt Text Field -->
@@ -148,14 +148,14 @@
                 <div class="mt-6 flex justify-end gap-3">
                     <template x-if="activePhoto && isSelected(activePhoto.id)">
                         <x-filament::button type="button" color="danger" x-on:click="removeState(activePhoto.id)">
-                            Delete
+                            @lang('Delete')
                         </x-filament::button>  
                     </template>
                     <x-filament::button type="button" color="gray" x-on:click="isMetaOpen = false">
-                        Cancel
+                        @lang('Cancel')
                     </x-filament::button>
                     <x-filament::button type="button" color="amber" x-on:click="saveMetaData()">
-                        Save & Apply
+                        @lang('Save & Apply')
                     </x-filament::button>
                 </div>
             </div>

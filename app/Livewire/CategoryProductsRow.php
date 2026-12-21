@@ -3,26 +3,25 @@
 namespace App\Livewire;
 
 use App\Models\Category;
+use App\Traits\HasProductRowSkeleton;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class CategoryProductsRow extends Component
 {
-    public Category $category;
-    public bool $hasProducts;
-    public ?Collection $products;
+    use HasProductRowSkeleton;
 
-    public function mount()
-    {
-        $query = $this->category->products()->forShopList()->latest()->take(10);
-        $this->hasProducts = $query->count() > 0;
-        if ($this->hasProducts) {
-            $this->products = $query->with('variants', 'cover_images')->get();
-        }
-    }
+    public Category $category;
 
     public function render()
     {
-        return view('livewire.category-products-row');
+        $query = $this->category->products()->forShopList()->latest()->take(10);
+        $products = Cache::remember(
+            'category@' . $this->category->getKey() . ':latest-products',
+            60 * 2,
+            fn() => $query->with('variants', 'cover_images')->get()
+        );
+        return view('livewire.category-products-row', compact('products'));
     }
 }
