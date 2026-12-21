@@ -1,12 +1,12 @@
 <div {{ $attributes->merge(['class' => 'card-product']) }}>
     <div class="card-product-wrapper">
-        <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="product-img">
-            @isset($product->cover_images[0]->file)
-                <img class="lazyload img-product" data-src="{{ asset($product->cover_images[0]->file->url) }}" src="{{ asset($product->cover_images[0]->file->thumbnail_url) }}" alt="image-product">
-            @endisset
-            @isset($product->cover_images[1]->file)
-                <img class="lazyload img-hover" data-src="{{ asset($product->cover_images[1]->file->url) }}" src="{{ asset($product->cover_images[1]->file->thumbnail_url) }}" alt="image-product">
-            @endisset
+        <a href="{{ route('products.show', ['slug' => $product->slug]) }}" class="product-img tw:block">
+            @foreach ($product->cover_images->take(2) as $medium)
+                <img 
+                    @class(['lazyload product-card-image', 'img-product' => $loop->first, 'img-hover' => !$loop->first])
+                    data-src="{{ asset($medium->file->url) }}" src="{{ asset($medium->file->thumbnail_url) }}"
+                    alt="{{ $medium->alt }}">
+            @endforeach
         </a>
         {{-- <div class="list-product-btn column-right">
             <a href="javascript:void(0);" class="box-icon wishlist bg_white round btn-icon-action">

@@ -209,6 +209,9 @@
     "User logged out": "از حساب کاربری خارج شد.",
     "User logged in": "وارد حساب کاربری شد.",
     "Start date": "تاریخ شروع",
-    "End date": "تاریخ پایان"
+    "End date": "تاریخ پایان",
+    "Delete": "حذف",
+    "Cancel": "انصراف",
+    "Save & Apply": "ذخیره و اعمال"
 }
 

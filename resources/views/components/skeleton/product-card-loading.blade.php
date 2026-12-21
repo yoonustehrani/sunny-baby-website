@@ -1,4 +1,4 @@
-<div class="card-product tw:animate-fade">
+<div class="card-product tw:animate-fade {{ $attributes->get('class') }}">
     <div class="card-product-wrapper">
         <div class="tw:rounded-md tw:aspect-square tw:w-full tw:bg-gray-300">
             
