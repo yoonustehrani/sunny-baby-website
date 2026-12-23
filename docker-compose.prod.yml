@@ -2,7 +2,7 @@ name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}
 
 services:
   app:
-    image: yoonustehrani/sunny-baby-app:latest
+    image: yoonustehrani/app-${DOCKER_APP_NAME}:latest
     restart: unless-stopped
     extra_hosts:
       - 'host.docker.internal:host-gateway'
