@@ -162,6 +162,10 @@ class Settings extends Page implements HasForms
             ->key('general')
             ->icon(Heroicon::Cog6Tooth)
             ->schema([
+                Section::make([
+                    TextInput::make('general.title')
+                        ->label('عنوان سایت'),
+                ]),
                 Section::make('هدر')
                     ->icon(Heroicon::DocumentArrowUp)
                     ->columns(3)

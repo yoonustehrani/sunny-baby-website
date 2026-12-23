@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{ $title ?? config('app.name') }}</title>
+    @php
+        $generalTitle = \App\Models\Setting::getConfig('general')['title'] ?? null;
+        if ($generalTitle && $title && $generalTitle !== $title) {
+            $title = $title . ' | ' . $generalTitle;
+        }
+    @endphp
+    <title>{{ $title ?? $generalTitle }}</title>
     {{-- font --}}
     {{-- <link rel="stylesheet" href="fonts/fonts.css">
      --}}
