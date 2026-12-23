@@ -1,17 +1,24 @@
+name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}
+
 services:
-  sunnybaby2_com:
+  app:
     image: yoonustehrani/sunny-baby-app:latest
+    restart: unless-stopped
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     networks:
-      - nginx_network
-      - sunny-baby
+      nginx_network:
+        aliases:
+          - ${DOCKER_APP_NAME}
+      sunny-baby:
     volumes:
       - './storage/app/public:/app/storage/app/public:rw'
+
   redis:
-    image: 'redis:alpine'
+    image: redis:alpine
+    restart: unless-stopped
     volumes:
-      - 'app-redis:/data'
+      - app-redis:/data
     networks:
       - sunny-baby
     healthcheck:
@@ -21,12 +28,14 @@ services:
         - ping
       retries: 3
       timeout: 5s
+
   meilisearch:
-    image: 'getmeili/meilisearch:latest'
+    image: getmeili/meilisearch:latest
+    restart: unless-stopped
     environment:
       MEILI_NO_ANALYTICS: '${MEILISEARCH_NO_ANALYTICS:-false}'
     volumes:
-      - 'app-meilisearch:/meili_data'
+      - app-meilisearch:/meili_data
     networks:
       - sunny-baby
     healthcheck:
@@ -38,17 +47,18 @@ services:
         - 'http://127.0.0.1:7700/health'
       retries: 3
       timeout: 5s
+
   mariadb:
-    image: 'mariadb:11'
+    image: mariadb:11
+    restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: '${MARIADB_ROOT_PASSWORD}'
       MARIADB_DATABASE: '${DB_DATABASE}'
       MARIADB_USER: '${DB_USERNAME}'
       MARIADB_PASSWORD: '${DB_PASSWORD}'
-      MARIADB_ROOT_HOST: 'localhost'
+      MARIADB_ROOT_HOST: localhost
     volumes:
-      - 'app-mariadb:/var/lib/mysql'
-      # - './docker/mariadb/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
+      - app-mariadb:/var/lib/mysql
       - './docker/mariadb/my.cnf:/etc/mysql/my.cnf'
     networks:
       - sunny-baby
@@ -60,17 +70,24 @@ services:
         - '--innodb_initialized'
       retries: 3
       timeout: 5s
+
 networks:
+  nginx_network:
+    external: true
+    name: nginx_network
+
   sunny-baby:
     driver: bridge
-    
+
 volumes:
   app-mariadb:
-    name: sunnybaby2-mariadb-new
+    name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}-mariadb-new
     driver: local
+
   app-meilisearch:
-    name: sunnybaby2-meilisearch
+    name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}-meilisearch
     driver: local
+
   app-redis:
-    name: sunnybaby2-redis
+    name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}-redis
     driver: local
