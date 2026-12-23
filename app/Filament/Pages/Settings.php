@@ -33,6 +33,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -78,6 +79,7 @@ class Settings extends Page implements HasForms
                     ->persistTabInQueryString()
                     ->tabs([
                         self::generalTab(),
+                        self::mainPage(),
                         self::shippingTab(),
                         Tab::make('پرداخت')
                             ->key('payment')
@@ -153,6 +155,37 @@ class Settings extends Page implements HasForms
                         ->label('ذخیره')
                         ->action('save')
                 ])
+            ]);
+    }
+
+    protected static function mainPage(): Tab
+    {
+        return Tab::make('صفحه اصلی')
+            ->key('mainpage')
+            ->icon(Heroicon::OutlinedDocumentCheck)
+            ->schema([
+                Section::make('زیر اسلایدر')
+                    ->schema([
+                        Repeater::make('mainpage.category_banners')
+                            ->label('بنرهای دسته بندی')
+                            ->columns(2)
+                            ->schema([
+                                Select::make('category_id')
+                                    ->options(fn() => get_categories_tree())
+                                    ->searchable()
+                                    ->label('دسته بندی'),
+                                FileUpload::make('banner')
+                                    ->label('بنر')
+                                    ->image()
+                                    ->maxSize(200)
+                                    ->preserveFilenames()
+                                    ->directory('settings'),
+                            ])
+                            ->saved(function() {
+                                Cache::forget('category-banners');
+                            }),
+                    ]),
+                self::saveButton()
             ]);
     }
 
