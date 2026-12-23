@@ -82,7 +82,7 @@ networks:
 volumes:
   app-mariadb:
     name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}-mariadb-new
-    driver: local
+    external: true
 
   app-meilisearch:
     name: ${DOCKER_APP_NAME:?DOCKER_APP_NAME is required}-meilisearch
