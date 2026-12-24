@@ -95,7 +95,7 @@
                         $image = $item->isVariant() ? $item->cover_image : ($item->cover_images[0] ?? null);
                     @endphp
                     @if ($image)
-                        <div class="tf-sticky-atc-img" x-data='{}' @if($item->isVariant()) x-init="slideToProductImage({{ $item->getKey() }})" @endif>
+                        <div class="tf-sticky-atc-img" x-data='{}' @if($item->isVariant() && isset($productImage[$item->getKey()])) x-init="slideToProductImage({{ $productImage[$item->getKey()] }})" @endif>
                             <img class="lazyloaded" data-src="{{ asset($image->file->url) }}" alt="" src="{{ asset($image->file->thumbnail_url) }}">
                         </div>
                     @endif

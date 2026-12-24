@@ -142,9 +142,9 @@ if ($(".thumbs-slider").length > 0) {
       swiper: thumbs,
     },
   });
-  window.slideToProductImage = function(productId)
+  window.slideToProductImage = function(fileid)
   {
-    const slide = document.querySelector(`.swiper-slide[data-productid="${productId}"]`);
+    const slide = document.querySelector(`.swiper-slide[data-fileid="${fileid}"]`);
     const index = [...slide.parentElement.children].indexOf(slide);
     mainSwipper.slideTo(index)
   }

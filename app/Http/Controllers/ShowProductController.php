@@ -31,10 +31,12 @@ class ShowProductController extends Controller
             $gallery->push(...$product->variants->pluck('cover_image'));
         }
 
+        $productImage = $gallery->unique('mediable_id')->pluck('file_id', 'mediable_id')->toArray();
+
         $gallery = $gallery->unique('file_id')->filter();
 
         $product->fresh();
 
-        return view('pages.product-detail', compact('product', 'gallery'));
+        return view('pages.product-detail', compact('product', 'gallery', 'productImage'));
     }
 }

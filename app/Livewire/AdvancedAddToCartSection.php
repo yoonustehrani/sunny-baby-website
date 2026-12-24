@@ -13,6 +13,7 @@ class AdvancedAddToCartSection extends Component
     use LivewireAlerts;
 
     public Product $product;
+    public array $productImage;
     public ?Product $variant = null;
     public SupportCollection $variableAttributes;
     public array $selectedOptions;

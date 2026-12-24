@@ -42,7 +42,7 @@
                                 <div dir="ltr" class="swiper tf-product-media-thumbs other-image-zoom" data-direction="vertical">
                                     <div class="swiper-wrapper stagger-wrap">
                                         @foreach ($gallery as $img)
-                                        <div class="swiper-slide stagger-item" data-productid="{{ $img->mediable_id }}">
+                                        <div class="swiper-slide stagger-item" data-fileid="{{ $img->file_id }}">
                                             <div class="item">
                                                 <img class="lazyload" data-src="{{ asset($img->file->url) }}" src="{{ asset($img->file->thumbnail_url) }}" alt="">
                                             </div>
@@ -109,7 +109,7 @@
                                         </div>
                                     </div>
                                 @endif --}}
-                                <livewire:advanced-add-to-cart-section :$product/>
+                                <livewire:advanced-add-to-cart-section :$product :$productImage/>
                                 {{-- <div class="tf-product-info-extra-link">
                                     <a href="product-detail.html#compare_color" data-bs-toggle="modal" class="tf-product-extra-icon">
                                         <div class="icon">
