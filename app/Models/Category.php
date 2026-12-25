@@ -6,12 +6,13 @@ use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Override;
 
 class Category extends Model
 {
-    use HasUniqueSlug, HasMedia;
+    use HasUniqueSlug, HasMedia, SoftDeletes;
     
     protected $fillable = ['name', 'slug', 'parent_id'];
 

@@ -6,10 +6,11 @@ use App\Enums\ProductType;
 use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Brand extends Model
 {
-    use HasMedia, HasUniqueSlug;
+    use HasMedia, HasUniqueSlug, SoftDeletes;
     
     public $timestamps = false;
     protected $fillable = ['name'];

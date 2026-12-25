@@ -148,7 +148,7 @@ class ProductForm
                             // ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
                             ->schema([
                                 Toggle::make('use_for_variants')
-                                    ->label('استفاده برای محصولات متغیر')
+                                    ->label('استفاده به عنوان متغیر')
                                     ->belowContent('وقتی روشن باشد محصولات متغیر زیرمجموعه این محصول بر مبنای این ویژگی تعریف می شوند.')
                                     ->columnSpanFull()
                                     ->afterStateUpdated(function (callable $set) {

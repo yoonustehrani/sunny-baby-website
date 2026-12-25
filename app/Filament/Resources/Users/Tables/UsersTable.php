@@ -4,12 +4,18 @@ namespace App\Filament\Resources\Users\Tables;
 
 use App\Enums\UserRoleType;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -58,14 +64,20 @@ class UsersTable
             ])
             ->filters([
                 SelectFilter::make('role_type')->translateLabel()->options(UserRoleType::class),
+                TrashedFilter::make()
             ], layout: FiltersLayout::AboveContent)
             ->recordActions([
                 EditAction::make(),
-                ViewAction::make()
+                ViewAction::make(),
+                DeleteAction::make(),
+                RestoreAction::make(),
+                ForceDeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
+                    RestoreBulkAction::make(),
+                    ForceDeleteBulkAction::make()
                 ]),
             ]);
     }

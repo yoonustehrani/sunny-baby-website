@@ -3,38 +3,20 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\ProductType;
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\Feature;
-use App\Models\FeatureVariable;
-use App\Models\Product;
-use App\Models\ProductFeature;
-use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Flex;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Wizard;
+use App\Models\{Brand, Category, Feature, FeatureVariable};
+use Filament\Forms\Components\{Hidden, Repeater, Select, TextInput, Toggle};
+use Filament\Schemas\Components\{Grid, Section, Wizard};
+use Filament\Schemas\Components\Utilities\{Get, Set};
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
 class CreateProductWizardForm
 {
     public static function configure(Schema $schema): Schema
     {
-        $whenVariable = fn (Get $get) => $get('type') === ProductType::VARIABLE;
-
         return $schema
             ->components(
                 Grid::make(1)->schema([
@@ -44,156 +26,100 @@ class CreateProductWizardForm
                             ->schema([
                                 Select::make('type')
                                     ->label('نوع محصول')
-                                    ->options(ProductType::class)
+                                    ->enum(ProductType::class)
+                                    ->options(collect(ProductType::cases())->filter(fn($item) => $item !== ProductType::VARIANT)->mapWithKeys(fn($type) => [$type->value => $type->getLabel()]))
                                     // ->default($parentProduct?->id ? 'V' : 'S')
                                     ->required()
-                                    ->disableOptionWhen(fn(string $value) => ProductType::tryFrom($value) === ProductType::VARIANT)
-                                    ->afterStateUpdated(function(Set $set) {
+                                    // ->formatStateUsing(fn($state) => ProductType::tryFrom($state))
+                                    // ->disableOptionWhen(fn(string $value) => ProductType::tryFrom($value) === ProductType::VARIANT)
+                                    ->afterStateUpdated(function (Set $set, $state) {
                                         $set('features', []);
                                     })
                                     ->live(),
-                                // Select::make('parent_id')
-                                //     ->relationship('parent', 'title')
-                                //     // ->disabled(fn() => $parentProduct?->id)
-                                //     // ->default($parentProduct?->id)
-                                //     ->label('محصول والد')
-                                //     ->hiddenJs(function (Get $get) {
-                                //         return $get('type') !== ProductType::VARIANT;
-                                //     })
-                                //     ->preload()
-                                //     ->optionsLimit(3)
-                                //     ->searchable()
-                                //     ->required(function (Get $get) {
-                                //         return $get('type') === ProductType::VARIANT;
-                                //     })
-                                //     ->live(),
-                                
                                 Section::make()
                                     ->columnSpanFull()
-                                    // use ($parentProduct)
-                                    ->schema(function (Model|null $record, Get $get) {
-                                        // if (! $parentProduct) {
-                                        //     $parentProduct = Product::find($get('parent_id'));
-                                        // }
-                                        $recordType = $get('type');
-                                        switch ($recordType) {
-                                            case ProductType::VARIABLE:
-                                            case ProductType::SIMPLE:
-                                                return [
-                                                    Repeater::make('features')
-                                                    ->defaultItems(0)
+                                    ->schema([
+                                        Repeater::make('features')
+                                            ->defaultItems(0)
+                                            ->columnSpanFull()
+                                            ->columns(3)
+                                            ->label('ویژگی ها')
+                                            ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
+                                            ->schema([
+                                                Toggle::make('use_for_variants')
+                                                    ->label('استفاده به عنوان متغیر')
+                                                    ->belowContent('وقتی روشن باشد محصولات متغیر زیرمجموعه این محصول بر مبنای این ویژگی تعریف می شوند.')
                                                     ->columnSpanFull()
-                                                    ->columns(3)
-                                                    ->label('ویژگی ها')
-                                                    ->belowLabel('در افزودن ویژگی ها دقت کنید زیرا در مرحله پس از ثبت فقط می توانید متغیرهای ویژگی های انتخاب شده را تغییر دهید.')
-                                                    ->schema([
-                                                        Toggle::make('use_for_variants')
-                                                            ->label('استفاده برای محصولات متغیر')
-                                                            ->belowContent('وقتی روشن باشد محصولات متغیر زیرمجموعه این محصول بر مبنای این ویژگی تعریف می شوند.')
-                                                            ->columnSpanFull()
-                                                            ->afterStateUpdated(function (callable $set) {
-                                                                $set('variables', null);
-                                                                $set('variable', null);
-                                                            })
-                                                            ->hidden($recordType === ProductType::SIMPLE),
+                                                    ->afterStateUpdated(function (callable $set) {
+                                                        $set('variables', null);
+                                                        $set('variable', null);
+                                                    })
+                                                    ->hidden(fn(Get $get) => $get('type') === ProductType::SIMPLE),
+                                                Select::make('feature')
+                                                    ->label('ویژگی')
+                                                    ->options(function (Get $get) {
+                                                        $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
+                                                        $exceptions = array_diff($exceptions, [$get('feature')]);
 
-                                                        Select::make('feature')
-                                                            ->label('ویژگی')
-                                                            ->options(function(Get $get) {
-                                                                $exceptions = array_unique(array_values(Arr::pluck($get('../..'), 'feature')));
-                                                                $exceptions = array_diff($exceptions, [$get('feature')]);
-
-                                                                $query = Feature::query();
-                                                                if ($exceptions) {
-                                                                    $query->whereNotIn('id', $exceptions);
-                                                                }
-                                                                return $query->pluck('label', 'id');
-                                                            })
-                                                            ->searchable()
-                                                            ->optionsLimit(3)
-                                                            ->live()
-                                                            ->afterStateUpdated(function (callable $set) {
-                                                                $set('variables', null);
-                                                                $set('variable', null);
-                                                            }),
-
-                                                        Select::make('variable')
-                                                            ->label('متغیر')
-                                                            ->options(function (callable $get) {
-                                                                $featureId = $get('feature');
-
-                                                                if (!$featureId) {
-                                                                    return [];
-                                                                }
-
-                                                                return FeatureVariable::query()
-                                                                    ->where('feature_id', $featureId)
-                                                                    ->pluck('label', 'id');
-                                                            })
-                                                            ->searchable()
-                                                            ->hidden(function (callable $get) {
-                                                                return !!$get('use_for_variants');
-                                                            })
-                                                            ->disabled(function (callable $get) {
-                                                                return !$get('feature');
-                                                            }),
-
-                                                        Select::make('variables')
-                                                            ->multiple()
-                                                            ->label('متغیرها')
-                                                            ->options(function (callable $get) {
-                                                                $featureId = $get('feature');
-
-                                                                if (!$featureId) {
-                                                                    return [];
-                                                                }
-
-                                                                return FeatureVariable::query()
-                                                                    ->where('feature_id', $featureId)
-                                                                    ->pluck('label', 'id');
-                                                            })
-                                                            ->searchable()
-                                                            ->hidden(function (callable $get) {
-                                                                return !!!$get('use_for_variants');
-                                                            })
-                                                            ->disabled(function (callable $get) {
-                                                                return !$get('feature');
-                                                            }),
-                                                    ])
+                                                        $query = Feature::query();
+                                                        if ($exceptions) {
+                                                            $query->whereNotIn('id', $exceptions);
+                                                        }
+                                                        return $query->pluck('label', 'id');
+                                                    })
+                                                    ->searchable()
+                                                    ->optionsLimit(3)
                                                     ->live()
-                                                ];
-                                            case ProductType::VARIANT:
-                                                return [];
-                                                // if (! $parentProduct) {
-                                                //     return [];
-                                                // }
+                                                    ->afterStateUpdated(function (callable $set) {
+                                                        $set('variables', null);
+                                                        $set('variable', null);
+                                                    }),
 
-                                                // $parentProduct->load('features.variables', 'variants.variables');
+                                                Select::make('variable')
+                                                    ->label('متغیر')
+                                                    ->options(function (callable $get) {
+                                                        $featureId = $get('feature');
 
-                                                // $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
+                                                        if (!$featureId) {
+                                                            return [];
+                                                        }
 
-                                                // $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
-                                                
-                                                // $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
-                                                // $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
-                                                // $keysCrossJoin = Arr::crossJoin(...$keys);
-                                                
-                                                // $combination = array_combine(
-                                                //     keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
-                                                //     values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
-                                                // );
+                                                        return FeatureVariable::query()
+                                                            ->where('feature_id', $featureId)
+                                                            ->pluck('label', 'id');
+                                                    })
+                                                    ->searchable()
+                                                    ->hidden(function (callable $get) {
+                                                        return !!$get('use_for_variants');
+                                                    })
+                                                    ->disabled(function (callable $get) {
+                                                        return !$get('feature');
+                                                    }),
 
-                                                // return [
-                                                //     Radio::make('features')
-                                                //         ->required()
-                                                //         ->columns(count($valuesCrossJoin[0]))
-                                                //         ->columnSpanFull()
-                                                //         ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
-                                                //         ->label('ویژگی متغیر')
-                                                //         ->options($combination)
-                                                // ];
-                                        }
-                                    }),
+                                                Select::make('variables')
+                                                    ->multiple()
+                                                    ->label('متغیرها')
+                                                    ->options(function (callable $get) {
+                                                        $featureId = $get('feature');
+
+                                                        if (!$featureId) {
+                                                            return [];
+                                                        }
+
+                                                        return FeatureVariable::query()
+                                                            ->where('feature_id', $featureId)
+                                                            ->pluck('label', 'id');
+                                                    })
+                                                    ->searchable()
+                                                    ->hidden(function (callable $get) {
+                                                        return !!!$get('use_for_variants');
+                                                    })
+                                                    ->disabled(function (callable $get) {
+                                                        return !$get('feature');
+                                                    }),
+                                            ])
+                                            ->live()
+                                    ]),
                             ])->columns(2),
                         // Step 2
                         Step::make('مشخصات کلی')
@@ -328,7 +254,7 @@ class CreateProductWizardForm
                                             ->translateLabel()
                                             ->unique(),
                                         TextInput::make('stock')
-                                            ->hidden($whenVariable)
+                                            ->hidden(fn(Get $get) => $get('type') === ProductType::VARIABLE)
                                             ->translateLabel()
                                             ->required()
                                             ->numeric()
@@ -353,7 +279,7 @@ class CreateProductWizardForm
                             ->label('پیش نویس')
                             ->hint('در این حالت محصول در فروشگاه منتشر نمی‌شود.')
                             ->live()
-                            ->afterStateUpdated(function(Set $set, $state) {
+                            ->afterStateUpdated(function (Set $set, $state) {
                                 $set('is_active', !$state);
                             })
                     ])

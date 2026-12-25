@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute as CastsAttribute;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Override;
 
 class Discount extends Model
 {
     /** @use HasFactory<\Database\Factories\DiscountFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     #[Override]
     public function getFillable()
