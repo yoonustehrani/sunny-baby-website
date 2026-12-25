@@ -3,27 +3,22 @@
 namespace App\Filament\Resources\Products\RelationManagers;
 
 use App\Enums\ProductType;
+use App\Filament\Forms\Components\PhotoPicker;
 use App\Filament\Resources\Products\ProductResource;
-use App\Models\Product;
-use App\Models\ProductFeature;
-use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Forms\Components\Radio;
+use Filament\Actions\{BulkAction, DeleteAction, EditAction, ForceDeleteAction, RestoreBulkAction};
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Components\Wizard;
-use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\ColumnGroup;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\{ColumnGroup, TextColumn};
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
-use Override;
+use Illuminate\Support\Facades\DB;
 
 class SubProductsRelationManager extends RelationManager
 {
@@ -87,61 +82,37 @@ class SubProductsRelationManager extends RelationManager
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
+                RestoreBulkAction::make(),
                 ForceDeleteAction::make(),
             ])
-            ->headerActions([
-                // CreateAction::make()
-                //     ->label('ایجاد محصول متغیر')
-                //     ->icon('heroicon-o-plus')
-                //     ->button()
-                //     ->modal()
-                    // ->schema([
-                    //     Wizard::make([
-                    //         Step::make('انتخاب ویژگی')
-                    //             ->schema(function() {
-                    //                 $parentProduct = $this->getOwnerRecord();
-                    //                 $parentProduct->load('features.variables', 'variants.variables');
+            ->toolbarActions(array_merge($table->getToolbarActions(), [
+                BulkAction::make('productsBulkCoverImageEdit')
+                    ->label('ویرایش تصویر گروهی')
+                    ->color('secondary')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->schema([
+                        PhotoPicker::make('cover_image')
+                            ->label('تصویر شاخص')
+                            ->collection('cover-image')
+                            ->dehydrated(true)
+                            ->required()
+                    ])->action(function(Collection $records, array $data) {
+                        $image = $data['cover_image'];
+                        
+                        DB::transaction(function () use ($image, $records) {
+                            foreach ($records as $record) {
+                                $record->cover_image()->updateOrCreate(
+                                    ['collection' => 'cover-image'],
+                                    array_merge(['file_id' => $image['image']['id']], Arr::except($image, ['image']))
+                                );
+                            }
+                        }, 3);
 
-                    //                 $selected = $parentProduct->variants->map(fn(Product $v) => $v->variables->map(fn($x) => $x->id)->sort()->implode(','))->toArray();
-
-                    //                 $featureMatrix = $parentProduct->variant_features->map(fn(ProductFeature $f) => $f->variables->pluck('label', 'id')->toArray())->toArray();
-                                    
-                    //                 $valuesCrossJoin = Arr::crossJoin(...$featureMatrix);
-                    //                 $keys = array_map(fn($item) => array_map('strVal', Arr::sort(array_keys($item))), $featureMatrix);
-                    //                 $keysCrossJoin = Arr::crossJoin(...$keys);
-                                    
-                    //                 $combination = array_combine(
-                    //                     keys: array_map(fn(array $x) => implode(',', $x), $keysCrossJoin),
-                    //                     values: array_map(fn(array $x) => implode(' ** ', $x), $valuesCrossJoin)
-                    //                 );
-
-                    //                 return [
-                    //                     Radio::make('features')
-                    //                         ->required()
-                    //                         ->columns(count($valuesCrossJoin[0]))
-                    //                         ->columnSpanFull()
-                    //                         ->disableOptionWhen(fn (string $value): bool => in_array($value, $selected))
-                    //                         ->label('ویژگی متغیر')
-                    //                         ->options($combination)
-                    //                 ];
-                    //             })
-                    //     ])
-                    // ])
-                    // ->action(function(array $data) {
-                    //     dd($data);
-                    // })
-                    // ->url(fn (): string => ProductResource::getUrl('create', [
-                    //     'parent_id' => $this->getOwnerRecord()->getKey(),
-                    //     'type' => ProductType::VARIANT->value,
-                    // ]))
-                // DeleteAction::make()
-            ]);
-
-            // ->mutateDataUsing(function (array $data): array {
-                    // Force the type attribute
-                //     $data['type'] = ProductType::VARIANT;
-
-                //     return $data;
-                // }),
+                        Notification::make()
+                            ->success()
+                            ->body('تغییر تصویر شاخص با موفقیت انجام شد.')
+                            ->send();
+                    })
+            ]));
     }
 }
