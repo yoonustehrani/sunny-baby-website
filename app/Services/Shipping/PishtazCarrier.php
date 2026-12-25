@@ -50,12 +50,12 @@ class PishtazCarrier extends Carrier
             ->sortByDesc('weight')
             ->first()->weight ?? 0;
 
-        if ($this->weight > $maxWeight) {
+        if ($this->weight > $maxWeight && !$this->free_shipping) {
             $this->description = 'هزینه ارسال درب منزل دریافت می شود.';
-        }
-        if ($this->free_shipping) {
+        } else {
             $this->description = 'تحویل ۷ الی ۱۰ روز کاری';
         }
+
         return true;
     }
 }
