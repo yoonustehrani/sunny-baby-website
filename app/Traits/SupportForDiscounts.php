@@ -34,7 +34,7 @@ trait SupportForDiscounts
         try {
             DiscountControl::validateDiscounts(
                 discounts: $this->form->discounts->merge([$discount])->merge($prevDiscounts),
-                cartService: cart(),
+                checkout: $this->getCheckoutService()->checkout,
                 paymentGateway: $this->form->payment_gateway ? Payment::getGateway($this->form->payment_gateway) : null,
                 cityId: $this->form->getAddressForShipment()?->city_id,
                 provinceId: $this->form->getAddressForShipment()->city->province_id ?? $this->form->provinceId,
@@ -57,7 +57,11 @@ trait SupportForDiscounts
     {
         $this->validateOnly('discount_code');
         $discount = Discount::whereCode($this->discount_code)->active()->unexpired()->with('rules')->first();
-        $this->applyDiscount($discount);
+        if ($discount) {
+            $this->applyDiscount($discount);
+        } else {
+            $this->addError('discount_code', 'کد تخفیف یافت نشد.');
+        }
     }
 
     public function removeDiscount(int $id)

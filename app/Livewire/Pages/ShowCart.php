@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Pages;
 
-use App\Livewire\Forms\CartForm;
 use App\Livewire\ShowCheckout;
 use App\Traits\InteractsWithCart;
 use Livewire\Attributes\On;
@@ -13,9 +12,7 @@ class ShowCart extends Component
 {
     use InteractsWithCart;
     
-    public $affiliate = true;
-
-    // public CartForm $form;
+    public bool $affiliate = false;
 
     public function checkout(): void
     {
