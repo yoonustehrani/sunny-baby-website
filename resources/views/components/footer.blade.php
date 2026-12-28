@@ -17,7 +17,7 @@
                             <div class="tw:w-48">
                                 @isset($footerConfig['logo'])
                                     <a href="{{ route('home') }}" class="logo-header">
-                                        <img src="{{ asset('storage/' . $footerConfig['logo']) }}" alt="{{ $footerConfig['logo_alt'] ?? 'logo' }}">
+                                        <img class="tw:h-20" src="{{ asset('storage/' . $footerConfig['logo']) }}" alt="{{ $footerConfig['logo_alt'] ?? 'logo' }}">
                                     </a>
                                 @endisset
                             </div>

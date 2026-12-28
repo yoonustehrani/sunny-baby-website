@@ -1,10 +1,10 @@
-<div class="canvas-wrapper tw:relative the_search">
+<div class="canvas-wrapper the_search">
     <div class="tf-search-head">
-        <div class="tf-search-sticky tw:p-3">
+        <div class="tf-search-sticky">
             <form wire:ignore action="{{ route('search') }}" class="tf-mini-search-frm">
                 <fieldset class="text tw:items-center tw:flex"">
-                    <input type="text" placeholder="تایپ کنید تا جستجو شروع شود ..." name="term" tabindex="0" value=""
-                        aria-required="true" required="" wire:model.live.debounce.300ms='search'>
+                    <input type="text" placeholder="کالای موردنظر خود را جستجو کنید" name="term" tabindex="0" value=""
+                        aria-required="true" required="" wire:model.live.debounce.300ms='search' class="tw:rounded-md tw:placeholder:text-gray-500">
                     <button type="submit" wire:ignore class="tw:absolute tw:m-0 tw:top-3 tw:left-4"><i class="icon-search"></i></button>
                 </fieldset>
                 @if ($search != '' && strlen($search) < 3)

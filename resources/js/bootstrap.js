@@ -502,7 +502,7 @@ window.Swal = Swal;
       }
     );
   };
-
+  const activeHeaderClass = 'tw:fixed tw:bg-transparent! tw:md:bg-white! tw:shadow-none tw:md:shadow-lg';
   /* header sticky
   -------------------------------------------------------------------------*/
   var headerSticky = function () {
@@ -515,13 +515,13 @@ window.Swal = Swal;
         var scrollTop = $(this).scrollTop();
         // If the header is scrolled out of view
         if (scrollTop > (headerOffset + 20)) {
-          if (!$header.hasClass('tw:fixed')) {
-            $header.addClass('tw:fixed');
+          if (!$header.hasClass(activeHeaderClass)) {
+            $header.addClass(activeHeaderClass);
             wrapper.style.paddingTop = $header.height() + 'px';
             // $('.the_search').addClass('tw:hidden');
           }
         } else {
-          $header.removeClass('tw:fixed');
+          $header.removeClass(activeHeaderClass);
           wrapper.style.paddingTop = '0px';
           // $('.the_search').removeClass('tw:hidden');
         }

@@ -209,6 +209,12 @@ class Settings extends Page implements HasForms
                             ->maxSize(200)
                             ->preserveFilenames()
                             ->directory('settings'),
+                        FileUpload::make('header.logo_mobile')
+                            ->label('لوگو موبایل')
+                            ->image()
+                            ->maxSize(200)
+                            ->preserveFilenames()
+                            ->directory('settings'),
                         TextInput::make('header.logo_alt')
                             ->label('متن جایگزین لوگو'),
                     ]),
