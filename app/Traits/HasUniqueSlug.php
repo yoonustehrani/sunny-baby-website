@@ -9,7 +9,12 @@ trait HasUniqueSlug
 
     public static function bootHasUniqueSlug(): void
     {
-        static::saving(function(Model $model) {
+        static::creating(function(Model $model) {
+            // if (blank($model->slug)) {
+            //     $title = $model->title ?: $model->name;
+            //     $title = $title ?: $model->getKey();
+            //     $model->slug = str_replace('', '-', $title);
+            // }
             if ($model->isDirty('slug')) {
                 $model->slug = self::getUniqueSlug($model->slug);
             }
