@@ -24,7 +24,7 @@ trait HasUniqueSlug
     protected static function getQuery(string $slug, string $column)
     {
         $query = static::query()->where($column, $slug);
-        if (method_exists(static, 'forceDelete')) {
+        if (method_exists(static::class, 'forceDelete')) {
             $query->withTrashed();
         }
         return $query;
