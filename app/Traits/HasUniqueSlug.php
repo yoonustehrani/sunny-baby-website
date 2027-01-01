@@ -16,11 +16,21 @@ trait HasUniqueSlug
         });
     }
 
+    protected static function getQuery(string $slug, string $column)
+    {
+        $query = static::query()->where($column, $slug);
+        if (method_exists(static, 'forceDelete')) {
+            $query->withTrashed();
+        }
+        return $query;
+    }
+
     public static function getUniqueSlug(string $originalSlug, string $column = 'slug'): string
     {
         $i = 1;
         $slug = $originalSlug;
-        while (static::where($column, $slug)->exists()) {
+        
+        while (self::getQuery($slug, $column)->exists()) {
             $slug = $originalSlug . '-' . $i++;
         }
 
