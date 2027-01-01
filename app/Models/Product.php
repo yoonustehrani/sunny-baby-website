@@ -29,6 +29,16 @@ class Product extends Model implements HasAttributeKeyLabels
 
     public static $newArrivalsKey = 'products:new-arrivals-collection';
 
+    public function shouldHaveSlug(): bool
+    {
+        return $this->type !== ProductType::VARIANT;
+    }
+
+    public function getTitleForSlug(): string
+    {
+        return $this->title;
+    }
+
     #[Override]
     public function getFillable()
     {

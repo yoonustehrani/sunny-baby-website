@@ -18,12 +18,14 @@ class Category extends Model
 
     public static $topCategoriesCacheKey = 'categories:top-collection';
 
-    #[Override]
-    protected static function booted()
+    public function shouldHaveSlug(): bool
     {
-        static::saving(function(Category $category) {
-            $category->slug = str_replace(' ', '-', $category->name);
-        });
+        return true;
+    }
+
+    public function getTitleForSlug(): string
+    {
+        return $this->name;
     }
     
     public function products()

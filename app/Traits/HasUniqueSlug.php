@@ -3,28 +3,32 @@
 namespace App\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 trait HasUniqueSlug
 {
-
+    abstract public function getTitleForSlug(): string;
+    abstract public function shouldHaveSlug(): bool;
     public static function bootHasUniqueSlug(): void
     {
         static::creating(function(Model $model) {
-            // if (blank($model->slug)) {
-            //     $title = $model->title ?: $model->name;
-            //     $title = $title ?: $model->getKey();
-            //     $model->slug = str_replace('', '-', $title);
-            // }
-            if ($model->isDirty('slug')) {
-                $model->slug = self::getUniqueSlug($model->slug);
+            if ($model->shouldHaveSlug()) {
+                $model->slug = self::getUniqueSlug(
+                    str_replace(' ', '-', $model->getTitleForSlug())
+                );
             }
         });
     }
 
-    protected static function getQuery(string $slug, string $column)
+    protected static function getHasUniqueSlugQuery(string $slug, string $column)
     {
         $query = static::query()->where($column, $slug);
-        if (method_exists(static::class, 'forceDelete')) {
+        $usesSoftDeletes = in_array(
+            SoftDeletes::class,
+            class_uses_recursive(static::class),
+            true
+        );
+        if ($usesSoftDeletes) {
             $query->withTrashed();
         }
         return $query;
@@ -35,7 +39,7 @@ trait HasUniqueSlug
         $i = 1;
         $slug = $originalSlug;
         
-        while (self::getQuery($slug, $column)->exists()) {
+        while (self::getHasUniqueSlugQuery($slug, $column)->exists()) {
             $slug = $originalSlug . '-' . $i++;
         }
 

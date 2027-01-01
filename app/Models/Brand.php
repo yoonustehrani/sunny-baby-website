@@ -7,6 +7,7 @@ use App\Traits\HasMedia;
 use App\Traits\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Override;
 
 class Brand extends Model
 {
@@ -15,13 +16,14 @@ class Brand extends Model
     public $timestamps = false;
     protected $fillable = ['name'];
 
-    public static function booted()
+    public function shouldHaveSlug(): bool
     {
-        static::saving(function(Brand $brand) {
-            if (! $brand->slug) {
-                $brand->slug = str_replace(' ', '-', $brand->name);
-            }
-        });
+        return true;
+    }
+
+    public function getTitleForSlug(): string
+    {
+        return $this->name;
     }
 
     public function products()

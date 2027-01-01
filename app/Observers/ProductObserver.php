@@ -24,17 +24,6 @@ class ProductObserver
         }
     }
 
-    public function creating(Product $product)
-    {
-        if ($product->type !== ProductType::VARIANT) {
-            if (! $product->slug) {
-                $product->slug = str_replace(' ', '-', $product->title);
-            }
-        } else {
-            $product->slug = null;
-        }
-    }
-
     public function saving(Product $product): void
     {
         if ($product->low_stock_count == 0) {
