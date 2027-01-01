@@ -1,5 +1,5 @@
 <x-layouts.main title="{{ $product->title }}">
-    <x-header absolute/>
+    <x-header />
     <!-- breadcrumb -->
     <div class="tf-breadcrumb tw:mt-20">
         {{-- <div class="container">
